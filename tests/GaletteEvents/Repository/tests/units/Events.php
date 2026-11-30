@@ -127,6 +127,51 @@ class Events extends GaletteTestCase
     }
 
     /**
+     * Calendar end date is exclusive: an event beginning that day is not on the requested view
+     */
+    public function testCalendarExclusiveEnd(): void
+    {
+        $last = date('Y-m-d', strtotime('+6 days'));
+        $end = date('Y-m-d', strtotime('+7 days'));
+        $this->insertEvent('last day', ['begin_date' => $last, 'end_date' => $last]);
+        $this->insertEvent('end day', ['begin_date' => $end, 'end_date' => $end]);
+
+        $this->logSuperAdmin();
+        $filters = new EventsList();
+        $filters->calendar_filter = true;
+        $filters->start_date_filter = date(__('Y-m-d'));
+        $filters->end_date_filter = date(__('Y-m-d'), strtotime($end));
+        $events = new \GaletteEvents\Repository\Events(
+            zdb: $this->zdb,
+            login: $this->login,
+            history: $this->history,
+            preferences: $this->preferences,
+            filters: $filters
+        );
+        $names = [];
+        foreach ($events->getList(bookable: false, fullcalendar: true) as $event) {
+            $this->assertInstanceOf(\ArrayObject::class, $event);
+            $names[] = $event['name'];
+        }
+        $this->assertSame(['last day'], $names);
+
+        //list filter end date is still inclusive
+        $filters = new EventsList();
+        $filters->start_date_filter = date(__('Y-m-d'));
+        $filters->end_date_filter = date(__('Y-m-d'), strtotime($end));
+        $events = new \GaletteEvents\Repository\Events(
+            zdb: $this->zdb,
+            login: $this->login,
+            history: $this->history,
+            preferences: $this->preferences,
+            filters: $filters
+        );
+        $names = array_map(fn(\GaletteEvents\Event $event): string => $event->getName(), $events->getList());
+        sort($names);
+        $this->assertSame(['end day', 'last day'], $names);
+    }
+
+    /**
      * Events listed, bookable and displayed in calendar, depending on who is logged in
      */
     public function testVisibility(): void

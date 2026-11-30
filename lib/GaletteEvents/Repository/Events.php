@@ -132,7 +132,12 @@ class Events extends AbstractRepository
                 }
             }
             if ($this->filters->raw_end_date_filter !== null) {
-                $select->where->lessThanOrEqualTo('e.begin_date', $this->filters->raw_end_date_filter);
+                if ($this->filters->calendar_filter) {
+                    //FullCalendar end date is exclusive
+                    $select->where->lessThan('e.begin_date', $this->filters->raw_end_date_filter);
+                } else {
+                    $select->where->lessThanOrEqualTo('e.begin_date', $this->filters->raw_end_date_filter);
+                }
             }
 
             $select->group(['e.' . Event::PK]);
