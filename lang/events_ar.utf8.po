@@ -96,10 +96,9 @@ msgstr ""
 
 #. TRANS: %1$s is the activity identifier
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:64
-#, fuzzy, php-format
-#| msgid "Remove activity %1$s"
+#, php-format
 msgid "No activity #%1$s."
-msgstr "حذف النشاط %1$s"
+msgstr ""
 
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:112
 msgid "Activities management"
@@ -910,16 +909,12 @@ msgid "See on a map"
 msgstr ""
 
 #: ../templates/default/public_events.html.twig:162
-#, fuzzy
-#| msgid "Month calendar"
 msgid "Add to my calendar"
-msgstr "التقويم الشهري"
+msgstr ""
 
 #: ../templates/default/subscription_help.html.twig:13
-#, fuzzy
-#| msgid "Calendar"
 msgid "Google Calendar"
-msgstr "التقويم"
+msgstr ""
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "On a computer, open Google Calendar."
@@ -938,10 +933,8 @@ msgid "Google updates subscribed calendars every few hours."
 msgstr ""
 
 #: ../templates/default/subscription_help.html.twig:13
-#, fuzzy
-#| msgid "Calendar"
 msgid "Apple Calendar"
-msgstr "التقويم"
+msgstr ""
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid ""

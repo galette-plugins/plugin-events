@@ -325,16 +325,12 @@ msgid "An event restricted to a group cannot be public"
 msgstr ""
 
 #: ../lib/GaletteEvents/Event.php:312 ../templates/default/event.html.twig:78
-#, fuzzy
-#| msgid "Begin date"
 msgid "Begin time"
-msgstr "Data de començament"
+msgstr ""
 
 #: ../lib/GaletteEvents/Event.php:313 ../templates/default/event.html.twig:94
-#, fuzzy
-#| msgid "End date"
 msgid "End time"
-msgstr "Data de fin"
+msgstr ""
 
 #. TRANS: %1$s is the expected time format, %2$s is the field label
 #: ../lib/GaletteEvents/Event.php:328

@@ -102,10 +102,9 @@ msgstr "Buchung aktualisiert"
 
 #. TRANS: %1$s is the activity identifier
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:64
-#, fuzzy, php-format
-#| msgid "Remove activity %1$s"
+#, php-format
 msgid "No activity #%1$s."
-msgstr "Entferne Tätigkeit %1$s"
+msgstr ""
 
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:112
 msgid "Activities management"
@@ -135,19 +134,17 @@ msgstr "Entferne Tätigkeit %1$s"
 
 #. TRANS: %1$s is the booking identifier
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:71
-#, fuzzy, php-format
-#| msgid "No booking selected"
+#, php-format
 msgid "No booking #%1$s."
-msgstr "Keine Buchung ausgewählt"
+msgstr ""
 
 #. TRANS: %1$s is the event identifier
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:133
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:79
 #: ../lib/GaletteEvents/Controllers/CsvController.php:121
-#, fuzzy, php-format
-#| msgid "Remove event '%1$s'"
+#, php-format
 msgid "No event #%1$s."
-msgstr "Lösche Ereignis '%1$s'\""
+msgstr ""
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:168
 msgid "Bookings management"
@@ -333,16 +330,12 @@ msgid "An event restricted to a group cannot be public"
 msgstr ""
 
 #: ../lib/GaletteEvents/Event.php:312 ../templates/default/event.html.twig:78
-#, fuzzy
-#| msgid "Begin date"
 msgid "Begin time"
-msgstr "Anfangsdatum"
+msgstr ""
 
 #: ../lib/GaletteEvents/Event.php:313 ../templates/default/event.html.twig:94
-#, fuzzy
-#| msgid "End date"
 msgid "End time"
-msgstr "Enddatum"
+msgstr ""
 
 #. TRANS: %1$s is the expected time format, %2$s is the field label
 #: ../lib/GaletteEvents/Event.php:328
@@ -355,10 +348,8 @@ msgid "End time requires a begin time"
 msgstr ""
 
 #: ../lib/GaletteEvents/Event.php:344
-#, fuzzy
-#| msgid "End date must be later or equal to begin date"
 msgid "End time must be later or equal to begin time"
-msgstr "Enddatum muss größer oder gleich dem Startdatum sein"
+msgstr ""
 
 #: ../lib/GaletteEvents/Event.php:391
 msgid "Fail to add new event."
@@ -759,18 +750,12 @@ msgid "Shown to every logged-in member, in the list and the calendar."
 msgstr ""
 
 #: ../templates/default/event.html.twig:126
-#, fuzzy
-#| msgid "Group"
 msgid "A group"
-msgstr "Gruppe"
+msgstr ""
 
 #: ../templates/default/event.html.twig:126
-#, fuzzy
-#| msgid "Restrict event to selected group (and its subgroups)."
 msgid "Shown only to the members of the chosen group and of its subgroups."
 msgstr ""
-"Beschränken des Events auf Mitglieder der gewählten Gruppe und deren "
-"Untergruppen."
 
 #: ../templates/default/event.html.twig:126
 msgid "Public"
@@ -840,11 +825,11 @@ msgid "No activity available in the database."
 msgstr "Keine Aktivität in der Datenbank verfügbar."
 
 #: ../templates/default/events.html.twig:19
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s event"
 msgid_plural "%1$s events"
-msgstr[0] "%1$s Veranstaltung"
-msgstr[1] "%1$s Veranstaltungen"
+msgstr[0] ""
+msgstr[1] ""
 
 #: ../templates/default/events.html.twig:35
 msgid "New event"
@@ -910,26 +895,20 @@ msgid "Copy subscription address"
 msgstr ""
 
 #: ../templates/default/public_events.html.twig:59
-#, fuzzy
-#| msgid "Upcoming events"
 msgid "No upcoming event"
-msgstr "Bevorstehende Veranstaltungen"
+msgstr ""
 
 #: ../templates/default/public_events.html.twig:122
 msgid "See on a map"
 msgstr ""
 
 #: ../templates/default/public_events.html.twig:162
-#, fuzzy
-#| msgid "Events calendar"
 msgid "Add to my calendar"
-msgstr "Eventkalender"
+msgstr ""
 
 #: ../templates/default/subscription_help.html.twig:13
-#, fuzzy
-#| msgid "Calendar"
 msgid "Google Calendar"
-msgstr "Kalender"
+msgstr ""
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "On a computer, open Google Calendar."
@@ -948,10 +927,8 @@ msgid "Google updates subscribed calendars every few hours."
 msgstr ""
 
 #: ../templates/default/subscription_help.html.twig:13
-#, fuzzy
-#| msgid "Calendar"
 msgid "Apple Calendar"
-msgstr "Kalender"
+msgstr ""
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid ""
