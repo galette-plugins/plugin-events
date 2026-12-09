@@ -12,13 +12,14 @@
 # Francisco Serrador <fserrador@gmail.com>, 2026.
 # Deleted User <noreply+48943@weblate.org>, 2026.
 # Deleted User <noreply+36847@weblate.org>, 2026.
+# Brayan Rincon <brayan262@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-11-12 00:28+0100\n"
-"PO-Revision-Date: 2026-09-03 10:59+0000\n"
-"Last-Translator: Germe the fur star <FOSSgerme.deb@tuta.io>\n"
+"PO-Revision-Date: 2026-12-09 16:38+0000\n"
+"Last-Translator: Brayan Rincon <brayan262@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/events-"
 "plugin/es/>\n"
 "Language: es\n"
@@ -26,7 +27,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.9\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: ../lib/GaletteEvents/Activity.php:86 ../lib/GaletteEvents/Event.php:168
 msgid "Name is mandatory"
@@ -776,7 +777,7 @@ msgstr "Evento restringido para grupo seleccionado (y sus grupos heredados)."
 
 #: ../templates/default/event.html.twig:126
 msgid "Public"
-msgstr ""
+msgstr "Público"
 
 #: ../templates/default/event.html.twig:126
 msgid ""
@@ -891,7 +892,7 @@ msgstr "No se ha encontrado ningún evento"
 
 #: ../templates/default/public_events.html.twig:13
 msgid "Display"
-msgstr ""
+msgstr "Mostrar"
 
 #: ../templates/default/public_events.html.twig:16
 msgid "List"
