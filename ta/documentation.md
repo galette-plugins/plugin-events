@@ -18,7 +18,7 @@ description: Event and booking management
 * [Get latest Events
   plugin!](https://github.com/galette-plugins/plugin-events/releases/latest)
 * [Get Events plugin nightly
-  build!](https://github.com/galette-plugins/plugin-events/releases/tag/nightly)
+  build!](https://galette.eu/download/plugins/galette-plugin-events-dev.tar.bz2)
 
 பதிவிறக்கம் செய்யப்பட்ட காப்பகத்தைக் கேலட் `செருகுநிரல்கள்` கோப்பகத்தில்
 பிரித்தெடுக்கவும். எடுத்துக்காட்டாக, லினக்சின் கீழ் (`{url}` மற்றும் `{version}`

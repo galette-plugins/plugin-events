@@ -18,7 +18,7 @@ description: Event and booking management
 * [Get latest Events
   plugin!](https://github.com/galette-plugins/plugin-events/releases/latest)
 * [Get Events plugin nightly
-  build!](https://github.com/galette-plugins/plugin-events/releases/tag/nightly)
+  build!](https://galette.eu/download/plugins/galette-plugin-events-dev.tar.bz2)
 
 Распакуйте скачанный архив в папку Galette `plugins`. Например, под linux
 (заменив `{url}` и `{version}` на правильные значения):

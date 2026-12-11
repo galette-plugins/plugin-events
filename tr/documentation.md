@@ -18,7 +18,7 @@ Bu eklenti şunları sağlar:
 * [Get latest Events
   plugin!](https://github.com/galette-plugins/plugin-events/releases/latest)
 * [Get Events plugin nightly
-  build!](https://github.com/galette-plugins/plugin-events/releases/tag/nightly)
+  build!](https://galette.eu/download/plugins/galette-plugin-events-dev.tar.bz2)
 
 İndirilen arşivi Galette `plugins` dizinine çıkarın. Örneğin, Linux altında
 (`{url}` ve `{version}` değerlerini doğru değerlerle değiştirerek):

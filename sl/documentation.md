@@ -18,7 +18,7 @@ Najprej prenesite vtičnik:
 * [Pridobite najnovejši vtičnik za
   dogodke!](https://github.com/galette-plugins/plugin-events/releases/latest)
 * [Pridobite nočno gradnjo vtičnika za
-  dogodke!](https://github.com/galette-plugins/plugin-events/releases/tag/nightly)
+  dogodke!](https://galette.eu/download/plugins/galette-plugin-events-dev.tar.bz2)
 
 Razširite prenesen arhiv v imenik Galette `plugins`. Na primer v Linuxu
 (zamenjajte `{url}` in `{version}` s pravilnimi vrednostmi):
