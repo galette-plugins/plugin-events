@@ -18,7 +18,7 @@ Tout d'abord, téléchargez le plugin :
 * [Obtenir le dernier plugin Events
   !](https://github.com/galette-plugins/plugin-events/releases/latest)
 * [Obtenir la nightly du plugin Events
-  !](https://github.com/galette-plugins/plugin-events/releases/tag/nightly)
+  !](https://galette.eu/download/plugins/galette-plugin-events-dev.tar.bz2)
 
 Extrayez l'archive téléchargée dans le dossier `plugins` de Galette. Par
 exemple, sous linux (en remplaçant `{url}` et `{version}` par les valeurs
