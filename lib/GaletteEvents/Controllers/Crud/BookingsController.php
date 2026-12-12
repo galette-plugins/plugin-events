@@ -56,7 +56,7 @@ class BookingsController extends AbstractController
      */
     protected function createFilters(): Pagination
     {
-        return new BookingsList();
+        return new BookingsList($this->preferences);
     }
 
     /**
@@ -253,7 +253,7 @@ class BookingsController extends AbstractController
                     redirect_url: $this->routeparser->urlFor('events_events')
                 );
             }
-            $mfilter = new MembersList();
+            $mfilter = new MembersList($this->preferences);
             $mfilter->selected = $members;
 
             if (isset($post['mailing'])) {

@@ -26,7 +26,7 @@ class EventsList extends GaletteTestCase
      */
     public function testDateFilters(): void
     {
-        $filters = new \GaletteEvents\Filters\EventsList();
+        $filters = new \GaletteEvents\Filters\EventsList($this->preferences);
 
         $filters->start_date_filter = '2026';
         $filters->end_date_filter = '2026';

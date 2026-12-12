@@ -71,7 +71,7 @@ class Bookings extends AbstractRepository
             history: $history,
             preferences: $preferences,
             entity: 'Booking',
-            filters: $filters ?? new BookingsList()
+            filters: $filters ?? new BookingsList($preferences)
         );
     }
 

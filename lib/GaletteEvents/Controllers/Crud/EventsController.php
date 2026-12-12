@@ -64,7 +64,7 @@ class EventsController extends AbstractController
      */
     protected function createFilters(): Pagination
     {
-        return new EventsList();
+        return new EventsList($this->preferences);
     }
 
     /**
@@ -441,7 +441,7 @@ class EventsController extends AbstractController
             return $this->withJson($response, [], 400);
         }
 
-        $filters = new EventsList();
+        $filters = new EventsList($this->preferences);
         $filters->calendar_filter = true;
         $filters->start_date_filter = date(__("Y-m-d"), $start);
         $filters->end_date_filter = date(__("Y-m-d"), $end);

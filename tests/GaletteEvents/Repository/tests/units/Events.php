@@ -66,7 +66,7 @@ class Events extends GaletteTestCase
      */
     private function getCalendar(): array
     {
-        $filters = new EventsList();
+        $filters = new EventsList($this->preferences);
         $filters->calendar_filter = true;
         $filters->start_date_filter = date(__('Y-m-d'), strtotime('-1 month'));
         $filters->end_date_filter = date(__('Y-m-d'), strtotime('+1 month'));
@@ -100,7 +100,7 @@ class Events extends GaletteTestCase
         $this->insertEvent('begin only, two days', ['begin_date' => $day, 'end_date' => $next, 'begin_time' => '19:00']);
 
         $this->logSuperAdmin();
-        $filters = new EventsList();
+        $filters = new EventsList($this->preferences);
         $filters->calendar_filter = true;
         $filters->start_date_filter = date(__('Y-m-d'));
         $filters->end_date_filter = date(__('Y-m-d'), strtotime('+1 month'));
@@ -137,7 +137,7 @@ class Events extends GaletteTestCase
         $this->insertEvent('end day', ['begin_date' => $end, 'end_date' => $end]);
 
         $this->logSuperAdmin();
-        $filters = new EventsList();
+        $filters = new EventsList($this->preferences);
         $filters->calendar_filter = true;
         $filters->start_date_filter = date(__('Y-m-d'));
         $filters->end_date_filter = date(__('Y-m-d'), strtotime($end));
@@ -156,7 +156,7 @@ class Events extends GaletteTestCase
         $this->assertSame(['last day'], $names);
 
         //list filter end date is still inclusive
-        $filters = new EventsList();
+        $filters = new EventsList($this->preferences);
         $filters->start_date_filter = date(__('Y-m-d'));
         $filters->end_date_filter = date(__('Y-m-d'), strtotime($end));
         $events = new \GaletteEvents\Repository\Events(
@@ -241,7 +241,7 @@ class Events extends GaletteTestCase
         $this->insertEvent('Third', ['town' => 'Arras']);
         $this->logSuperAdmin();
 
-        $filters = new EventsList();
+        $filters = new EventsList($this->preferences);
         $filters->show = 2;
         $filters->orderby = \GaletteEvents\Repository\Events::ORDERBY_TOWN;
         $events = new \GaletteEvents\Repository\Events(

@@ -49,7 +49,7 @@ class ActivitiesController extends AbstractController
      */
     protected function createFilters(): Pagination
     {
-        return new ActivitiesList();
+        return new ActivitiesList($this->preferences);
     }
 
     /**

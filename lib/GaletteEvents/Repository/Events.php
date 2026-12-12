@@ -66,7 +66,7 @@ class Events extends AbstractRepository
             history: $history,
             preferences: $preferences,
             entity: 'Event',
-            filters: $filters ?? new EventsList()
+            filters: $filters ?? new EventsList($preferences)
         );
     }
 

@@ -43,14 +43,6 @@ class BookingsList extends Pagination
     private array $selected = [];
 
     /**
-     * Default constructor
-     */
-    public function __construct()
-    {
-        $this->reinit();
-    }
-
-    /**
      * Returns the field we want to default set order to
      *
      * @return int|string field name
