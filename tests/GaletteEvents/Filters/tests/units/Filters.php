@@ -31,12 +31,12 @@ class Filters extends GaletteTestCase
      */
     public function testWhitelist(): void
     {
-        $filters = new BookingsList();
+        $filters = new BookingsList($this->preferences);
         $this->assertTrue($filters->__isset('event_filter'));
         $this->assertTrue($filters->__isset('show'));
         $this->assertFalse($filters->__isset('query'));
 
-        foreach ([new BookingsList(), new EventsList(), new ActivitiesList()] as $filters) {
+        foreach ([new BookingsList($this->preferences), new EventsList($this->preferences), new ActivitiesList($this->preferences)] as $filters) {
             try {
                 $filters->__set('list_fields', []);
                 $this->fail('Unknown property must not be set on ' . $filters::class);
@@ -47,7 +47,7 @@ class Filters extends GaletteTestCase
 
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Unable to get property');
-        (new EventsList())->__get('query');
+        (new EventsList($this->preferences))->__get('query');
     }
 
     /**
@@ -55,7 +55,7 @@ class Filters extends GaletteTestCase
      */
     public function testBookingsValues(): void
     {
-        $filters = new BookingsList();
+        $filters = new BookingsList($this->preferences);
         $this->assertNull($filters->event_filter);
 
         $filters->event_filter = '12';
@@ -91,7 +91,7 @@ class Filters extends GaletteTestCase
      */
     public function testEventsDates(): void
     {
-        $filters = new EventsList();
+        $filters = new EventsList($this->preferences);
         $filters->start_date_filter = '2026';
         $filters->end_date_filter = '2026';
         $this->assertSame('2026-01-01', $filters->raw_start_date_filter);

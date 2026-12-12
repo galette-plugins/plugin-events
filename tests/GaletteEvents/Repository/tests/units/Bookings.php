@@ -172,7 +172,7 @@ class Bookings extends GaletteTestCase
 
         $this->logSuperAdmin();
         $list = function (array $filters): array {
-            $bookings_filters = new \GaletteEvents\Filters\BookingsList();
+            $bookings_filters = new \GaletteEvents\Filters\BookingsList($this->preferences);
             foreach ($filters as $name => $value) {
                 $bookings_filters->$name = $value;
             }

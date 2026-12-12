@@ -114,7 +114,7 @@ class CsvController extends GaletteRoutingTestCase
     public function testExportReadsBookingsFiltersOnly(): void
     {
         $this->logSuperAdmin();
-        $this->session->filter_members = new \Galette\Filters\MembersList();
+        $this->session->filter_members = new \Galette\Filters\MembersList($this->preferences);
 
         $test_response = $this->app->handle(
             $this->createRequest('events_bookings_export', [], 'POST')

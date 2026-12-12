@@ -24,14 +24,6 @@ class ActivitiesList extends Pagination
     use FiltersTrait;
 
     /**
-     * Default constructor
-     */
-    public function __construct()
-    {
-        $this->reinit();
-    }
-
-    /**
      * Returns the field we want to default set order to
      *
      * @return int|string field name

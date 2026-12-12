@@ -73,7 +73,7 @@ class CsvController extends \Galette\Controllers\CsvController
         if ($id === null && ($this->session->$session_var ?? null) instanceof BookingsList) {
             $filters = $this->session->$session_var;
         } else {
-            $filters = new BookingsList();
+            $filters = new BookingsList($this->preferences);
         }
 
         if ($id !== null) {

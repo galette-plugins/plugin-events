@@ -227,7 +227,7 @@ class PluginGaletteEvents extends GalettePlugin implements InstallableInterface,
      */
     public function getNews(): ?Entry
     {
-        $filters = new EventsList();
+        $filters = new EventsList($this->preferences);
         $now = new \DateTime();
         $filters->start_date_filter = $now->format(__('Y-m-d'));
         $events = new Events(

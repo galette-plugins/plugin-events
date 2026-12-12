@@ -40,14 +40,6 @@ class EventsList extends Pagination
     private bool $calendar_filter = false;
 
     /**
-     * Default constructor
-     */
-    public function __construct()
-    {
-        $this->reinit();
-    }
-
-    /**
      * Returns the field we want to default set order to
      *
      * @return int|string field name

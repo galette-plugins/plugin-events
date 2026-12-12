@@ -511,7 +511,7 @@ class BookingsController extends GaletteRoutingTestCase
         $this->insertBooking($event, $member_two->id);
 
         $this->logSuperAdmin();
-        $filters = new \GaletteEvents\Filters\BookingsList();
+        $filters = new \GaletteEvents\Filters\BookingsList($this->preferences);
         $filters->show = 1;
         $this->session->plugin_events_bookings_filter = $filters;
 
