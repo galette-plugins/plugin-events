@@ -1,6 +1,6 @@
 ---
 title: Galette Events
-description: Event and booking management
+description: Gestión de eventos y reservas
 ---
 
 A [Galette](https://galette.eu) plugin to manage events, the activities attached
