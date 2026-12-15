@@ -3,6 +3,7 @@
 - Fix missing link for members to edit their own bookings from the list
 - Fix database update on MariaDB 12, when plugin was installed before 2.3.0
 - Align buttons to add and remove activities in event form
+- Fix untranslated titles on add and edit pages
 
 * 2026-11-10 - 2.3.1
 - Display groups full names in groups dropdowns
