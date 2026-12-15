@@ -203,7 +203,7 @@ class EventsController extends GaletteRoutingTestCase
         $this->assertStringContainsString('name="activities_ids[]" value="' . $dinner . '"', $body);
         $this->assertStringContainsString('value="Lille"', $body);
         $this->expectLogEntry(Analog::ERROR, 'Some errors has been threw attempting to edit/store an event');
-        $this->assertNull($this->session->plugin_events_event_data ?? null);
+        $this->assertNull($this->session->form_values_events_event_new ?? null);
 
         //an unknown activity is not attached
         $this->postEvent(

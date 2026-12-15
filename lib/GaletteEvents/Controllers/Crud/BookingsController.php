@@ -377,7 +377,7 @@ class BookingsController extends AbstractController
         }
 
         //values posted before an error, or before the event has been changed
-        $values = $this->getPostedValues($booking->getId());
+        $values = $this->pullFormValues($this->getFormName($booking->getId()));
         if ($values !== null) {
             $booking->check($values);
         }
@@ -517,7 +517,7 @@ class BookingsController extends AbstractController
                 ['event' => (string)$booking->getEventId()]
             );
         } else {
-            $this->keepPostedValues($booking->getId(), $post);
+            $this->keepFormValues($this->getFormName($booking->getId()), $post);
             $redirect_url = $booking->getId() !== null
                 ? $this->routeparser->urlFor('events_booking_edit', ['id' => (string)$booking->getId(), 'action' => 'edit'])
                 : $this->routeparser->urlFor('events_booking_add', ['action' => 'add']);
