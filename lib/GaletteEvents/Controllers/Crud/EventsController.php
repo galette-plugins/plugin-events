@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace GaletteEvents\Controllers\Crud;
 
+use Galette\Controllers\Attributes\Route;
+use Galette\Middleware\PublicPages;
 use ArrayObject;
 use Galette\Repository\Groups;
 use Galette\Core\Pagination;
@@ -38,6 +40,23 @@ use Slim\Psr7\Response;
  * @extends AbstractController<EventsList>
  */
 
+#[Route(
+    name: 'filter-eventslist',
+    pattern: '/events/filter',
+    methods: 'POST',
+    handler: 'filter'
+)]
+#[Route(
+    name: 'events_remove_event',
+    pattern: '/event/remove/{id:\d+}',
+    handler: 'confirmDelete'
+)]
+#[Route(
+    name: 'events_do_remove_event',
+    pattern: '/event/remove[/{id:\d+}]',
+    methods: 'POST',
+    handler: 'delete'
+)]
 class EventsController extends AbstractController
 {
     /** Ended events kept in calendar subscriptions */
@@ -86,6 +105,10 @@ class EventsController extends AbstractController
     /**
      * Add page
      */
+    #[Route(
+        name: 'events_event_add',
+        pattern: '/event/add'
+    )]
     public function add(Request $request, Response $response): Response
     {
         return $this->edit(request: $request, response: $response, id: null, action: 'add');
@@ -94,6 +117,11 @@ class EventsController extends AbstractController
     /**
      * Add action
      */
+    #[Route(
+        name: 'events_storeevent_add',
+        pattern: '/event/add',
+        methods: 'POST'
+    )]
     public function doAdd(Request $request, Response $response): Response
     {
         return $this->doEdit(request: $request, response: $response, id: null, action: 'add');
@@ -108,6 +136,10 @@ class EventsController extends AbstractController
      * @param string|null     $option One of 'page' or 'order'
      * @param string|int|null $value  Value of the option
      */
+    #[Route(
+        name: 'events_events',
+        pattern: '/events[/{option:page|order}/{value:\d+}]'
+    )]
     public function list(Request $request, Response $response, ?string $option = null, string|int|null $value = null): Response
     {
         $filters = $this->getFilters($option, $value);
@@ -131,6 +163,10 @@ class EventsController extends AbstractController
      * @param string|null     $option One of 'page' or 'order'
      * @param string|int|null $value  Value of the option
      */
+    #[Route(
+        name: 'events_calendar',
+        pattern: '/events/calendar[/{option:page|order}/{value:\d+}]'
+    )]
     public function calendar(
         Request $request,
         Response $response,
@@ -199,6 +235,11 @@ class EventsController extends AbstractController
      * From the calendar script, its addresses are returned: the calendar
      * application can then be opened while the click that asked for it counts.
      */
+    #[Route(
+        name: 'events_feed_subscribe',
+        pattern: '/events/feed',
+        methods: 'POST'
+    )]
     public function subscribe(Request $request, Response $response): Response
     {
         if ($request->getHeaderLine('X-Requested-With') === 'XMLHttpRequest') {
@@ -215,6 +256,11 @@ class EventsController extends AbstractController
     /**
      * Change calendar subscription of logged-in member
      */
+    #[Route(
+        name: 'events_feed_regenerate',
+        pattern: '/events/feed/regenerate',
+        methods: 'POST'
+    )]
     public function regenerateFeed(Request $request, Response $response): Response
     {
         return $this->storeFeedToken($response, regenerate: true);
@@ -263,6 +309,11 @@ class EventsController extends AbstractController
      *
      * @param string $token Subscription token
      */
+    #[Route(
+        name: 'events_feed',
+        pattern: '/events/feed/{token:' . Feeds::TOKEN_PATTERN . '}.ics',
+        requiresAuth: false
+    )]
     public function feed(Request $request, Response $response, string $token): Response
     {
         $id = (new Feeds($this->zdb))->getMember($token);
@@ -303,6 +354,12 @@ class EventsController extends AbstractController
     /**
      * Public events page
      */
+    #[Route(
+        name: 'events_public',
+        pattern: '/public/events',
+        requiresAuth: false,
+        middleware: [PublicPages::class]
+    )]
     public function publicList(Request $request, Response $response): Response
     {
         $events = $this->factory->make(Events::class);
@@ -375,6 +432,12 @@ class EventsController extends AbstractController
      *
      * @param int $id Event id
      */
+    #[Route(
+        name: 'events_public_event_ics',
+        pattern: '/public/event/{id:\d+}/ics',
+        requiresAuth: false,
+        middleware: [PublicPages::class]
+    )]
     public function publicIcs(Request $request, Response $response, int $id): Response
     {
         try {
@@ -398,6 +461,12 @@ class EventsController extends AbstractController
     /**
      * Public events calendar subscription
      */
+    #[Route(
+        name: 'events_public_feed',
+        pattern: '/public/events.ics',
+        requiresAuth: false,
+        middleware: [PublicPages::class]
+    )]
     public function publicFeed(Request $request, Response $response): Response
     {
         $events = $this->factory->make(Events::class);
@@ -411,6 +480,10 @@ class EventsController extends AbstractController
     /**
      * Calendar view
      */
+    #[Route(
+        name: 'ajax-events_calendar',
+        pattern: '/ajax/events/calendar'
+    )]
     public function ajaxCalendar(Request $request, Response $response): Response
     {
         $get = $request->getQueryParams();
@@ -449,6 +522,10 @@ class EventsController extends AbstractController
      *
      * @param int $id Event id
      */
+    #[Route(
+        name: 'events_event_ics',
+        pattern: '/event/{id:\d+}/ics'
+    )]
     public function ics(Request $request, Response $response, int $id): Response
     {
         try {
@@ -478,6 +555,10 @@ class EventsController extends AbstractController
      * @param int|null $id     Model id
      * @param string   $action Action
      */
+    #[Route(
+        name: 'events_event_edit',
+        pattern: '/event/edit/{id:\d+}'
+    )]
     public function edit(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
         $event = $this->factory->make(Event::class);
@@ -537,6 +618,11 @@ class EventsController extends AbstractController
      * @param null|int $id     Model id for edit
      * @param string   $action Either add or edit
      */
+    #[Route(
+        name: 'events_storeevent_edit',
+        pattern: '/event/edit/{id:\d+}',
+        methods: 'POST'
+    )]
     public function doEdit(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
         $post = $request->getParsedBody();
