@@ -14,6 +14,7 @@ use Analog\Analog;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate;
 use Laminas\Db\Sql\Predicate\PredicateSet;
+use Galette\Access\AccessControl;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
 use Galette\Core\Db;
@@ -53,12 +54,13 @@ class Bookings extends AbstractRepository
     /**
      * Constructor
      *
-     * @param Db            $zdb         Database instance
-     * @param Login         $login       Login instance
-     * @param History       $history     History instance
-     * @param Preferences   $preferences Preferences instance
-     * @param ObjectFactory $factory     Object factory
-     * @param ?BookingsList $filters     Filtering
+     * @param Db            $zdb           Database instance
+     * @param Login         $login         Login instance
+     * @param History       $history       History instance
+     * @param Preferences   $preferences   Preferences instance
+     * @param ObjectFactory $factory       Object factory
+     * @param AccessControl $accessControl Access control, to restrict the list
+     * @param ?BookingsList $filters       Filtering
      */
     public function __construct(
         Db $zdb,
@@ -66,6 +68,7 @@ class Bookings extends AbstractRepository
         History $history,
         Preferences $preferences,
         ObjectFactory $factory,
+        private readonly AccessControl $accessControl,
         ?BookingsList $filters = null
     ) {
         parent::__construct(
@@ -210,7 +213,8 @@ class Bookings extends AbstractRepository
                 $select->where(['e.' . Group::PK => $this->filters->group_filter]);
             }
 
-            if (!$this->login->isAdmin() && !$this->login->isStaff()) {
+            $scope = $this->accessControl->getGroupScope('events:bookings', $this->login);
+            if ($scope !== null) {
                 //members see their own bookings, group managers also the ones on events of groups they manage
                 $set = [
                     new Predicate\Operator(
@@ -220,10 +224,10 @@ class Bookings extends AbstractRepository
                     )
                 ];
 
-                if ($this->login->isGroupManager() && count($this->login->managed_groups)) {
+                if (count($scope)) {
                     $set[] = new Predicate\In(
                         'e.' . Group::PK,
-                        $this->login->managed_groups
+                        $scope
                     );
                 }
 

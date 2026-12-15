@@ -9,7 +9,7 @@
 
 {% set nb = nb_bookings %}
 
-{% if not login.isAdmin() and not login.isStaff() and not login.isGroupManager() %}
+{% if not can('events:bookings') %}
     {% set no_action = true %}
 {% endif %}
 
@@ -163,11 +163,13 @@
                     </td>
                     <td class="{{ rclass }} username_row" data-scope="row">
                         {% set bid = booking.getId() %}
-        {% if login.isAdmin() or login.isStaff() or (login.isGroupManager() and booking.getEvent().getGroup() in login.managed_groups) %}
+        {% if can('events:bookings', booking.getEvent()) %}
                         <span class="ui checkbox">
                             <input type="checkbox" name="entries_sel[]" id="booking_checkbox_{{ bid }}" value="{{ bid }}"/>
                             <label for="booking_checkbox_{{ bid }}"><span class="visually-hidden">{{ booking.getMember().sfullname }} - {{ booking.getEvent().getName() }}</span></label>
                         </span>
+        {% endif %}
+        {% if can('events:edit', booking.getEvent()) %}
                         <a href="{{ url_for("events_event_edit", {"id": booking.getEventId()}) }}">{{ booking.getEvent().getName() }}</a>
         {% else %}
                         {{ booking.getEvent().getName() }}
@@ -190,10 +192,10 @@
                         </span>
                     </td>
                     <td class="{{ rclass }} collapsing" data-col-label="{{ _T("Attendees", "events") }}">{{ booking.getNumberPeople() }}</td>
-    {% if login.isAdmin() or login.isStaff() or login.isGroupManager() %}
+    {% if can('events:bookings') %}
                     <td class="{{ rclass }} center actions_row collapsing">
             {% set actions = [] %}
-            {% if login.isAdmin() or login.isStaff() or (login.isGroupManager() and booking.getEvent().getGroup() in login.managed_groups) %}
+            {% if can('events:bookings', booking) %}
                 {% set actions = (actions ?? [])|merge([
                     {
                         'label': _T("Edit booking", "events"),
@@ -207,7 +209,7 @@
                 ]) %}
             {% endif %}
 
-            {% if login.isAdmin() or login.isStaff() %}
+            {% if can('events:booking-remove') %}
                 {% set actions = (actions ?? [])|merge([
                     {
                         'label': _T("Remove from database", "events"),
@@ -233,7 +235,7 @@
 {% endblock %}
 
 {% if nb > 0 %}
-    {% if login.isAdmin() or login.isStaff() or login.isGroupManager() %}
+    {% if can('events:bookings') %}
         {% set batch = {
             'route': {
                 'name': 'batch-eventslist'
@@ -245,8 +247,8 @@
         } %}
     {% endif %}
 
-    {% if login.isAdmin() or login.isStaff() or login.isGroupManager() and (preferences.pref_bool_groupsmanagers_exports or preferences.pref_bool_groupsmanagers_mailings) %}
-        {% if login.isAdmin() or login.isStaff() or (login.isGroupManager() and preferences.pref_bool_groupsmanagers_mailings) %}
+    {% if can('mailing:send') or can('member:export') or can('member:print') %}
+        {% if can('mailing:send') %}
             {% if preferences.pref_mail_method != constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') %}
                 {% set batch_actions = [
                     {
@@ -258,7 +260,7 @@
             {% endif %}
         {% endif %}
 
-        {% if login.isAdmin() or login.isStaff() or login.isGroupManager() and preferences.pref_bool_groupsmanagers_exports %}
+        {% if can('member:export') %}
             {% set batch_actions = (batch_actions ?? [])|merge([
                 {
                     'name': 'csv__directdownload',
@@ -271,7 +273,12 @@
                     'label': _T("Bookings as CSV", "events"),
                     'title': _T("Export selected reservations as CSV", "events"),
                     'icon': 'file excel'
-                },
+                }
+            ]) %}
+        {% endif %}
+
+        {% if can('member:print') %}
+            {% set batch_actions = (batch_actions ?? [])|merge([
                 {
                     'name': 'labels__directdownload',
                     'label': _T("Generate labels"),

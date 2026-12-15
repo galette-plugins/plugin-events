@@ -85,6 +85,27 @@ class PluginGaletteEvents extends GaletteTestCase
     }
 
     /**
+     * Declared permissions
+     */
+    public function testPermissions(): void
+    {
+        $permissions = $this->getPlugin()->getPermissions();
+        $this->assertSame(
+            ['events:edit', 'events:remove', 'events:bookings', 'events:booking-remove', 'events:payments', 'events:activities'],
+            array_map(fn(\Galette\Access\Permission $permission): string => $permission->name, $permissions)
+        );
+
+        //group managers handle events and bookings of their groups, members their own bookings
+        $by_name = array_column(array_map(fn($p) => ['name' => $p->name, 'permission' => $p], $permissions), 'permission', 'name');
+        $this->assertTrue($by_name['events:edit']->managers);
+        $this->assertTrue($by_name['events:bookings']->managers);
+        $this->assertTrue($by_name['events:bookings']->owner);
+        foreach (['events:remove', 'events:booking-remove', 'events:payments', 'events:activities'] as $name) {
+            $this->assertFalse($by_name[$name]->hasGroupScope(), $name);
+        }
+    }
+
+    /**
      * Dashboards and actions
      */
     public function testDashboardsAndActions(): void

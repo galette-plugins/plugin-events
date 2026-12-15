@@ -115,7 +115,7 @@
                 {% for group in groups %}
                     {% set group_list_values = group_list_values + {(group.getId()): group.getFullName()} %}
                 {% endfor %}
-    {% if login.isAdmin() or login.isStaff() %}
+    {% if permission_scope('events:edit') == 'all' %}
                 {% if event.isPublic() %}
                     {% set visibility = 'public' %}
                 {% elseif event.getGroup() %}

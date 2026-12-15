@@ -32,8 +32,9 @@ class BookingsController extends GaletteRoutingTestCase
     public function tearDown(): void
     {
         $this->login->logout();
-        $this->preferences->pref_bool_groupsmanagers_exports = true;
-        $this->preferences->pref_bool_groupsmanagers_mailings = false;
+        //group managers export but do not send mailings, as they do by default
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, ['member:export', 'member:print', 'group:export']);
+        $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'mailing:send');
         $this->cleanEvents();
         parent::tearDown();
     }
@@ -456,7 +457,7 @@ class BookingsController extends GaletteRoutingTestCase
     }
 
     /**
-     * Group managers run exports and mailings as core preferences allow them to
+     * Group managers run exports and mailings as their role allows them to
      */
     public function testManagerBatchAsCoreAllows(): void
     {
@@ -467,7 +468,7 @@ class BookingsController extends GaletteRoutingTestCase
             $this->insertEvent('Managed event', ['id_group' => $managed->getId()]),
             $member_one->id
         );
-        $this->preferences->pref_bool_groupsmanagers_exports = false;
+        $this->revokeFromRole(\Galette\Access\Roles::MANAGER, ['member:export', 'member:print', 'group:export']);
 
         $this->logMember($this->dataAdherentTwo());
         $batch = function (string $action) use ($booking): \Psr\Http\Message\ResponseInterface {
@@ -478,7 +479,21 @@ class BookingsController extends GaletteRoutingTestCase
             return $this->app->handle($request);
         };
 
+        //without any of the permissions, the route itself is refused
         foreach (['mailing', 'csv', 'csvbooking', 'labels'] as $action) {
+            $test_response = $batch($action);
+            $this->assertSame(
+                ['Location' => [$this->routeparser->urlFor('slash')]],
+                $test_response->getHeaders(),
+                $action
+            );
+            $this->expectFlashData(['error_detected' => [_T('You do not have permission for requested URL.')]]);
+            $this->expectNoLogEntry();
+        }
+
+        //each action requires its own permission
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, 'mailing:send');
+        foreach (['csv', 'csvbooking', 'labels'] as $action) {
             $test_response = $batch($action);
             $this->assertSame(
                 ['Location' => [$this->routeparser->urlFor('events_bookings', ['event' => 'all'])]],
@@ -490,8 +505,7 @@ class BookingsController extends GaletteRoutingTestCase
             $this->expectNoLogEntry();
         }
 
-        $this->preferences->pref_bool_groupsmanagers_exports = true;
-        $this->preferences->pref_bool_groupsmanagers_mailings = true;
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, [...['member:export', 'member:print', 'group:export'], 'mailing:send']);
         $this->assertSame(
             [$this->routeparser->urlFor('mailing') . '?mailing_new=true'],
             $batch('mailing')->getHeader('Location')

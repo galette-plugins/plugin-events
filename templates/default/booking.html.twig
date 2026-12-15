@@ -21,7 +21,7 @@
                     required: true
                 } %}
 
-                {% if (login.isAdmin() or login.isStaff()) or not booking.getId() %}
+                {% if permission_scope('events:bookings') == 'all' or not booking.getId() %}
                     {% set event_list_values = {(-1): _T("Select an event", "events")} %}
                     {% for event in events %}
                         {% set event_list_values = event_list_values + {(event.getId()): event.getName()} %}
@@ -42,7 +42,7 @@
                 </div>
                 {% endif %}
 
-                {% if (login.isAdmin() or login.isStaff()) or login.isGroupManager() %}
+                {% if can('events:bookings') %}
                 {% include 'components/forms/member_dropdown.html.twig' with {
                     'required': true,
                     'component_id': 'member_elt',
@@ -96,7 +96,7 @@
             </div>
         </div>
 
-    {% if login.isAdmin() or login.isStaff() %}
+    {% if can('events:payments') %}
         <div class="ui styled fluid accordion field">
             <div class="active title">
                 <i class="icon dropdown" aria-hidden="true"></i>
@@ -146,7 +146,7 @@
 {% endblock %}
 
 {% block javascripts %}
-    {% if login.isAdmin() or login.isStaff() or login.isGroupManager() %}
+    {% if can('events:bookings') %}
     <script nonce="{{ csp_nonce() }}" type="text/javascript">
         {% include "elements/js/choose_adh.js.twig" with {
             "js_chosen_id": "#member",
