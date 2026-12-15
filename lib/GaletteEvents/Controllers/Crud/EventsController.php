@@ -579,7 +579,7 @@ class EventsController extends AbstractController
         }
 
         //values posted before an error, or before activities have been changed
-        $values = $this->getPostedValues($event->getId());
+        $values = $this->pullFormValues($this->getFormName($event->getId()));
         if ($values !== null) {
             $event->check($values);
         }
@@ -682,7 +682,7 @@ class EventsController extends AbstractController
         if (count($error_detected) == 0 && $goto_list) {
             $redirect_url = $this->routeparser->urlFor('events_events');
         } else {
-            $this->keepPostedValues($event->getId(), $post);
+            $this->keepFormValues($this->getFormName($event->getId()), $post);
             $redirect_url = $event->getId() !== null
                 ? $this->routeparser->urlFor('events_event_edit', ['id' => (string)$event->getId()])
                 : $this->routeparser->urlFor('events_event_add');

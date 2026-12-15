@@ -166,40 +166,13 @@ abstract class AbstractController extends AbstractPluginController
     }
 
     /**
-     * Keep posted values, to fill the form again after a redirection
-     *
-     * @param ?int                $id   Entity identifier, null for a new one
-     * @param array<string,mixed> $post Posted values
-     */
-    protected function keepPostedValues(?int $id, array $post): void
-    {
-        $this->session->{$this->getPostedValuesKey()} = [
-            'id'        => $id,
-            'values'    => $post
-        ];
-    }
-
-    /**
-     * Get values posted on the form of an entity, once
+     * Name of the form of an entity, under which posted values are kept
      *
      * @param ?int $id Entity identifier, null for a new one
-     *
-     * @return ?array<string,mixed>
      */
-    protected function getPostedValues(?int $id): ?array
+    protected function getFormName(?int $id): string
     {
-        $key = $this->getPostedValuesKey();
-        $data = $this->session->$key ?? null;
-        unset($this->session->$key);
-        return is_array($data) && $data['id'] === $id ? $data['values'] : null;
-    }
-
-    /**
-     * Session key of posted values
-     */
-    private function getPostedValuesKey(): string
-    {
-        return 'plugin_events_' . $this->getEntityName() . '_data';
+        return 'events_' . $this->getEntityName() . '_' . ($id ?? 'new');
     }
 
     /**
