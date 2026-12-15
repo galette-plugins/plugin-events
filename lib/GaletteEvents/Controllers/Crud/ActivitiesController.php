@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteEvents\Controllers\Crud;
 
+use Galette\Controllers\Attributes\Route;
 use Galette\Core\Pagination;
 use GaletteEvents\Filters\ActivitiesList;
 use GaletteEvents\Activity;
@@ -26,6 +27,23 @@ use Slim\Psr7\Response;
  * @extends AbstractController<ActivitiesList>
  */
 
+#[Route(
+    name: 'filter-activitieslist',
+    pattern: '/activities/filter',
+    methods: 'POST',
+    handler: 'filter'
+)]
+#[Route(
+    name: 'events_remove_activity',
+    pattern: '/activity/remove/{id:\d+}',
+    handler: 'confirmDelete'
+)]
+#[Route(
+    name: 'events_do_remove_activity',
+    pattern: '/activity/remove[/{id:\d+}]',
+    methods: 'POST',
+    handler: 'delete'
+)]
 class ActivitiesController extends AbstractController
 {
     /**
@@ -71,6 +89,10 @@ class ActivitiesController extends AbstractController
     /**
      * Add page
      */
+    #[Route(
+        name: 'events_activity_add',
+        pattern: '/activity/add'
+    )]
     public function add(Request $request, Response $response): Response
     {
         return $this->edit(request: $request, response: $response, id: null, action: 'add');
@@ -79,6 +101,11 @@ class ActivitiesController extends AbstractController
     /**
      * Add action
      */
+    #[Route(
+        name: 'events_storeactivity_add',
+        pattern: '/activity/add',
+        methods: 'POST'
+    )]
     public function doAdd(Request $request, Response $response): Response
     {
         return $this->doEdit(request: $request, response: $response, id: null, action: 'add');
@@ -93,6 +120,10 @@ class ActivitiesController extends AbstractController
      * @param string|null     $option One of 'page' or 'order'
      * @param string|int|null $value  Value of the option
      */
+    #[Route(
+        name: 'events_activities',
+        pattern: '/activities[/{option:page|order}/{value:\d+}]'
+    )]
     public function list(Request $request, Response $response, ?string $option = null, string|int|null $value = null): Response
     {
         $filters = $this->getFilters($option, $value);
@@ -119,6 +150,10 @@ class ActivitiesController extends AbstractController
      * @param int|null $id     Model id
      * @param string   $action Action
      */
+    #[Route(
+        name: 'events_activity_edit',
+        pattern: '/activity/edit/{id:\d+}'
+    )]
     public function edit(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
         $activity = $this->factory->make(Activity::class);
@@ -162,6 +197,11 @@ class ActivitiesController extends AbstractController
      * @param null|int $id     Model id for edit
      * @param string   $action Either add or edit
      */
+    #[Route(
+        name: 'events_storeactivity_edit',
+        pattern: '/activity/store',
+        methods: 'POST'
+    )]
     public function doEdit(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
         $post = $request->getParsedBody();

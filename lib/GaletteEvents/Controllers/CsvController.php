@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteEvents\Controllers;
 
+use Galette\Controllers\Attributes\Route;
 use Analog\Analog;
 use DI\Attribute\Inject;
 use Galette\Core\PluginControllerTrait;
@@ -42,6 +43,16 @@ class CsvController extends \Galette\Controllers\CsvController
      *
      * @param ?int $id Event ID, if any
      */
+    #[Route(
+        name: 'event_bookings_export',
+        pattern: '/events/{id:\d+}/export/bookings',
+        methods: ['GET', 'POST']
+    )]
+    #[Route(
+        name: 'events_bookings_export',
+        pattern: '/events/export/bookings',
+        methods: 'POST'
+    )]
     public function bookingsExport(Request $request, Response $response, ?int $id = null): Response
     {
         if (

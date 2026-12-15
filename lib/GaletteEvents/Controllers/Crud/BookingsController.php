@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteEvents\Controllers\Crud;
 
+use Galette\Controllers\Attributes\Route;
 use Analog\Analog;
 use Galette\Entity\Adherent;
 use Galette\Repository\Groups;
@@ -33,6 +34,17 @@ use Slim\Psr7\Response;
  * @extends AbstractController<BookingsList>
  */
 
+#[Route(
+    name: 'events_remove_booking',
+    pattern: '/booking/remove/{id:\d+}',
+    handler: 'confirmDelete'
+)]
+#[Route(
+    name: 'events_do_remove_booking',
+    pattern: '/booking/remove[/{id:\d+}]',
+    methods: 'POST',
+    handler: 'delete'
+)]
 class BookingsController extends AbstractController
 {
     /**
@@ -80,6 +92,10 @@ class BookingsController extends AbstractController
      *
      * @param int|null $id_adh Booking id
      */
+    #[Route(
+        name: 'events_booking_add',
+        pattern: '/booking/add[/{id_adh:\d+}]'
+    )]
     public function add(Request $request, Response $response, ?int $id_adh = null): Response
     {
         return $this->edit(request: $request, response: $response, id: null, action: 'add', id_adh: $id_adh);
@@ -88,6 +104,11 @@ class BookingsController extends AbstractController
     /**
      * Add action
      */
+    #[Route(
+        name: 'events_storebooking_add',
+        pattern: '/booking/add',
+        methods: 'POST'
+    )]
     public function doAdd(Request $request, Response $response): Response
     {
         return $this->doEdit(request: $request, response: $response, id: null, action: 'add');
@@ -103,6 +124,10 @@ class BookingsController extends AbstractController
      * @param string|int|null $value  Value of the option
      * @param string|int      $event  Linked event. May be an event ID, 'all' or 'guess'.
      */
+    #[Route(
+        name: 'events_bookings',
+        pattern: '/bookings/{event:guess|all|\d+}[/{option:page|order|clear_filter}/{value:\d+}]'
+    )]
     public function list(
         Request $request,
         Response $response,
@@ -164,6 +189,11 @@ class BookingsController extends AbstractController
     /**
      * Filtering; list shows the filtered event
      */
+    #[Route(
+        name: 'filter-bookingslist',
+        pattern: '/bookings/filter/{event:guess|all|\d+}',
+        methods: 'POST'
+    )]
     public function filter(Request $request, Response $response): Response
     {
         $filters = $this->updateFilters($request);
@@ -193,6 +223,11 @@ class BookingsController extends AbstractController
     /**
      * Batch actions handler
      */
+    #[Route(
+        name: 'batch-eventslist',
+        pattern: '/bookings/batch',
+        methods: 'POST'
+    )]
     public function handleBatch(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
@@ -321,6 +356,10 @@ class BookingsController extends AbstractController
      * @param string   $action Action
      * @param int|null $id_adh Member ID (for add)
      */
+    #[Route(
+        name: 'events_booking_edit',
+        pattern: '/booking/edit/{id:\d+}'
+    )]
     public function edit(Request $request, Response $response, ?int $id = null, string $action = 'edit', ?int $id_adh = null): Response
     {
         $get = $request->getQueryParams();
@@ -427,6 +466,11 @@ class BookingsController extends AbstractController
      * @param null|int $id     Model id for edit
      * @param string   $action Either add or edit
      */
+    #[Route(
+        name: 'events_storebooking_edit',
+        pattern: '/booking/edit/{id:\d+}',
+        methods: 'POST'
+    )]
     public function doEdit(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
         $post = $request->getParsedBody();
