@@ -330,20 +330,17 @@ class BookingsController extends AbstractController
     /**
      * Can current logged-in user run a batch action on bookings
      *
-     * Group managers run exports and mailings as core preferences allow them to.
+     * Mailings, exports and labels follow Galette permissions on members.
      *
      * @param string $action Batch action
      */
     private function canBatch(string $action): bool
     {
-        if ($this->login->isAdmin() || $this->login->isStaff()) {
-            return true;
-        }
-
-        if ($action === 'mailing') {
-            return (bool)$this->preferences->pref_bool_groupsmanagers_mailings;
-        }
-        return (bool)$this->preferences->pref_bool_groupsmanagers_exports;
+        return $this->accessControl->can(match ($action) {
+            'mailing' => 'mailing:send',
+            'labels' => 'member:print',
+            default => 'member:export'
+        });
     }
 
     // /CRUD - Read
@@ -395,30 +392,20 @@ class BookingsController extends AbstractController
 
         //Events
         $events = $this->factory->make(Events::class);
+        //staff members book for anyone, group managers for members of the groups they manage
+        $books_others = $this->accessControl->can('events:bookings');
         if ($action === 'add') {
             if (isset($get['event'])) {
                 $booking->setEvent((int)$get['event']);
             }
-            if (
-                $id_adh !== null
-                && ($this->login->isAdmin() || $this->login->isStaff() || $this->login->isGroupManager())
-            ) {
+            if ($id_adh !== null && $books_others) {
                 $booking->setMember($id_adh);
-            } elseif (
-                !$this->login->isSuperAdmin()
-                && !$this->login->isAdmin()
-                && !$this->login->isStaff()
-                && !$this->login->isGroupManager()
-            ) {
+            } elseif (!$this->login->isSuperAdmin() && !$books_others) {
                 $booking->setMember($this->login->id);
             }
         }
 
-        if (
-            $this->login->isAdmin()
-            || $this->login->isStaff()
-            || $this->login->isGroupManager()
-        ) {
+        if ($books_others) {
             // members
             $m = $this->factory->make(Members::class);
             $members = $m->getDropdownMembers();

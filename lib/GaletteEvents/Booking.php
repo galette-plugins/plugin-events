@@ -11,12 +11,15 @@ declare(strict_types=1);
 namespace GaletteEvents;
 
 use ArrayObject;
+use Galette\Access\AccessControl;
 use Galette\Core\Db;
 use Galette\Core\History;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
 use Galette\Entity\Adherent;
 use Galette\Entity\PaymentType;
+use Galette\Features\AccessControlled;
+use Galette\Interfaces\AccessSubjectInterface;
 use Analog\Analog;
 use GaletteEvents\Repository\Events;
 
@@ -25,8 +28,9 @@ use GaletteEvents\Repository\Events;
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
-class Booking
+class Booking implements AccessSubjectInterface
 {
+    use AccessControlled;
     use EntityTrait;
 
     public const string TABLE = 'bookings';
@@ -55,19 +59,21 @@ class Booking
     /**
      * Default constructor
      *
-     * @param Db                                  $zdb     Database instance
-     * @param Login                               $login   Login instance
-     * @param History                             $history History instance
-     * @param ObjectFactory                       $factory Object factory
-     * @param null|int|ArrayObject<string, mixed> $args    Either a ResultSet row or its id for to load
-     *                                                     a specific event, or null to just
-     *                                                     instanciate object
+     * @param Db                                  $zdb           Database instance
+     * @param Login                               $login         Login instance
+     * @param History                             $history       History instance
+     * @param ObjectFactory                       $factory       Object factory
+     * @param AccessControl                       $accessControl Access control
+     * @param null|int|ArrayObject<string, mixed> $args          Either a ResultSet row or its id for to load
+     *                                                           a specific event, or null to just
+     *                                                           instanciate object
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Login $login,
         private readonly History $history,
         private readonly ObjectFactory $factory,
+        private readonly AccessControl $accessControl,
         int|ArrayObject|null $args = null
     ) {
         if (is_int($args)) {
@@ -131,7 +137,7 @@ class Booking
         }
 
         //financial information
-        if ($this->login->isAdmin() || $this->login->isStaff()) {
+        if ($this->isGranted('events:payments', $this->login)) {
             if (isset($values['paid'])) {
                 $this->paid = true;
             } else {
@@ -168,7 +174,8 @@ class Booking
         }
 
         //booking information
-        if (!$this->login->isAdmin() && !$this->login->isStaff() && !$this->login->isGroupManager()) {
+        $scope = $this->getGroupScope('events:bookings', $this->login);
+        if ($scope === []) {
             //members book for themselves only
             $this->member = $this->login->id;
         } elseif (!isset($values['member']) || empty($values['member'])) {
@@ -176,8 +183,7 @@ class Booking
         } else {
             $member = (int)$values['member'];
             if (
-                !$this->login->isAdmin()
-                && !$this->login->isStaff()
+                $scope !== null
                 && $member !== $this->login->id
                 && $member !== $this->getMemberId()
             ) {
@@ -185,7 +191,7 @@ class Booking
                 $group = $this->getEvent()?->getGroup();
                 if (!$this->factory->make(Adherent::class, ['args' => $member])->canShow($this->login)) {
                     $this->errors[] = _T("- Please select a member from a group you manage.");
-                } elseif ($group === null || !$this->login->isGroupManager($group)) {
+                } elseif ($group === null || !in_array($group, $scope, true)) {
                     $this->errors[] = _T('You can only book other members on events of groups you manage.', 'events');
                 }
             }
@@ -624,14 +630,14 @@ class Booking
     /**
      * Can current logged-in user book an event
      *
-     * Admins and staff members can book any event, others open events
-     * that are public or restricted to one of their groups.
+     * Members managing bookings of every group can book any event, others
+     * open events that are public or restricted to one of their groups.
      *
      * @param Event $event Event
      */
     private function canBook(Event $event): bool
     {
-        if ($this->login->isAdmin() || $this->login->isStaff()) {
+        if ($this->getGroupScope('events:bookings', $this->login) === null) {
             return true;
         }
 
@@ -641,23 +647,41 @@ class Booking
     /**
      * Can current logged-in user edit booking
      *
-     * Admins and staff members can edit any booking, members their own ones,
-     * and group managers the ones on events of the groups they manage.
+     * Staff members can edit any booking, members their own ones, and group
+     * managers the ones on events of the groups they manage.
      *
      * @param Login $login Login instance
      */
     public function canEdit(Login $login): bool
     {
-        if ($login->isAdmin() || $login->isStaff()) {
-            return true;
-        }
+        return $this->isGranted('events:bookings', $login);
+    }
 
-        if ($this->getMemberId() !== null && $this->getMemberId() === $login->id) {
-            return true;
-        }
+    /**
+     * Get the member the booking belongs to
+     */
+    public function getOwnerId(): ?int
+    {
+        return $this->getMemberId();
+    }
 
+    /**
+     * Get identifiers of the groups the booking belongs to: the one of its event
+     *
+     * @return array<int>
+     */
+    public function getGroupsIds(): array
+    {
         $group = $this->getEvent()?->getGroup();
-        return $group !== null && $login->isGroupManager($group);
+        return $group !== null ? [$group] : [];
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
+    {
+        return $this->accessControl;
     }
 
     /**

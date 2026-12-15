@@ -32,7 +32,8 @@ class CsvController extends GaletteRoutingTestCase
     public function tearDown(): void
     {
         $this->login->logout();
-        $this->preferences->pref_bool_groupsmanagers_exports = true;
+        //group managers export, as they do by default
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, ['member:export', 'member:print', 'group:export']);
         $this->cleanEvents();
         parent::tearDown();
     }
@@ -77,7 +78,7 @@ class CsvController extends GaletteRoutingTestCase
     }
 
     /**
-     * Group managers export bookings as core preferences allow them to
+     * Group managers export bookings as their role allows them to
      */
     public function testManagerExportsAsCoreAllows(): void
     {
@@ -86,22 +87,21 @@ class CsvController extends GaletteRoutingTestCase
         $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
         $event = $this->insertEvent('Managed event', ['id_group' => $managed->getId()]);
         $this->insertBooking($event, $member_one->id);
-        $this->preferences->pref_bool_groupsmanagers_exports = false;
+        $this->revokeFromRole(\Galette\Access\Roles::MANAGER, ['member:export', 'member:print', 'group:export']);
 
         $this->logMember($this->dataAdherentTwo());
         foreach (['event_bookings_export' => ['id' => (string)$event], 'events_bookings_export' => []] as $route => $args) {
             $test_response = $this->app->handle($this->createRequest($route, $args, $args === [] ? 'POST' : 'GET'));
             $this->assertSame(
-                ['Location' => [$this->routeparser->urlFor('events_bookings', ['event' => 'all'])]],
+                ['Location' => [$this->routeparser->urlFor('slash')]],
                 $test_response->getHeaders()
             );
             $this->expectFlashData(['error_detected' => [_T('You do not have permission for requested URL.')]]);
-            $this->expectLogEntry(Analog::WARNING, 'has tried to export bookings without the right to do so');
             $this->expectNoLogEntry();
         }
         $this->login->logout();
 
-        //preference is for group managers only
+        //staff members export whatever group managers are allowed
         $staff = $this->getStaffMember($member_one);
         $this->logMember($this->dataAdherentOne());
         $this->assertStringContainsString($member_one->email, $this->exportEvent($event));

@@ -11,6 +11,9 @@ declare(strict_types=1);
 namespace GaletteEvents;
 
 use DI\Attribute\Inject;
+use Galette\Access\AccessControl;
+use Galette\Access\Permission;
+use Galette\Core\Authentication;
 use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
@@ -20,6 +23,7 @@ use Galette\Core\Plugins\InstallableInterface;
 use Galette\Core\Plugins\MemberActionProviderInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
 use Galette\Core\Plugins\NewsProviderInterface;
+use Galette\Core\Plugins\PermissionsProviderInterface;
 use Galette\Core\Plugins\PublicPagesProviderInterface;
 use Galette\Entity\Adherent;
 use Galette\Entity\Group;
@@ -37,7 +41,14 @@ use Laminas\Db\Metadata\Source\Factory;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 
-class PluginGaletteEvents extends GalettePlugin implements InstallableInterface, NewsProviderInterface, MenuProviderInterface, DashboardProviderInterface, MemberActionProviderInterface, PublicPagesProviderInterface
+class PluginGaletteEvents extends GalettePlugin implements
+    InstallableInterface,
+    NewsProviderInterface,
+    MenuProviderInterface,
+    DashboardProviderInterface,
+    MemberActionProviderInterface,
+    PublicPagesProviderInterface,
+    PermissionsProviderInterface
 {
     #[Inject]
     protected Db $zdb;
@@ -47,6 +58,60 @@ class PluginGaletteEvents extends GalettePlugin implements InstallableInterface,
 
     #[Inject]
     protected ObjectFactory $factory;
+
+    #[Inject]
+    protected AccessControl $accessControl;
+
+    /**
+     * Get the permissions the plugin declares
+     *
+     * Group managers create and edit events of the groups they manage, and
+     * book members of those groups; members change their own bookings.
+     *
+     * @return array<Permission>
+     */
+    public function getPermissions(): array
+    {
+        return [
+            new Permission(
+                name: 'events:edit',
+                label: _T('Create and edit events', 'events'),
+                level: Authentication::ACCESS_STAFF,
+                managers: true
+            ),
+            new Permission(
+                name: 'events:remove',
+                label: _T('Remove events', 'events'),
+                level: Authentication::ACCESS_STAFF,
+                group: false
+            ),
+            new Permission(
+                name: 'events:bookings',
+                label: _T('Book for other members and edit their bookings', 'events'),
+                level: Authentication::ACCESS_STAFF,
+                managers: true,
+                owner: true
+            ),
+            new Permission(
+                name: 'events:booking-remove',
+                label: _T('Remove bookings', 'events'),
+                level: Authentication::ACCESS_STAFF,
+                group: false
+            ),
+            new Permission(
+                name: 'events:payments',
+                label: _T('Manage bookings payments', 'events'),
+                level: Authentication::ACCESS_STAFF,
+                group: false
+            ),
+            new Permission(
+                name: 'events:activities',
+                label: _T('Manage activities', 'events'),
+                level: Authentication::ACCESS_STAFF,
+                group: false
+            )
+        ];
+    }
 
     #[Inject]
     protected Preferences $preferences;
@@ -92,7 +157,7 @@ class PluginGaletteEvents extends GalettePlugin implements InstallableInterface,
             ];
         }
 
-        if ($this->login->isAdmin() || $this->login->isStaff()) {
+        if ($this->accessControl->can('events:activities')) {
             $menus['plugin_events']['items'] = array_merge(
                 $menus['plugin_events']['items'],
                 [

@@ -11,12 +11,15 @@ declare(strict_types=1);
 namespace GaletteEvents;
 
 use ArrayObject;
+use Galette\Access\AccessControl;
 use Galette\Core\Db;
 use Galette\Core\History;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
 use Galette\Entity\Adherent;
 use Galette\Entity\Group;
+use Galette\Features\AccessControlled;
+use Galette\Interfaces\AccessSubjectInterface;
 use GaletteEvents\Repository\Events;
 use Analog\Analog;
 use Laminas\Db\Sql\Expression;
@@ -26,8 +29,9 @@ use Laminas\Db\Sql\Expression;
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
-class Event
+class Event implements AccessSubjectInterface
 {
+    use AccessControlled;
     use EntityTrait;
 
     public const string TABLE = 'events';
@@ -64,19 +68,21 @@ class Event
     /**
      * Default constructor
      *
-     * @param Db                                  $zdb     Database instance
-     * @param Login                               $login   Login instance
-     * @param History                             $history History instance
-     * @param ObjectFactory                       $factory Object factory
-     * @param null|int|ArrayObject<string, mixed> $args    Either a ResultSet row or its id for to load
-     *                                                     a specific event, or null to just
-     *                                                     instanciate object
+     * @param Db                                  $zdb           Database instance
+     * @param Login                               $login         Login instance
+     * @param History                             $history       History instance
+     * @param ObjectFactory                       $factory       Object factory
+     * @param AccessControl                       $accessControl Access control
+     * @param null|int|ArrayObject<string, mixed> $args          Either a ResultSet row or its id for to load
+     *                                                           a specific event, or null to just
+     *                                                           instanciate object
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Login $login,
         private readonly History $history,
         private readonly ObjectFactory $factory,
+        private readonly AccessControl $accessControl,
         int|ArrayObject|null $args = null
     ) {
         if (is_int($args)) {
@@ -177,7 +183,9 @@ class Event
             $this->name = $values['name'];
         }
 
-        if ($this->login->isAdmin() || $this->login->isStaff()) {
+        //group managers choose one of the groups they manage
+        $scope = $this->getGroupScope('events:edit', $this->login);
+        if ($scope === null) {
             if (isset($values['group']) && !empty($values['group'])) {
                 $this->group = (int)$values['group'];
             } else {
@@ -186,7 +194,7 @@ class Event
         } else {
             if (
                 empty($values['group'])
-                || !in_array((int)$values['group'], array_map(intval(...), $this->login->managed_groups), strict: true)
+                || !in_array((int)$values['group'], $scope, strict: true)
             ) {
                 $this->errors[] = _T('Please select a group you own!', 'events');
             } else {
@@ -840,15 +848,7 @@ class Event
      */
     public function canEdit(Login $login): bool
     {
-        if ($login->isAdmin() || $login->isStaff()) {
-            return true;
-        }
-
-        if (!$login->isGroupManager()) {
-            return false;
-        }
-
-        return $this->group !== null && $login->isGroupManager($this->group);
+        return $this->isGranted('events:edit', $login);
     }
 
     /**
@@ -874,13 +874,39 @@ class Event
     }
 
     /**
-     * Can memebr create an event
+     * Can member create an event, on every group or on one of the groups they manage
      *
      * @param Login $login Login instance
      */
     public function canCreate(Login $login): bool
     {
-        return ($login->isAdmin() || $login->isStaff() || $login->isGroupManager());
+        return $this->getGroupScope('events:edit', $login) !== [];
+    }
+
+    /**
+     * Get the member the event belongs to: none
+     */
+    public function getOwnerId(): ?int
+    {
+        return null;
+    }
+
+    /**
+     * Get identifiers of the groups the event belongs to
+     *
+     * @return array<int>
+     */
+    public function getGroupsIds(): array
+    {
+        return $this->group !== null ? [$this->group] : [];
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
+    {
+        return $this->accessControl;
     }
 
     /**
