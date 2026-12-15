@@ -369,12 +369,9 @@ class BookingsController extends AbstractController
         }
 
         // template variable declaration
-        $title = _T("Booking", "events");
-        if ($booking->getId() !== null) {
-            $title .= ' (' . _T("modification") . ')';
-        } else {
-            $title .= ' (' . _T("creation") . ')';
-        }
+        $title = $booking->getId() !== null
+            ? sprintf('%1$s - %2$s', _T("Booking", "events"), $booking->getMember()->sname)
+            : _T("New booking", "events");
 
         //Events
         $events = new Events(
