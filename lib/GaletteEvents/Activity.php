@@ -226,7 +226,7 @@ class Activity
         )->where([self::PK => $this->id]);
         $results = $this->zdb->execute($select);
         $result = $results->current();
-        $count = $result->counter;
+        $count = $result['counter'];
         return (int)$count;
     }
 

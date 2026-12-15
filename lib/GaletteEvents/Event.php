@@ -755,7 +755,7 @@ class Event implements AccessSubjectInterface
 
         $activities = [];
         foreach ($results as $result) {
-            if (!isset($this->activities[$result->{Activity::PK}])) {
+            if (!isset($this->activities[$result[Activity::PK]])) {
                 $activities[] = $result;
             }
         }
