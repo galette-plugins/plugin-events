@@ -531,12 +531,9 @@ class EventsController extends AbstractController
         }
 
         // template variable declaration
-        $title = _T("Event", "events");
-        if ($event->getId() !== null) {
-            $title .= ' (' . _T("modification") . ')';
-        } else {
-            $title .= ' (' . _T("creation") . ')';
-        }
+        $title = $event->getId() !== null
+            ? sprintf('%1$s - %2$s', _T("Event", "events"), $event->getName())
+            : _T("New event", "events");
 
         //Groups
         $groups = new Groups($this->zdb, $this->login);
