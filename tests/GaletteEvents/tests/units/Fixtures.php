@@ -94,29 +94,29 @@ class Fixtures extends GaletteTestCase
 
         //events are announced, and bookings made, before they begin
         foreach ($this->zdb->execute($this->zdb->select(EVENTS_PREFIX . \GaletteEvents\Event::TABLE)) as $row) {
-            if ($row->name === 'User event') {
+            if ($row['name'] === 'User event') {
                 continue;
             }
-            $this->assertLessThan($row->begin_date, $row->creation_date, $row->name);
-            $this->assertLessThan($today, $row->creation_date, $row->name);
+            $this->assertLessThan($row['begin_date'], $row['creation_date'], $row['name']);
+            $this->assertLessThan($today, $row['creation_date'], $row['name']);
         }
         $select = $this->zdb->select(EVENTS_PREFIX . \GaletteEvents\Booking::TABLE, 'b')
             ->join(['e' => PREFIX_DB . EVENTS_PREFIX . \GaletteEvents\Event::TABLE], 'b.id_event = e.id_event', ['begin_date']);
         $bookings = $this->zdb->execute($select);
         $this->assertGreaterThan(0, $bookings->count());
         foreach ($bookings as $row) {
-            $this->assertContains((int)$row->id_adh, [$member_one->id, $member_two->id]);
-            $this->assertLessThanOrEqual($today, $row->booking_date);
-            $this->assertLessThanOrEqual($row->begin_date, $row->booking_date);
+            $this->assertContains((int)$row['id_adh'], [$member_one->id, $member_two->id]);
+            $this->assertLessThanOrEqual($today, $row['booking_date']);
+            $this->assertLessThanOrEqual($row['begin_date'], $row['booking_date']);
         }
 
         $select = $this->zdb->select(EVENTS_PREFIX . \GaletteEvents\Event::TABLE)
             ->where(['name' => 'Réunion du bureau']);
-        $this->assertSame($bureau->getId(), (int)$this->zdb->execute($select)->current()->id_group);
+        $this->assertSame($bureau->getId(), (int)$this->zdb->execute($select)->current()['id_group']);
 
         $select = $this->zdb->select(EVENTS_PREFIX . \GaletteEvents\Event::TABLE)
             ->where(['name' => 'Voyage à Rome']);
-        $this->assertFalse((bool)$this->zdb->execute($select)->current()->is_open);
+        $this->assertFalse((bool)$this->zdb->execute($select)->current()['is_open']);
 
         $fixtures->cleanFixtures($context);
         //only the user event and its activity remain
@@ -125,6 +125,6 @@ class Fixtures extends GaletteTestCase
         $this->assertSame(1, $this->countRows('activities'));
         $this->assertSame($activity->getId(), (int)$this->zdb->execute(
             $this->zdb->select(EVENTS_PREFIX . \GaletteEvents\Activity::TABLE)
-        )->current()->id_activity);
+        )->current()['id_activity']);
     }
 }

@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace GaletteEvents\Controllers\tests\units;
 
-use Analog\Analog;
 use Galette\Tests\GaletteRoutingTestCase;
 use GaletteEvents\tests\EventsFixtures;
 

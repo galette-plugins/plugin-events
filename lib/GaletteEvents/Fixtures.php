@@ -147,7 +147,7 @@ class Fixtures implements FixturesProviderInterface
             ->limit(1);
         $row = $context->zdb->execute($select)->current();
         if ($row) {
-            return (int)$row->{Activity::PK};
+            return (int)$row[Activity::PK];
         }
 
         $activity = $this->factory->make(Activity::class);
@@ -315,7 +315,7 @@ class Fixtures implements FixturesProviderInterface
             ->quantifier('DISTINCT');
         $used = [];
         foreach ($zdb->execute($select) as $row) {
-            $used[] = (int)$row->{Activity::PK};
+            $used[] = (int)$row[Activity::PK];
         }
 
         $delete = $zdb->delete(EVENTS_PREFIX . Activity::TABLE);

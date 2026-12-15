@@ -84,6 +84,6 @@ class PluginEventProvider implements ListenerSubscriber
         $select = $zdb->select(EVENTS_PREFIX . Event::TABLE);
         $select->columns(['counter' => new Expression('COUNT(' . Event::PK . ')')]);
         $select->where([Group::PK => $group_id]);
-        return (int)$zdb->execute($select)->current()->counter;
+        return (int)$zdb->execute($select)->current()['counter'];
     }
 }

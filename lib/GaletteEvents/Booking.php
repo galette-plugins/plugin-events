@@ -191,7 +191,7 @@ class Booking implements AccessSubjectInterface
                 $group = $this->getEvent()?->getGroup();
                 if (!$this->factory->make(Adherent::class, ['args' => $member])->canShow($this->login)) {
                     $this->errors[] = _T("- Please select a member from a group you manage.");
-                } elseif ($group === null || !in_array($group, $scope, true)) {
+                } elseif ($group === null || !in_array($group, $scope, strict: true)) {
                     $this->errors[] = _T('You can only book other members on events of groups you manage.', 'events');
                 }
             }
