@@ -18,11 +18,11 @@ use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate;
 use Laminas\Db\Sql\Predicate\PredicateSet;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Db;
 use Galette\Core\History;
 use Galette\Core\Preferences;
 use Galette\Entity\Group;
-use Galette\Repository\Groups;
 use GaletteEvents\Event;
 use GaletteEvents\Filters\EventsList;
 use GaletteEvents\Viewer;
@@ -47,17 +47,19 @@ class Events extends AbstractRepository
     /**
      * Constructor
      *
-     * @param Db          $zdb         Database instance
-     * @param Login       $login       Login instance
-     * @param History     $history     History instance
-     * @param Preferences $preferences Preferences instance
-     * @param ?EventsList $filters     Filtering
+     * @param Db            $zdb         Database instance
+     * @param Login         $login       Login instance
+     * @param History       $history     History instance
+     * @param Preferences   $preferences Preferences instance
+     * @param ObjectFactory $factory     Object factory
+     * @param ?EventsList   $filters     Filtering
      */
     public function __construct(
         Db $zdb,
         Login $login,
         History $history,
         Preferences $preferences,
+        ObjectFactory $factory,
         ?EventsList $filters = null
     ) {
         parent::__construct(
@@ -65,6 +67,7 @@ class Events extends AbstractRepository
             login: $login,
             history: $history,
             preferences: $preferences,
+            factory: $factory,
             entity: 'Event',
             filters: $filters ?? new EventsList($preferences)
         );
@@ -95,7 +98,7 @@ class Events extends AbstractRepository
                 type: $select::JOIN_LEFT
             );
 
-            $viewer = Viewer::fromLogin($this->login);
+            $viewer = Viewer::fromLogin($this->login, $this->zdb);
             if (!$viewer->seesAll()) {
                 $managed = $viewer->managed;
                 $visible = $this->getVisiblePredicate($viewer);
@@ -161,7 +164,7 @@ class Events extends AbstractRepository
 
             $events = [];
             foreach ($rows as $row) {
-                $event = new Event(zdb: $this->zdb, login: $this->login, history: $this->history, args: $row);
+                $event = $this->factory->make(Event::class, ['args' => $row]);
                 if (!$this->filters->calendar_filter) {
                     $events[] = $event;
                 } else {
@@ -267,7 +270,7 @@ class Events extends AbstractRepository
 
         $events = [];
         foreach ($this->zdb->execute($select) as $row) {
-            $events[] = new Event(zdb: $this->zdb, login: $this->login, history: $this->history, args: $row);
+            $events[] = $this->factory->make(Event::class, ['args' => $row]);
         }
         return $events;
     }
@@ -288,7 +291,7 @@ class Events extends AbstractRepository
 
         $events = [];
         foreach ($this->zdb->execute($select) as $row) {
-            $events[] = new Event(zdb: $this->zdb, login: $this->login, history: $this->history, args: $row);
+            $events[] = $this->factory->make(Event::class, ['args' => $row]);
         }
         return $events;
     }
@@ -304,13 +307,7 @@ class Events extends AbstractRepository
      */
     public static function getVisibleGroups(Viewer $viewer): array
     {
-        if ($viewer->id === null) {
-            return $viewer->managed;
-        }
-        return array_values(array_unique(array_merge(
-            array_map(intval(...), Groups::loadGroups($viewer->id, managed: false, as_group: false)),
-            $viewer->managed
-        )));
+        return array_values(array_unique(array_merge($viewer->groups, $viewer->managed)));
     }
 
     /**

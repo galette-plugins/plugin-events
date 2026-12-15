@@ -80,13 +80,7 @@ class CsvController extends \Galette\Controllers\CsvController
             $filters->event_filter = $id;
         }
 
-        $bookings = new Bookings(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences,
-            filters: $filters
-        );
+        $bookings = $this->factory->make(Bookings::class, ['filters' => $filters]);
         $bookings_list = $bookings->getList(full: true);
 
         $labels = [
@@ -107,12 +101,7 @@ class CsvController extends \Galette\Controllers\CsvController
         $event = null;
         if ($filters->event_filter !== null) {
             try {
-                $event = new Event(
-                    zdb: $this->zdb,
-                    login: $this->login,
-                    history: $this->history,
-                    args: $filters->event_filter
-                );
+                $event = $this->factory->make(Event::class, ['args' => $filters->event_filter]);
             } catch (NotFoundException) {
                 return $this->redirectWithErrors(
                     response: $response,

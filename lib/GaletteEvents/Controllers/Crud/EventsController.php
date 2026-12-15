@@ -111,13 +111,7 @@ class EventsController extends AbstractController
     public function list(Request $request, Response $response, ?string $option = null, string|int|null $value = null): Response
     {
         $filters = $this->getFilters($option, $value);
-        $events = new Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences,
-            filters: $filters
-        );
+        $events = $this->factory->make(Events::class, ['filters' => $filters]);
 
         return $this->renderList(
             response: $response,
@@ -152,7 +146,7 @@ class EventsController extends AbstractController
         }
 
         //calendar subscription, for members only
-        $viewer = Viewer::fromLogin($this->login);
+        $viewer = Viewer::fromLogin($this->login, $this->zdb);
         $token = $viewer->id === null ? null : (new Feeds($this->zdb))->getToken($viewer->id);
 
         // display page
@@ -208,7 +202,7 @@ class EventsController extends AbstractController
     public function subscribe(Request $request, Response $response): Response
     {
         if ($request->getHeaderLine('X-Requested-With') === 'XMLHttpRequest') {
-            $viewer = Viewer::fromLogin($this->login);
+            $viewer = Viewer::fromLogin($this->login, $this->zdb);
             if ($viewer->id === null) {
                 return $this->withJson($response, [], 403);
             }
@@ -233,7 +227,7 @@ class EventsController extends AbstractController
      */
     private function storeFeedToken(Response $response, bool $regenerate): Response
     {
-        $viewer = Viewer::fromLogin($this->login);
+        $viewer = Viewer::fromLogin($this->login, $this->zdb);
         if ($viewer->id === null) {
             //superadmin is not a member
             return $this->redirectWithErrors(
@@ -272,7 +266,7 @@ class EventsController extends AbstractController
     public function feed(Request $request, Response $response, string $token): Response
     {
         $id = (new Feeds($this->zdb))->getMember($token);
-        $member = $id === null ? null : new Adherent($this->zdb, $id);
+        $member = $id === null ? null : $this->factory->make(Adherent::class, ['args' => $id]);
         if ($member === null || !$member->isActive()) {
             return $response->withStatus(404);
         }
@@ -280,12 +274,7 @@ class EventsController extends AbstractController
         //descriptions are in the member language
         $this->i18n->changeLanguage($member->language);
 
-        $events = new Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences
-        );
+        $events = $this->factory->make(Events::class);
         $list = $events->getFeed(
             Viewer::fromMember($member),
             (new \DateTimeImmutable('-' . self::FEED_PAST_MONTHS . ' months'))->format('Y-m-d')
@@ -316,12 +305,7 @@ class EventsController extends AbstractController
      */
     public function publicList(Request $request, Response $response): Response
     {
-        $events = new Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences
-        );
+        $events = $this->factory->make(Events::class);
         $list = $events->getPublic(date('Y-m-d'));
 
         $calendar_events = [];
@@ -394,7 +378,7 @@ class EventsController extends AbstractController
     public function publicIcs(Request $request, Response $response, int $id): Response
     {
         try {
-            $event = new Event(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id);
+            $event = $this->factory->make(Event::class, ['args' => $id]);
         } catch (NotFoundException) {
             return $response->withStatus(404);
         }
@@ -416,12 +400,7 @@ class EventsController extends AbstractController
      */
     public function publicFeed(Request $request, Response $response): Response
     {
-        $events = new Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences
-        );
+        $events = $this->factory->make(Events::class);
         return $this->writeFeed(
             $response,
             $events->getPublic((new \DateTimeImmutable('-' . self::FEED_PAST_MONTHS . ' months'))->format('Y-m-d')),
@@ -446,13 +425,7 @@ class EventsController extends AbstractController
         $filters->start_date_filter = date(__("Y-m-d"), $start);
         $filters->end_date_filter = date(__("Y-m-d"), $end);
 
-        $events = new Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences,
-            filters: $filters
-        );
+        $events = $this->factory->make(Events::class, ['filters' => $filters]);
         $list = $events->getList(bookable: false, fullcalendar: true);
 
         //links of the event modal
@@ -479,7 +452,7 @@ class EventsController extends AbstractController
     public function ics(Request $request, Response $response, int $id): Response
     {
         try {
-            $event = new Event(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id);
+            $event = $this->factory->make(Event::class, ['args' => $id]);
         } catch (NotFoundException) {
             return $this->redirectNotFound($response, $id);
         }
@@ -507,7 +480,7 @@ class EventsController extends AbstractController
      */
     public function edit(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
-        $event = new Event($this->zdb, $this->login, $this->history);
+        $event = $this->factory->make(Event::class);
         $can = $event->canCreate($this->login);
 
         if ($id !== null) {
@@ -536,7 +509,7 @@ class EventsController extends AbstractController
             : _T("New event", "events");
 
         //Groups
-        $groups = new Groups($this->zdb, $this->login);
+        $groups = $this->factory->make(Groups::class);
         $groups_list = $groups->getList();
 
         // display page
@@ -564,7 +537,7 @@ class EventsController extends AbstractController
     public function doEdit(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
         $post = $request->getParsedBody();
-        $event = new Event($this->zdb, $this->login, $this->history);
+        $event = $this->factory->make(Event::class);
         $can = $event->canCreate($this->login);
         if (!empty($post['id'])) {
             try {
@@ -669,12 +642,7 @@ class EventsController extends AbstractController
     public function confirmRemoveTitle(array $args): string
     {
         try {
-            $event = new Event(
-                zdb: $this->zdb,
-                login: $this->login,
-                history: $this->history,
-                args: (int)$args['id']
-            );
+            $event = $this->factory->make(Event::class, ['args' => (int)$args['id']]);
         } catch (NotFoundException) {
             return $this->getNotFoundMessage((int)$args['id']);
         }
@@ -693,12 +661,7 @@ class EventsController extends AbstractController
      */
     protected function doDelete(array $args, array $post): bool
     {
-        $event = new Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$post['id']
-        );
+        $event = $this->factory->make(Event::class, ['args' => (int)$post['id']]);
         $event->remove();
         return true;
     }

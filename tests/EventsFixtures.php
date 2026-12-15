@@ -54,7 +54,7 @@ trait EventsFixtures
      */
     protected function createGroup(string $name, array $managers = [], array $members = []): Group
     {
-        $group = new Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName($name);
         $this->assertTrue($group->store());
         if (count($managers)) {

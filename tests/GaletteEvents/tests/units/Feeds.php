@@ -93,13 +93,12 @@ class Feeds extends GaletteTestCase
         $this->insertEvent('other group', ['id_group' => $other->getId()]);
         $this->insertBooking($this->insertEvent('other group booked', ['id_group' => $other->getId()]), $member_one->id);
 
+        //members as they are loaded when their calendar is fetched, with their groups
+        $member_one = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_one->id]);
+        $member_two = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_two->id]);
+
         $since = date('Y-m-d', strtotime('-12 months'));
-        $events = new \GaletteEvents\Repository\Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences
-        );
+        $events = $this->container->make(\GaletteEvents\Repository\Events::class);
         $names = function (\GaletteEvents\Viewer $viewer) use ($events, $since): array {
             $names = array_map(fn(\GaletteEvents\Event $event): string => $event->getName(), $events->getFeed($viewer, $since));
             sort($names);

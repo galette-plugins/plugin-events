@@ -173,10 +173,10 @@ class PluginGaletteEvents extends GaletteTestCase
         $this->setRawPreference($name, \Galette\Enums\PublicPageVisibility::Everyone->value);
         $this->assertSame(['events_public'], array_map(
             fn($item) => $item['route']['name'],
-            $plugin->getPublicMenuItems()
+            $plugin->getPublicMenuItems($this->preferences, $this->login)
         ));
 
         $this->setRawPreference($name, \Galette\Enums\PublicPageVisibility::Inherit->value);
-        $this->assertSame([], $plugin->getPublicMenuItems());
+        $this->assertSame([], $plugin->getPublicMenuItems($this->preferences, $this->login));
     }
 }

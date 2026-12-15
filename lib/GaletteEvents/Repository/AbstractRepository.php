@@ -13,6 +13,7 @@ namespace GaletteEvents\Repository;
 use Galette\Core\Db;
 use Galette\Core\History;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Pagination;
 use Galette\Core\Preferences;
 use Galette\Repository\Repository;
@@ -36,18 +37,20 @@ abstract class AbstractRepository extends Repository
     /**
      * Constructor
      *
-     * @param Db          $zdb         Database instance
-     * @param Login       $login       Login instance
-     * @param History     $history     History instance, for listed entities
-     * @param Preferences $preferences Preferences instance
-     * @param string      $entity      Entity class name, relative to the plugin namespace
-     * @param Pagination  $filters     Filtering
+     * @param Db            $zdb         Database instance
+     * @param Login         $login       Login instance
+     * @param History       $history     History instance, for listed entities
+     * @param Preferences   $preferences Preferences instance
+     * @param ObjectFactory $factory     Object factory, to build listed entities
+     * @param string        $entity      Entity class name, relative to the plugin namespace
+     * @param Pagination    $filters     Filtering
      */
     public function __construct(
         Db $zdb,
         Login $login,
         protected History $history,
         Preferences $preferences,
+        protected ObjectFactory $factory,
         string $entity,
         Pagination $filters
     ) {

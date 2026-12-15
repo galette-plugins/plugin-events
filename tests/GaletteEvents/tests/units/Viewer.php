@@ -45,8 +45,8 @@ class Viewer extends GaletteTestCase
         $this->createGroup('Other group', [], [$member_two]);
 
         $this->logMember($this->dataAdherentTwo());
-        $viewer = \GaletteEvents\Viewer::fromLogin($this->login);
-        $this->assertEquals($viewer, \GaletteEvents\Viewer::fromMember(new \Galette\Entity\Adherent($this->zdb, (int)$member_two->id)));
+        $viewer = \GaletteEvents\Viewer::fromLogin($this->login, $this->zdb);
+        $this->assertEquals($viewer, \GaletteEvents\Viewer::fromMember($this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_two->id])));
         $this->assertSame((int)$member_two->id, $viewer->id);
         $this->assertSame([(int)$managed->getId()], $viewer->managed);
         $this->assertFalse($viewer->seesAll());
@@ -56,8 +56,8 @@ class Viewer extends GaletteTestCase
         $staff = $this->getStaffMember($member_one);
         $this->login->logout();
         $this->logMember($this->dataAdherentOne());
-        $viewer = \GaletteEvents\Viewer::fromLogin($this->login);
-        $this->assertEquals($viewer, \GaletteEvents\Viewer::fromMember(new \Galette\Entity\Adherent($this->zdb, (int)$member_one->id)));
+        $viewer = \GaletteEvents\Viewer::fromLogin($this->login, $this->zdb);
+        $this->assertEquals($viewer, \GaletteEvents\Viewer::fromMember($this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_one->id])));
         $this->assertTrue($viewer->seesAll());
         $this->assertSame([], $viewer->managed);
         $this->login->logout();
@@ -70,7 +70,7 @@ class Viewer extends GaletteTestCase
     public function testSuperAdmin(): void
     {
         $this->logSuperAdmin();
-        $viewer = \GaletteEvents\Viewer::fromLogin($this->login);
+        $viewer = \GaletteEvents\Viewer::fromLogin($this->login, $this->zdb);
         $this->assertNull($viewer->id);
         $this->assertTrue($viewer->seesAll());
     }

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteEvents;
 
+use Galette\Core\ObjectFactory;
 use Galette\Core\Plugins\FixturesContext;
 use Galette\Core\Plugins\FixturesProviderInterface;
 use Galette\Entity\PaymentType;
@@ -103,6 +104,15 @@ class Fixtures implements FixturesProviderInterface
     private array $activities = [];
 
     /**
+     * Constructor
+     *
+     * @param ObjectFactory $factory Object factory, to build activities, events and bookings
+     */
+    public function __construct(private readonly ObjectFactory $factory)
+    {
+    }
+
+    /**
      * Create activities, events and their bookings
      *
      * @param FixturesContext $context Fixtures context
@@ -140,7 +150,7 @@ class Fixtures implements FixturesProviderInterface
             return (int)$row->{Activity::PK};
         }
 
-        $activity = new Activity($context->zdb, $context->history);
+        $activity = $this->factory->make(Activity::class);
         if (!$activity->check(['name' => $name, 'comment' => $comment, 'active' => '1'])) {
             throw new RuntimeException(sprintf('Invalid fixture activity %s', $name));
         }
@@ -192,7 +202,7 @@ class Fixtures implements FixturesProviderInterface
             $values['activities_status'][] = (string)$status;
         }
 
-        $event = new Event($context->zdb, $context->login, $context->history);
+        $event = $this->factory->make(Event::class);
         if (!$event->check($values)) {
             throw new RuntimeException(sprintf(
                 'Invalid fixture event %s: %s',
@@ -257,7 +267,7 @@ class Fixtures implements FixturesProviderInterface
                 }
             }
 
-            $booking = new Booking($context->zdb, $context->login, $context->history);
+            $booking = $this->factory->make(Booking::class);
             if (!$booking->check($values)) {
                 throw new RuntimeException(sprintf(
                     'Invalid fixture booking for %s: %s',

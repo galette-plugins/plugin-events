@@ -14,6 +14,7 @@ use Analog\Analog;
 use Galette\Core\Db;
 use Galette\Core\History;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
 use GaletteEvents\Activity;
 use GaletteEvents\Filters\ActivitiesList;
@@ -41,6 +42,7 @@ class Activities extends AbstractRepository
      * @param Login           $login       Login instance
      * @param History         $history     History instance
      * @param Preferences     $preferences Preferences instance
+     * @param ObjectFactory   $factory     Object factory
      * @param ?ActivitiesList $filters     Filtering
      */
     public function __construct(
@@ -48,6 +50,7 @@ class Activities extends AbstractRepository
         Login $login,
         History $history,
         Preferences $preferences,
+        ObjectFactory $factory,
         ?ActivitiesList $filters = null
     ) {
         parent::__construct(
@@ -55,6 +58,7 @@ class Activities extends AbstractRepository
             login: $login,
             history: $history,
             preferences: $preferences,
+            factory: $factory,
             entity: 'Activity',
             filters: $filters ?? new ActivitiesList($preferences)
         );
@@ -75,7 +79,7 @@ class Activities extends AbstractRepository
 
             $activities = [];
             foreach ($this->zdb->execute($select) as $row) {
-                $activities[] = new Activity($this->zdb, $this->history, $row);
+                $activities[] = $this->factory->make(Activity::class, ['args' => $row]);
             }
             return $activities;
         } catch (\Exception $e) {

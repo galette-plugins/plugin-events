@@ -63,7 +63,7 @@ class Event extends GaletteTestCase
      */
     public function testEmpty(): void
     {
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertNull($event->getId());
         $this->assertSame('', $event->getName());
         $this->assertSame('', $event->getCreationDate());
@@ -85,21 +85,16 @@ class Event extends GaletteTestCase
         $other = $this->createGroup('Other group', [], [$member_two]);
         $this->logMember($this->dataAdherentTwo());
 
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertFalse($event->check($this->getFormValues(['group' => (string)$other->getId()])));
         $this->assertSame([_T('Please select a group you own!', 'events')], $event->getErrors());
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been threw attempting to edit/store an event');
 
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertTrue($event->check($this->getFormValues(['group' => (string)$managed->getId()])));
         $event->store();
 
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$event->getId()
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => (int)$event->getId()]);
         $this->assertSame($managed->getId(), $event->getGroup());
     }
 
@@ -109,7 +104,7 @@ class Event extends GaletteTestCase
     public function testStoreMandatoryValuesOnly(): void
     {
         $this->logSuperAdmin();
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertTrue($event->check([
             'name'          => 'Event',
             'town'          => 'Lille',
@@ -117,12 +112,7 @@ class Event extends GaletteTestCase
         ]));
         $event->store();
 
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$event->getId()
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => (int)$event->getId()]);
         $this->assertSame('Event', $event->getName());
         $this->assertSame('', $event->getAddress());
         $this->assertNull($event->getGroup());
@@ -135,7 +125,7 @@ class Event extends GaletteTestCase
     {
         $id = $this->insertEvent('Event', ['comment' => null, 'country' => null]);
 
-        $event = new \GaletteEvents\Event(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id);
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => $id]);
         $this->assertSame('', $event->getComment());
         $this->assertNull($event->getGroup());
         $this->assertSame('', $event->getColor());
@@ -152,7 +142,7 @@ class Event extends GaletteTestCase
         $visit = $this->insertActivity('Visit');
         $ids = array_map(strval(...), [$dinner, $lodging, $visit]);
 
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertTrue($event->check($this->getFormValues([
             'activities_ids'    => $ids,
             'activities_status' => ['1', '1', '2'],
@@ -162,7 +152,7 @@ class Event extends GaletteTestCase
         $this->assertSame([$dinner => 1, $lodging => 1, $visit => 2], $this->getEventActivities($id));
 
         //change status of activities that are not the last one
-        $event = new \GaletteEvents\Event(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id);
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => $id]);
         $this->assertTrue($event->check($this->getFormValues([
             'activities_ids'    => $ids,
             'activities_status' => ['2', '0', '2'],
@@ -171,7 +161,7 @@ class Event extends GaletteTestCase
         $this->assertSame([$dinner => 2, $lodging => 0, $visit => 2], $this->getEventActivities($id));
 
         //remove two activities before storing
-        $event = new \GaletteEvents\Event(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id);
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => $id]);
         $this->assertTrue($event->check($this->getFormValues([
             'remove_activity'   => '1',
             'detach_activity'   => (string)$dinner,
@@ -206,7 +196,7 @@ class Event extends GaletteTestCase
             ->where([\GaletteEvents\Activity::PK => $lodging]);
         $this->zdb->execute($update);
 
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertSame(
             [$dinner],
             array_map(fn($row): int => (int)$row[\GaletteEvents\Activity::PK], $event->availableActivities())
@@ -236,24 +226,9 @@ class Event extends GaletteTestCase
         $manager = new \Galette\Core\Login($this->zdb, $this->i18n);
         $this->assertTrue($manager->login($this->dataAdherentTwo()['login_adh'], $this->dataAdherentTwo()['mdp_adh']));
 
-        $this->assertTrue((new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: $managed_event
-        ))->canEdit($manager));
-        $this->assertFalse((new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: $other_event
-        ))->canEdit($manager));
-        $this->assertFalse((new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: $this->insertEvent('Public event')
-        ))->canEdit($manager));
+        $this->assertTrue($this->container->make(\GaletteEvents\Event::class, ['args' => $managed_event])->canEdit($manager));
+        $this->assertFalse($this->container->make(\GaletteEvents\Event::class, ['args' => $other_event])->canEdit($manager));
+        $this->assertFalse($this->container->make(\GaletteEvents\Event::class, ['args' => $this->insertEvent('Public event')])->canEdit($manager));
     }
 
     /**
@@ -262,7 +237,7 @@ class Event extends GaletteTestCase
     public function testCheck(): void
     {
         $this->logSuperAdmin();
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
 
         $this->assertFalse($event->check(['begin_date' => '']));
         $this->assertSame(['Begin date is mandatory', 'Name is mandatory', 'Town is mandatory'], $event->getErrors());
@@ -293,17 +268,12 @@ class Event extends GaletteTestCase
     public function testTimes(): void
     {
         $this->logSuperAdmin();
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertTrue($event->isAllDay());
 
         $this->assertTrue($event->check($this->getFormValues(['begin_time' => '14:00', 'end_time' => '17:30:00'])));
         $event->store();
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$event->getId()
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => (int)$event->getId()]);
         $this->assertSame('14:00', $event->getBeginTime());
         $this->assertSame('17:30', $event->getEndTime());
         $this->assertFalse($event->isAllDay());
@@ -311,24 +281,14 @@ class Event extends GaletteTestCase
         //begin time only
         $this->assertTrue($event->check($this->getFormValues(['begin_time' => '19:00', 'end_time' => ''])));
         $event->store();
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$event->getId()
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => (int)$event->getId()]);
         $this->assertSame('19:00', $event->getBeginTime());
         $this->assertNull($event->getEndTime());
 
         //back to all day
         $this->assertTrue($event->check($this->getFormValues(['begin_time' => '', 'end_time' => ''])));
         $event->store();
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$event->getId()
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => (int)$event->getId()]);
         $this->assertNull($event->getBeginTime());
         $this->assertTrue($event->isAllDay());
 
@@ -358,7 +318,7 @@ class Event extends GaletteTestCase
     public function testPeriod(): void
     {
         $this->logSuperAdmin();
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $one_day = ['begin_date' => '2026-11-05', 'end_date' => '2026-11-05'];
         $two_days = ['begin_date' => '2026-11-05', 'end_date' => '2026-11-06'];
         $cases = [
@@ -386,12 +346,12 @@ class Event extends GaletteTestCase
         $this->linkActivity($id, $this->insertActivity('Dinner'));
         $this->insertBooking($id, $member_one->id, ['number_people' => 3, 'is_paid' => $this->zdb->isPostgres() ? 'true' : 1]);
 
-        $event = new \GaletteEvents\Event(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id);
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => $id]);
         $event->remove();
         $this->assertSame(0, $this->countBookings($id));
         $this->assertSame([], $this->getEventActivities($id));
         $this->expectException(\GaletteEvents\NotFoundException::class);
-        (new \GaletteEvents\Event($this->zdb, $this->login, $this->history))->load($id);
+        $this->container->make(\GaletteEvents\Event::class)->load($id);
     }
 
     /**
@@ -400,25 +360,15 @@ class Event extends GaletteTestCase
     public function testStoreOpenFlag(): void
     {
         $this->logSuperAdmin();
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertTrue($event->check($this->getFormValues(['open' => null])));
         $event->store();
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$event->getId()
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => (int)$event->getId()]);
         $this->assertFalse($event->isOpenFlag());
 
         $this->assertTrue($event->check($this->getFormValues()));
         $event->store();
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$event->getId()
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => (int)$event->getId()]);
         $this->assertTrue($event->isOpenFlag());
     }
 
@@ -432,7 +382,7 @@ class Event extends GaletteTestCase
         $this->zdb->connection->rollBack();
 
         //an unknown group breaks the foreign key
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertTrue($event->check($this->getFormValues(['group' => '999999'])));
         try {
             $event->store();
@@ -447,7 +397,7 @@ class Event extends GaletteTestCase
 
         //the transaction opened by the caller is left to it
         $this->zdb->connection->beginTransaction();
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertTrue($event->check($this->getFormValues()));
         $event->store();
         $this->assertTrue($this->zdb->connection->inTransaction());
@@ -462,28 +412,18 @@ class Event extends GaletteTestCase
     {
         $this->logSuperAdmin();
         $group = $this->createGroup('Group');
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertFalse($event->isPublic());
 
         $this->assertTrue($event->check($this->getFormValues(['public' => '1'])));
         $event->store();
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$event->getId()
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => (int)$event->getId()]);
         $this->assertTrue($event->isPublic());
 
         $values = $this->getFormValues();
         $this->assertTrue($event->check($values));
         $event->store();
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$event->getId()
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => (int)$event->getId()]);
         $this->assertFalse($event->isPublic());
 
         $this->assertFalse($event->check($this->getFormValues(['public' => '1', 'group' => (string)$group->getId()])));
@@ -498,7 +438,7 @@ class Event extends GaletteTestCase
     {
         $this->logSuperAdmin();
         $group = $this->createGroup('Group');
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
 
         //a group chosen before switching to another choice is ignored
         $group_id = (string)$group->getId();
@@ -526,7 +466,7 @@ class Event extends GaletteTestCase
     public function testSummary(): void
     {
         $this->logSuperAdmin();
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertSame('', $event->getSummary());
         $this->assertSame('', $event->getShortDescription());
 
@@ -534,24 +474,14 @@ class Event extends GaletteTestCase
             . 'second day: fifteen kilometres back through the woods, with a stop at the lookout for lunch.';
         $this->assertTrue($event->check($this->getFormValues(['summary' => ' Two days of walking ', 'comment' => $comment])));
         $event->store();
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$event->getId()
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => (int)$event->getId()]);
         $this->assertSame('Two days of walking', $event->getSummary());
         $this->assertSame('Two days of walking', $event->getShortDescription());
 
         //no summary: comment is cut between two words
         $this->assertTrue($event->check($this->getFormValues(['summary' => '', 'comment' => $comment])));
         $event->store();
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$event->getId()
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => (int)$event->getId()]);
         $this->assertSame('', $event->getSummary());
         $this->assertSame(
             'Departure from the office at 7:30. First day: eighteen kilometres along the river, '

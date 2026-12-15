@@ -14,6 +14,7 @@ use ArrayObject;
 use Galette\Core\Db;
 use Galette\Core\History;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Entity\Adherent;
 use Galette\Entity\PaymentType;
 use Analog\Analog;
@@ -57,12 +58,18 @@ class Booking
      * @param Db                                  $zdb     Database instance
      * @param Login                               $login   Login instance
      * @param History                             $history History instance
+     * @param ObjectFactory                       $factory Object factory
      * @param null|int|ArrayObject<string, mixed> $args    Either a ResultSet row or its id for to load
      *                                                     a specific event, or null to just
      *                                                     instanciate object
      */
-    public function __construct(private Db $zdb, private Login $login, private History $history, int|ArrayObject|null $args = null)
-    {
+    public function __construct(
+        private readonly Db $zdb,
+        private readonly Login $login,
+        private readonly History $history,
+        private readonly ObjectFactory $factory,
+        int|ArrayObject|null $args = null
+    ) {
         if (is_int($args)) {
             $this->load($args);
         } elseif ($args !== null) {
@@ -110,12 +117,7 @@ class Booking
         } else {
             $event_changed = $this->getId() === null || $this->getEventId() !== (int)$values['event'];
             try {
-                $event = new Event(
-                    zdb: $this->zdb,
-                    login: $this->login,
-                    history: $this->history,
-                    args: (int)$values['event']
-                );
+                $event = $this->factory->make(Event::class, ['args' => (int)$values['event']]);
             } catch (NotFoundException) {
                 $event = null;
             }
@@ -181,7 +183,7 @@ class Booking
             ) {
                 //group managers book for members of the groups they manage, on events of those groups
                 $group = $this->getEvent()?->getGroup();
-                if (!(new Adherent($this->zdb, $member))->canShow($this->login)) {
+                if (!$this->factory->make(Adherent::class, ['args' => $member])->canShow($this->login)) {
                     $this->errors[] = _T("- Please select a member from a group you manage.");
                 } elseif ($group === null || !$this->login->isGroupManager($group)) {
                     $this->errors[] = _T('You can only book other members on events of groups you manage.', 'events');
@@ -431,12 +433,7 @@ class Booking
             return null;
         }
         if ($this->event_entity?->getId() !== $this->event) {
-            $this->event_entity = new Event(
-                zdb: $this->zdb,
-                login: $this->login,
-                history: $this->history,
-                args: $this->event
-            );
+            $this->event_entity = $this->factory->make(Event::class, ['args' => $this->event]);
         }
         return $this->event_entity;
     }
@@ -455,7 +452,7 @@ class Booking
     public function getMember(): Adherent
     {
         if ($this->member_entity === null || $this->member_entity->id !== $this->member) {
-            $this->member_entity = new Adherent($this->zdb, $this->member);
+            $this->member_entity = $this->factory->make(Adherent::class, ['args' => $this->member]);
         }
         return $this->member_entity;
     }
@@ -608,7 +605,7 @@ class Booking
         $results = $this->zdb->execute($select);
         foreach ($results as $result) {
             $this->activities[$result[Activity::PK]] = [
-                'activity'  => new Activity($this->zdb, $this->history, $result),
+                'activity'  => $this->factory->make(Activity::class, ['args' => $result]),
                 'checked'    => $result['checked']
             ];
         }
@@ -638,7 +635,7 @@ class Booking
             return true;
         }
 
-        return $event->isOpen() && Events::isVisible($event->getGroup(), Viewer::fromLogin($this->login));
+        return $event->isOpen() && Events::isVisible($event->getGroup(), Viewer::fromLogin($this->login, $this->zdb));
     }
 
     /**
