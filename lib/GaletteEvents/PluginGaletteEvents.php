@@ -12,8 +12,8 @@ namespace GaletteEvents;
 
 use DI\Attribute\Inject;
 use Galette\Core\Db;
-use Galette\Core\History;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
 use Galette\Core\Plugins\DashboardProviderInterface;
 use Galette\Core\Plugins\InstallableInterface;
@@ -46,7 +46,7 @@ class PluginGaletteEvents extends GalettePlugin implements InstallableInterface,
     protected Login $login;
 
     #[Inject]
-    protected History $history;
+    protected ObjectFactory $factory;
 
     #[Inject]
     protected Preferences $preferences;
@@ -230,13 +230,7 @@ class PluginGaletteEvents extends GalettePlugin implements InstallableInterface,
         $filters = new EventsList($this->preferences);
         $now = new \DateTime();
         $filters->start_date_filter = $now->format(__('Y-m-d'));
-        $events = new Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences,
-            filters: $filters
-        );
+        $events = $this->factory->make(Events::class, ['filters' => $filters]);
 
         $posts = [];
         $list = $events->getList();

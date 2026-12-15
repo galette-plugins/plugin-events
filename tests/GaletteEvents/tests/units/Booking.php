@@ -39,7 +39,7 @@ class Booking extends GaletteTestCase
      */
     public function testEmpty(): void
     {
-        $booking = new \GaletteEvents\Booking($this->zdb, $this->login, $this->history);
+        $booking = $this->container->make(\GaletteEvents\Booking::class);
         $this->assertNull($booking->getId());
         $this->assertNull($booking->getEventId());
         $this->assertNull($booking->getEvent());
@@ -63,7 +63,7 @@ class Booking extends GaletteTestCase
             ['comment' => null, 'payment_amount' => null, 'number_people' => null, 'creation_date' => '2026-09-01']
         );
 
-        $booking = new \GaletteEvents\Booking(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id);
+        $booking = $this->container->make(\GaletteEvents\Booking::class, ['args' => $id]);
         $this->assertSame('', $booking->getComment());
         $this->assertNull($booking->getAmount());
         $this->assertSame(1, $booking->getNumberPeople());
@@ -89,13 +89,13 @@ class Booking extends GaletteTestCase
             'booking_date'  => date('Y-m-d'),
             'number_people' => '1',
         ];
-        $booking = new \GaletteEvents\Booking($this->zdb, $this->login, $this->history);
+        $booking = $this->container->make(\GaletteEvents\Booking::class);
         $this->assertTrue($booking->check($values + ['activities' => [(string)$dinner]]));
         $booking->store();
         $id = (int)$booking->getId();
         $this->assertSame([$dinner => true, $lodging => false], $this->getBookingActivities($id));
 
-        $booking = new \GaletteEvents\Booking(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id);
+        $booking = $this->container->make(\GaletteEvents\Booking::class, ['args' => $id]);
         $this->assertTrue($booking->check($values + ['activities' => [(string)$lodging]]));
         $booking->store();
         $this->assertSame([$dinner => false, $lodging => true], $this->getBookingActivities($id));
@@ -104,7 +104,7 @@ class Booking extends GaletteTestCase
         $delete = $this->zdb->delete(EVENTS_PREFIX . 'activitiesevents');
         $delete->where([\GaletteEvents\Event::PK => $event, \GaletteEvents\Activity::PK => $dinner]);
         $this->zdb->execute($delete);
-        $booking = new \GaletteEvents\Booking(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id);
+        $booking = $this->container->make(\GaletteEvents\Booking::class, ['args' => $id]);
         $this->assertTrue($booking->check($values + ['activities' => [(string)$lodging]]));
         $booking->store();
         $this->assertSame([$lodging => true], $this->getBookingActivities($id));
@@ -124,16 +124,16 @@ class Booking extends GaletteTestCase
             'number_people' => '1',
         ];
 
-        $booking = new \GaletteEvents\Booking($this->zdb, $this->login, $this->history);
+        $booking = $this->container->make(\GaletteEvents\Booking::class);
         $this->assertTrue($booking->check($values + ['amount' => '12,50']));
         $this->assertSame(12.5, $booking->getAmount());
         $booking->store();
         $id = (int)$booking->getId();
 
-        $booking = new \GaletteEvents\Booking(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id);
+        $booking = $this->container->make(\GaletteEvents\Booking::class, ['args' => $id]);
         $this->assertTrue($booking->check($values + ['amount' => '']));
         $booking->store();
-        $booking = new \GaletteEvents\Booking(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id);
+        $booking = $this->container->make(\GaletteEvents\Booking::class, ['args' => $id]);
         $this->assertNull($booking->getAmount());
 
         $this->assertTrue($booking->check($values + ['amount' => '0', 'paid' => '1']));
@@ -172,7 +172,7 @@ class Booking extends GaletteTestCase
         $event = $this->insertEvent('Event');
         $this->insertBooking($event, $member_one->id);
 
-        $booking = new \GaletteEvents\Booking($this->zdb, $this->login, $this->history);
+        $booking = $this->container->make(\GaletteEvents\Booking::class);
         $this->assertFalse($booking->check(['number_people' => '1']));
         $this->assertSame(['Event is mandatory', 'Member is mandatory', 'Booking date is mandatory!'], $booking->getErrors());
         $this->assertFalse($booking->check($this->getFormValues([
@@ -196,7 +196,7 @@ class Booking extends GaletteTestCase
         $event = $this->insertEvent('Event');
         $this->logMember($this->dataAdherentOne());
 
-        $booking = new \GaletteEvents\Booking($this->zdb, $this->login, $this->history);
+        $booking = $this->container->make(\GaletteEvents\Booking::class);
         $this->assertTrue($booking->check($this->getFormValues([
             'event'             => (string)$event,
             'paid'              => '1',
@@ -225,7 +225,7 @@ class Booking extends GaletteTestCase
         $insert->values([\GaletteEvents\Activity::PK => $dinner, \GaletteEvents\Booking::PK => $id]);
         $this->zdb->execute($insert);
 
-        $booking = new \GaletteEvents\Booking(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id);
+        $booking = $this->container->make(\GaletteEvents\Booking::class, ['args' => $id]);
         $booking->remove();
         $this->assertSame(0, $this->countBookings($event));
         $this->assertSame([], $this->getBookingActivities($id));

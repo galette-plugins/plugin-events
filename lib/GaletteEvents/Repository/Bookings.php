@@ -15,6 +15,7 @@ use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate;
 use Laminas\Db\Sql\Predicate\PredicateSet;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Db;
 use Galette\Core\History;
 use Galette\Core\Preferences;
@@ -56,6 +57,7 @@ class Bookings extends AbstractRepository
      * @param Login         $login       Login instance
      * @param History       $history     History instance
      * @param Preferences   $preferences Preferences instance
+     * @param ObjectFactory $factory     Object factory
      * @param ?BookingsList $filters     Filtering
      */
     public function __construct(
@@ -63,6 +65,7 @@ class Bookings extends AbstractRepository
         Login $login,
         History $history,
         Preferences $preferences,
+        ObjectFactory $factory,
         ?BookingsList $filters = null
     ) {
         parent::__construct(
@@ -70,6 +73,7 @@ class Bookings extends AbstractRepository
             login: $login,
             history: $history,
             preferences: $preferences,
+            factory: $factory,
             entity: 'Booking',
             filters: $filters ?? new BookingsList($preferences)
         );
@@ -97,12 +101,7 @@ class Bookings extends AbstractRepository
 
             $bookings = [];
             foreach ($results as $row) {
-                $booking = new Booking(
-                    zdb: $this->zdb,
-                    login: $this->login,
-                    history: $this->history,
-                    args: $row
-                );
+                $booking = $this->factory->make(Booking::class, ['args' => $row]);
                 $bookings[] = $booking;
             }
             $this->loadEvents($bookings);
@@ -133,7 +132,7 @@ class Bookings extends AbstractRepository
         $select->where([Event::PK => array_values($ids)]);
         $events = [];
         foreach ($this->zdb->execute($select) as $row) {
-            $events[(int)$row[Event::PK]] = new Event(zdb: $this->zdb, login: $this->login, history: $this->history, args: $row);
+            $events[(int)$row[Event::PK]] = $this->factory->make(Event::class, ['args' => $row]);
         }
 
         foreach ($bookings as $booking) {

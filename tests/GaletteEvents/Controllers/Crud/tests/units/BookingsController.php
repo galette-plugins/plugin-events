@@ -152,7 +152,7 @@ class BookingsController extends GaletteRoutingTestCase
     {
         $this->logSuperAdmin();
         $parent = $this->createGroup('Parent group');
-        $child = new \Galette\Entity\Group();
+        $child = $this->container->make(\Galette\Entity\Group::class);
         $child->setName('Child group');
         $child->setParentGroup((int)$parent->getId());
         $this->assertTrue($child->store());

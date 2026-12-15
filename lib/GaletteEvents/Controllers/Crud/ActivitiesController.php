@@ -96,13 +96,7 @@ class ActivitiesController extends AbstractController
     public function list(Request $request, Response $response, ?string $option = null, string|int|null $value = null): Response
     {
         $filters = $this->getFilters($option, $value);
-        $activities = new Activities(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences,
-            filters: $filters
-        );
+        $activities = $this->factory->make(Activities::class, ['filters' => $filters]);
 
         return $this->renderList(
             response: $response,
@@ -127,7 +121,7 @@ class ActivitiesController extends AbstractController
      */
     public function edit(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
-        $activity = new Activity($this->zdb, $this->history);
+        $activity = $this->factory->make(Activity::class);
 
         if ($id !== null) {
             try {
@@ -174,7 +168,7 @@ class ActivitiesController extends AbstractController
     public function doEdit(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
         $post = $request->getParsedBody();
-        $activity = new Activity($this->zdb, $this->history);
+        $activity = $this->factory->make(Activity::class);
         if (!empty($post['id'])) {
             try {
                 $activity->load((int)$post['id']);
@@ -249,7 +243,7 @@ class ActivitiesController extends AbstractController
     public function confirmRemoveTitle(array $args): string
     {
         try {
-            $activity = new Activity($this->zdb, $this->history, (int)$args['id']);
+            $activity = $this->factory->make(Activity::class, ['args' => (int)$args['id']]);
         } catch (NotFoundException) {
             return $this->getNotFoundMessage((int)$args['id']);
         }
@@ -268,7 +262,7 @@ class ActivitiesController extends AbstractController
      */
     protected function doDelete(array $args, array $post): bool
     {
-        $activity = new Activity($this->zdb, $this->history, (int)$args['id']);
+        $activity = $this->factory->make(Activity::class, ['args' => (int)$args['id']]);
         $activity->remove();
         return true;
     }

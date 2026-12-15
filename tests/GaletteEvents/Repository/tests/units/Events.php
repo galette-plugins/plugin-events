@@ -44,12 +44,7 @@ class Events extends GaletteTestCase
      */
     private function getListed(bool $bookable = false): array
     {
-        $events = new \GaletteEvents\Repository\Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences
-        );
+        $events = $this->container->make(\GaletteEvents\Repository\Events::class);
         $names = [];
         foreach ($events->getList($bookable) as $event) {
             $this->assertInstanceOf(\GaletteEvents\Event::class, $event);
@@ -70,13 +65,7 @@ class Events extends GaletteTestCase
         $filters->calendar_filter = true;
         $filters->start_date_filter = date(__('Y-m-d'), strtotime('-1 month'));
         $filters->end_date_filter = date(__('Y-m-d'), strtotime('+1 month'));
-        $events = new \GaletteEvents\Repository\Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences,
-            filters: $filters
-        );
+        $events = $this->container->make(\GaletteEvents\Repository\Events::class, ['filters' => $filters]);
         $names = [];
         foreach ($events->getList(bookable: false, fullcalendar: true) as $event) {
             $this->assertInstanceOf(\ArrayObject::class, $event);
@@ -104,13 +93,7 @@ class Events extends GaletteTestCase
         $filters->calendar_filter = true;
         $filters->start_date_filter = date(__('Y-m-d'));
         $filters->end_date_filter = date(__('Y-m-d'), strtotime('+1 month'));
-        $events = new \GaletteEvents\Repository\Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences,
-            filters: $filters
-        );
+        $events = $this->container->make(\GaletteEvents\Repository\Events::class, ['filters' => $filters]);
         $rows = [];
         $periods = [];
         foreach ($events->getList(bookable: false, fullcalendar: true) as $event) {
@@ -141,13 +124,7 @@ class Events extends GaletteTestCase
         $filters->calendar_filter = true;
         $filters->start_date_filter = date(__('Y-m-d'));
         $filters->end_date_filter = date(__('Y-m-d'), strtotime($end));
-        $events = new \GaletteEvents\Repository\Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences,
-            filters: $filters
-        );
+        $events = $this->container->make(\GaletteEvents\Repository\Events::class, ['filters' => $filters]);
         $names = [];
         foreach ($events->getList(bookable: false, fullcalendar: true) as $event) {
             $this->assertInstanceOf(\ArrayObject::class, $event);
@@ -159,13 +136,7 @@ class Events extends GaletteTestCase
         $filters = new EventsList($this->preferences);
         $filters->start_date_filter = date(__('Y-m-d'));
         $filters->end_date_filter = date(__('Y-m-d'), strtotime($end));
-        $events = new \GaletteEvents\Repository\Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences,
-            filters: $filters
-        );
+        $events = $this->container->make(\GaletteEvents\Repository\Events::class, ['filters' => $filters]);
         $names = array_map(fn(\GaletteEvents\Event $event): string => $event->getName(), $events->getList());
         sort($names);
         $this->assertSame(['end day', 'last day'], $names);
@@ -244,13 +215,7 @@ class Events extends GaletteTestCase
         $filters = new EventsList($this->preferences);
         $filters->show = 2;
         $filters->orderby = \GaletteEvents\Repository\Events::ORDERBY_TOWN;
-        $events = new \GaletteEvents\Repository\Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences,
-            filters: $filters
-        );
+        $events = $this->container->make(\GaletteEvents\Repository\Events::class, ['filters' => $filters]);
         $names = array_map(fn(\GaletteEvents\Event $event): string => $event->getName(), $events->getList());
         $this->assertSame(3, $events->getCount());
         //events list is ordered descending by default
@@ -275,12 +240,7 @@ class Events extends GaletteTestCase
         );
         $this->insertEvent('not public');
 
-        $events = new \GaletteEvents\Repository\Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences
-        );
+        $events = $this->container->make(\GaletteEvents\Repository\Events::class);
         $names = fn(string $since): array => array_map(
             fn(\GaletteEvents\Event $event): string => $event->getName(),
             $events->getPublic($since)

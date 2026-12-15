@@ -65,7 +65,7 @@ class Ics extends GaletteTestCase
     private function getCalendar(array $ids): VCalendar
     {
         $events = array_map(
-            fn(int $id): \GaletteEvents\Event => new \GaletteEvents\Event(zdb: $this->zdb, login: $this->login, history: $this->history, args: $id),
+            fn(int $id): \GaletteEvents\Event => $this->container->make(\GaletteEvents\Event::class, ['args' => $id]),
             $ids
         );
         $ics = new \GaletteEvents\Ics($this->preferences, $this->routeparser);
@@ -232,19 +232,9 @@ class Ics extends GaletteTestCase
      */
     public function testFilename(): void
     {
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: $this->insertEvent('Fête de fin d\'année')
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => $this->insertEvent('Fête de fin d\'année')]);
         $this->assertSame('fete-de-fin-d-annee.ics', \GaletteEvents\Ics::getFilename($event));
-        $event = new \GaletteEvents\Event(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: $this->insertEvent('???')
-        );
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => $this->insertEvent('???')]);
         $this->assertSame('event-' . $event->getId() . '.ics', \GaletteEvents\Ics::getFilename($event));
     }
 }

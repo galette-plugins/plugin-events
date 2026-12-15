@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace GaletteEvents;
 
+use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Entity\Adherent;
 use Galette\Repository\Groups;
@@ -31,12 +32,14 @@ final readonly class Viewer
      * @param bool       $admin   Is an administrator
      * @param bool       $staff   Is a staff member
      * @param array<int> $managed Managed groups identifiers
+     * @param array<int> $groups  Identifiers of the groups the member belongs to
      */
     public function __construct(
         public ?int $id,
         public bool $admin,
         public bool $staff,
-        public array $managed
+        public array $managed,
+        public array $groups = []
     ) {
     }
 
@@ -44,8 +47,9 @@ final readonly class Viewer
      * Logged-in member
      *
      * @param Login $login Login instance
+     * @param Db    $zdb   Database instance, to read the member groups
      */
-    public static function fromLogin(Login $login): self
+    public static function fromLogin(Login $login, Db $zdb): self
     {
         //superadmin is not a member, its identifier is 0
         $id = (int)$login->id;
@@ -55,7 +59,8 @@ final readonly class Viewer
             id: $id > 0 ? $id : null,
             admin: $login->isAdmin(),
             staff: $login->isStaff(),
-            managed: $privileged ? [] : array_values(array_map(intval(...), $login->managed_groups))
+            managed: $privileged ? [] : array_values(array_map(intval(...), $login->managed_groups)),
+            groups: $id > 0 ? array_values(Groups::getMemberGroupIds($zdb, $id)) : []
         );
     }
 
@@ -72,7 +77,8 @@ final readonly class Viewer
             id: (int)$member->id,
             admin: $member->isAdmin(),
             staff: $member->isStaff(),
-            managed: $privileged ? [] : array_values(array_map(intval(...), Groups::loadManagedGroups((int)$member->id, as_group: false)))
+            managed: $privileged ? [] : array_keys($member->getManagedGroups()),
+            groups: array_keys($member->getGroups())
         );
     }
 

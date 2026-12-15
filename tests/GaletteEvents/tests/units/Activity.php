@@ -38,7 +38,7 @@ class Activity extends GaletteTestCase
      */
     public function testEmpty(): void
     {
-        $activity = new \GaletteEvents\Activity($this->zdb, $this->history);
+        $activity = $this->container->make(\GaletteEvents\Activity::class);
 
         $this->assertNull($activity->getId());
         $this->assertSame('', $activity->getName());
@@ -53,13 +53,8 @@ class Activity extends GaletteTestCase
      */
     public function testCrud(): void
     {
-        $activity = new \GaletteEvents\Activity($this->zdb, $this->history);
-        $activities = new \GaletteEvents\Repository\Activities(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences
-        );
+        $activity = $this->container->make(\GaletteEvents\Activity::class);
+        $activities = $this->container->make(\GaletteEvents\Repository\Activities::class);
 
         //ensure the table is empty
         $this->assertCount(0, $activities->getList());
@@ -117,7 +112,7 @@ class Activity extends GaletteTestCase
      */
     public function testLoadError(): void
     {
-        $activity = new \GaletteEvents\Activity($this->zdb, $this->history);
+        $activity = $this->container->make(\GaletteEvents\Activity::class);
         $this->expectException(\GaletteEvents\NotFoundException::class);
         $activity->load(999);
     }
@@ -127,7 +122,7 @@ class Activity extends GaletteTestCase
      */
     public function testNoComment(): void
     {
-        $activity = new \GaletteEvents\Activity($this->zdb, $this->history);
+        $activity = $this->container->make(\GaletteEvents\Activity::class);
         $this->assertTrue($activity->check(['name' => 'Dinner', 'active' => '1']));
         $activity->store();
 
@@ -135,7 +130,7 @@ class Activity extends GaletteTestCase
         $update->set(['comment' => null])->where([\GaletteEvents\Activity::PK => $activity->getId()]);
         $this->zdb->execute($update);
 
-        $activity = new \GaletteEvents\Activity($this->zdb, $this->history, (int)$activity->getId());
+        $activity = $this->container->make(\GaletteEvents\Activity::class, ['args' => (int)$activity->getId()]);
         $this->assertSame('Dinner', $activity->getName());
         $this->assertSame('', $activity->getComment());
     }
@@ -149,11 +144,11 @@ class Activity extends GaletteTestCase
         $this->linkActivity($this->insertEvent('First event'), $id);
         $this->linkActivity($this->insertEvent('Second event'), $id);
 
-        $activity = new \GaletteEvents\Activity($this->zdb, $this->history, $id);
+        $activity = $this->container->make(\GaletteEvents\Activity::class, ['args' => $id]);
         $this->assertSame(2, $activity->countEvents());
         $activity->remove();
         $this->expectException(\GaletteEvents\NotFoundException::class);
-        (new \GaletteEvents\Activity($this->zdb, $this->history))->load($id);
+        $this->container->make(\GaletteEvents\Activity::class)->load($id);
 
         $select = $this->zdb->select(EVENTS_PREFIX . 'activitiesevents');
         $select->where([\GaletteEvents\Activity::PK => $id]);

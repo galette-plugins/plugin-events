@@ -57,10 +57,10 @@ class Fixtures extends GaletteTestCase
         $this->logSuperAdmin();
 
         //an event of the user, using an activity fixtures also use
-        $activity = new \GaletteEvents\Activity($this->zdb, $this->history);
+        $activity = $this->container->make(\GaletteEvents\Activity::class);
         $this->assertTrue($activity->check(['name' => 'Repas', 'active' => '1']));
         $activity->store();
-        $event = new \GaletteEvents\Event($this->zdb, $this->login, $this->history);
+        $event = $this->container->make(\GaletteEvents\Event::class);
         $this->assertTrue($event->check([
             'name' => 'User event',
             'town' => 'Lille',
@@ -80,7 +80,7 @@ class Fixtures extends GaletteTestCase
             groups: ['bureau' => (int)$bureau->getId(), 'conseil' => (int)$conseil->getId()]
         );
 
-        $fixtures = new \GaletteEvents\Fixtures();
+        $fixtures = $this->container->make(\GaletteEvents\Fixtures::class);
         $summary = $fixtures->seedFixtures($context);
         $this->assertSame(sprintf('Created 10 events and %d bookings', $this->countRows('bookings')), $summary);
         $this->assertSame(11, $this->countRows('events'));

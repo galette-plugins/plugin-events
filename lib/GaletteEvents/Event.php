@@ -14,6 +14,7 @@ use ArrayObject;
 use Galette\Core\Db;
 use Galette\Core\History;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Entity\Adherent;
 use Galette\Entity\Group;
 use GaletteEvents\Repository\Events;
@@ -66,12 +67,18 @@ class Event
      * @param Db                                  $zdb     Database instance
      * @param Login                               $login   Login instance
      * @param History                             $history History instance
+     * @param ObjectFactory                       $factory Object factory
      * @param null|int|ArrayObject<string, mixed> $args    Either a ResultSet row or its id for to load
      *                                                     a specific event, or null to just
      *                                                     instanciate object
      */
-    public function __construct(private Db $zdb, private Login $login, private History $history, int|ArrayObject|null $args = null)
-    {
+    public function __construct(
+        private readonly Db $zdb,
+        private readonly Login $login,
+        private readonly History $history,
+        private readonly ObjectFactory $factory,
+        int|ArrayObject|null $args = null
+    ) {
         if (is_int($args)) {
             $this->load($args);
         } elseif ($args !== null) {
@@ -431,7 +438,7 @@ class Event
     private function getActiveActivity(int $id): ?Activity
     {
         try {
-            $activity = new Activity($this->zdb, $this->history, $id);
+            $activity = $this->factory->make(Activity::class, ['args' => $id]);
         } catch (NotFoundException) {
             return null;
         }
@@ -560,7 +567,7 @@ class Event
     {
         $name = '-';
         if ($this->group) {
-            $group = new Group($this->group);
+            $group = $this->factory->make(Group::class, ['args' => $this->group]);
             $name = $group->getFullName();
         }
         return $name;
@@ -765,7 +772,7 @@ class Event
         $results = $this->zdb->execute($select);
         foreach ($results as $result) {
             $this->activities[$result[Activity::PK]] = [
-                'activity'  => new Activity($this->zdb, $this->history, $result),
+                'activity'  => $this->factory->make(Activity::class, ['args' => $result]),
                 'status'    => $result['status']
             ];
         }
@@ -854,7 +861,7 @@ class Event
      */
     public function canShow(Login $login): bool
     {
-        if (Events::isVisible($this->group, Viewer::fromLogin($login))) {
+        if (Events::isVisible($this->group, Viewer::fromLogin($login, $this->zdb))) {
             return true;
         }
 

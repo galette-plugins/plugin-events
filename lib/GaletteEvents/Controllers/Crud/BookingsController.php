@@ -116,12 +116,7 @@ class BookingsController extends AbstractController
         $event = null;
         if ($linked_event !== 'all') {
             try {
-                $event = new Event(
-                    zdb: $this->zdb,
-                    login: $this->login,
-                    history: $this->history,
-                    args: (int)$linked_event
-                );
+                $event = $this->factory->make(Event::class, ['args' => (int)$linked_event]);
             } catch (NotFoundException) {
                 //event may have been removed since it has been filtered
                 $filters->event_filter = null;
@@ -142,23 +137,12 @@ class BookingsController extends AbstractController
         }
 
         //Groups
-        $groups = new Groups($this->zdb, $this->login);
+        $groups = $this->factory->make(Groups::class);
         $groups_list = $groups->getList();
 
-        $bookings = new Bookings(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences,
-            filters: $filters
-        );
+        $bookings = $this->factory->make(Bookings::class, ['filters' => $filters]);
         $list = $bookings->getList();
-        $events = new Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences
-        );
+        $events = $this->factory->make(Events::class);
 
         return $this->renderList(
             response: $response,
@@ -235,13 +219,7 @@ class BookingsController extends AbstractController
             $filters->selected = $post['entries_sel'];
 
             //selection is restricted to bookings current logged-in user can list
-            $bookings = new Bookings(
-                zdb: $this->zdb,
-                login: $this->login,
-                history: $this->history,
-                preferences: $this->preferences,
-                filters: $filters
-            );
+            $bookings = $this->factory->make(Bookings::class, ['filters' => $filters]);
             $members = [];
             foreach ($bookings->getList() as $booking) {
                 $members[] = $booking->getMemberId();
@@ -348,7 +326,7 @@ class BookingsController extends AbstractController
         $get = $request->getQueryParams();
         $route_params = [];
 
-        $booking = new Booking($this->zdb, $this->login, $this->history);
+        $booking = $this->factory->make(Booking::class);
 
         if ($id !== null) {
             try {
@@ -377,12 +355,7 @@ class BookingsController extends AbstractController
         }
 
         //Events
-        $events = new Events(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            preferences: $this->preferences
-        );
+        $events = $this->factory->make(Events::class);
         if ($action === 'add') {
             if (isset($get['event'])) {
                 $booking->setEvent((int)$get['event']);
@@ -408,8 +381,8 @@ class BookingsController extends AbstractController
             || $this->login->isGroupManager()
         ) {
             // members
-            $m = new Members();
-            $members = $m->getDropdownMembers($this->zdb, $this->login);
+            $m = $this->factory->make(Members::class);
+            $members = $m->getDropdownMembers();
 
             $route_params['members'] = [
                 'filters'   => $m->getFilters(),
@@ -460,7 +433,7 @@ class BookingsController extends AbstractController
     public function doEdit(Request $request, Response $response, ?int $id = null, string $action = 'edit'): Response
     {
         $post = $request->getParsedBody();
-        $booking = new Booking($this->zdb, $this->login, $this->history);
+        $booking = $this->factory->make(Booking::class);
         if (!empty($post['id'])) {
             try {
                 $booking->load((int)$post['id']);
@@ -565,12 +538,7 @@ class BookingsController extends AbstractController
     public function confirmRemoveTitle(array $args): string
     {
         try {
-            $booking = new Booking(
-                zdb: $this->zdb,
-                login: $this->login,
-                history: $this->history,
-                args: (int)$args['id']
-            );
+            $booking = $this->factory->make(Booking::class, ['args' => (int)$args['id']]);
         } catch (NotFoundException) {
             return $this->getNotFoundMessage((int)$args['id']);
         }
@@ -592,12 +560,7 @@ class BookingsController extends AbstractController
      */
     protected function doDelete(array $args, array $post): bool
     {
-        $booking = new Booking(
-            zdb: $this->zdb,
-            login: $this->login,
-            history: $this->history,
-            args: (int)$post['id']
-        );
+        $booking = $this->factory->make(Booking::class, ['args' => (int)$post['id']]);
         $booking->remove();
         return true;
     }

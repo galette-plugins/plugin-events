@@ -56,9 +56,6 @@ class PluginEventProvider extends GaletteRoutingTestCase
      */
     public function testGroupWithEventsIsNotRemoved(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $group = $this->createGroup('Jedi');
         $group_id = $group->getId();
         $this->insertEvent('Council', ['id_group' => $group_id]);
@@ -69,7 +66,7 @@ class PluginEventProvider extends GaletteRoutingTestCase
         $message = 'Group "Jedi" is used by 2 events, it cannot be deleted. Remove the events or change their group first.';
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Group "Jedi" cannot be removed: ' . $message);
         $this->expectFlashData(['error_detected' => [$message]]);
-        $this->assertTrue((new Group())->load($group_id));
+        $this->assertTrue($this->container->make(\Galette\Entity\Group::class)->load($group_id));
 
         //a subgroup holding an event prevents cascade removal of its parent
         $parent = $this->createGroup('Order');
@@ -83,7 +80,7 @@ class PluginEventProvider extends GaletteRoutingTestCase
         $message = 'Group "Jedi" is used by 1 event, it cannot be deleted. Remove the event or change its group first.';
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Group "Order" cannot be removed: ' . $message);
         $this->expectFlashData(['error_detected' => [$message]]);
-        $this->assertTrue((new Group())->load($parent->getId()));
+        $this->assertTrue($this->container->make(\Galette\Entity\Group::class)->load($parent->getId()));
     }
 
     /**
@@ -91,14 +88,11 @@ class PluginEventProvider extends GaletteRoutingTestCase
      */
     public function testGroupWithoutEventsIsRemoved(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $group_id = $this->createGroup('Sith')->getId();
         $this->insertEvent('Public event');
 
         $this->removeGroup($group_id);
         $this->expectFlashData(['success_detected' => ['Successfully deleted!']]);
-        $this->assertFalse((new Group())->load($group_id));
+        $this->assertFalse($this->container->make(\Galette\Entity\Group::class)->load($group_id));
     }
 }
