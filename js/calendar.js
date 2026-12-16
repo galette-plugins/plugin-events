@@ -93,7 +93,7 @@ $(function() {
     }
     try {
       window.localStorage.setItem('galette-events-view', view);
-    } catch (e) {
+    } catch {
       //view is just not remembered
     }
   };
@@ -103,7 +103,7 @@ $(function() {
   var saved = null;
   try {
     saved = window.localStorage.getItem('galette-events-view');
-  } catch (e) {
+  } catch {
     //no remembered view
   }
   showView(saved === 'calendar' ? 'calendar' : 'list');

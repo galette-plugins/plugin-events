@@ -1,0 +1,313 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Cognitive complexity for "GaletteEvents\\Booking\:\:check\(\)" is 61, keep it under 15$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: lib/GaletteEvents/Booking.php
+
+		-
+			message: '#^Cognitive complexity for "GaletteEvents\\Controllers\\Crud\\BookingsController\:\:edit\(\)" is 22, keep it under 15$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: lib/GaletteEvents/Controllers/Crud/BookingsController.php
+
+		-
+			message: '#^Cognitive complexity for "GaletteEvents\\Controllers\\Crud\\BookingsController\:\:handleBatch\(\)" is 18, keep it under 15$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: lib/GaletteEvents/Controllers/Crud/BookingsController.php
+
+		-
+			message: '#^Class DateTimeImmutable is unsafe to use\. Its methods can return FALSE instead of throwing an exception\. Please add ''use Safe\\DateTimeImmutable;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.class
+			count: 3
+			path: lib/GaletteEvents/Controllers/Crud/EventsController.php
+
+		-
+			message: '#^Cognitive complexity for "GaletteEvents\\Controllers\\Crud\\EventsController\:\:doEdit\(\)" is 21, keep it under 15$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: lib/GaletteEvents/Controllers/Crud/EventsController.php
+
+		-
+			message: '#^Function preg_replace is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\preg_replace;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: lib/GaletteEvents/Controllers/Crud/EventsController.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: lib/GaletteEvents/Controllers/Crud/EventsController.php
+
+		-
+			message: '#^Cognitive complexity for "GaletteEvents\\Controllers\\CsvController\:\:bookingsExport\(\)" is 24, keep it under 15$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: lib/GaletteEvents/Controllers/CsvController.php
+
+		-
+			message: '#^Function fclose is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\fclose;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: lib/GaletteEvents/Controllers/CsvController.php
+
+		-
+			message: '#^Function fopen is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\fopen;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: lib/GaletteEvents/Controllers/CsvController.php
+
+		-
+			message: '#^Function preg_replace is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\preg_replace;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 3
+			path: lib/GaletteEvents/Controllers/CsvController.php
+
+		-
+			message: '#^Class DateTime is unsafe to use\. Its methods can return FALSE instead of throwing an exception\. Please add ''use Safe\\DateTime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.class
+			count: 8
+			path: lib/GaletteEvents/Event.php
+
+		-
+			message: '#^Cognitive complexity for "GaletteEvents\\Event\:\:check\(\)" is 64, keep it under 15$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: lib/GaletteEvents/Event.php
+
+		-
+			message: '#^Function preg_match is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\preg_match;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: lib/GaletteEvents/Event.php
+
+		-
+			message: '#^Function preg_replace is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\preg_replace;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: lib/GaletteEvents/Event.php
+
+		-
+			message: '#^Method GaletteEvents\\Event\:\:availableActivities\(\) should return array\<int, array\<string, mixed\>\> but returns list\<ArrayObject\<string, mixed\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/GaletteEvents/Event.php
+
+		-
+			message: '#^Function preg_match is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\preg_match;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: lib/GaletteEvents/Feeds.php
+
+		-
+			message: '#^Class DateTime is unsafe to use\. Its methods can return FALSE instead of throwing an exception\. Please add ''use Safe\\DateTime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.class
+			count: 1
+			path: lib/GaletteEvents/Filters/EventsList.php
+
+		-
+			message: '#^Class DateTimeImmutable is unsafe to use\. Its methods can return FALSE instead of throwing an exception\. Please add ''use Safe\\DateTimeImmutable;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.class
+			count: 1
+			path: lib/GaletteEvents/Fixtures.php
+
+		-
+			message: '#^Cognitive complexity for "GaletteEvents\\Fixtures\:\:addBookings\(\)" is 24, keep it under 15$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: lib/GaletteEvents/Fixtures.php
+
+		-
+			message: '#^Class DateTimeImmutable is unsafe to use\. Its methods can return FALSE instead of throwing an exception\. Please add ''use Safe\\DateTimeImmutable;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.class
+			count: 3
+			path: lib/GaletteEvents/Ics.php
+
+		-
+			message: '#^Class DateTime is unsafe to use\. Its methods can return FALSE instead of throwing an exception\. Please add ''use Safe\\DateTime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.class
+			count: 1
+			path: lib/GaletteEvents/PluginGaletteEvents.php
+
+		-
+			message: '#^Class DateTime is unsafe to use\. Its methods can return FALSE instead of throwing an exception\. Please add ''use Safe\\DateTime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.class
+			count: 1
+			path: lib/GaletteEvents/Repository/Events.php
+
+		-
+			message: '#^Cognitive complexity for "GaletteEvents\\Repository\\Events\:\:getList\(\)" is 47, keep it under 15$#'
+			identifier: complexity.functionLike
+			count: 1
+			path: lib/GaletteEvents/Repository/Events.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: tests/GaletteEvents/Controllers/Crud/tests/units/ActivitiesController.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 4
+			path: tests/GaletteEvents/Controllers/Crud/tests/units/BookingsController.php
+
+		-
+			message: '#^Function json_decode is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\json_decode;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 6
+			path: tests/GaletteEvents/Controllers/Crud/tests/units/EventsController.php
+
+		-
+			message: '#^Function preg_match is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\preg_match;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: tests/GaletteEvents/Controllers/Crud/tests/units/EventsController.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 9
+			path: tests/GaletteEvents/Controllers/Crud/tests/units/EventsController.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: tests/GaletteEvents/Controllers/tests/units/CsvController.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: tests/GaletteEvents/Controllers/tests/units/Routes.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: tests/GaletteEvents/Repository/tests/units/Bookings.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 19
+			path: tests/GaletteEvents/Repository/tests/units/Events.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and array\{\} will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: tests/GaletteEvents/tests/units/Activity.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: tests/GaletteEvents/tests/units/Activity.php
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, \$variable\-\>count\(\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 1
+			path: tests/GaletteEvents/tests/units/Activity.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: tests/GaletteEvents/tests/units/Booking.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 5
+			path: tests/GaletteEvents/tests/units/Event.php
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, \$variable\-\>count\(\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 2
+			path: tests/GaletteEvents/tests/units/Event.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotSame\(\) with \*NEVER\* and string will always evaluate to true\.$#'
+			identifier: method.alreadyNarrowedType
+			count: 2
+			path: tests/GaletteEvents/tests/units/Feeds.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 7
+			path: tests/GaletteEvents/tests/units/Feeds.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 3
+			path: tests/GaletteEvents/tests/units/Fixtures.php
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, \$variable\-\>count\(\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 1
+			path: tests/GaletteEvents/tests/units/Fixtures.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotEmpty\(\) with '''' will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: tests/GaletteEvents/tests/units/Ics.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with \*NEVER\* and string\|null will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: tests/GaletteEvents/tests/units/Ics.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: tests/GaletteEvents/tests/units/Ics.php
+
+		-
+			message: '#^Parameter \#1 \$expected of method PHPUnit\\Framework\\Assert\:\:assertSame\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: tests/GaletteEvents/tests/units/Ics.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: tests/GaletteEvents/tests/units/PluginEventProvider.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\IO\\\\News\\\\Entry'' and null will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: tests/GaletteEvents/tests/units/PluginGaletteEvents.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 7
+			path: tests/GaletteEvents/tests/units/PluginGaletteEvents.php
+
+		-
+			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 2
+			path: tests/GaletteEvents/tests/units/Viewer.php
+
+		-
+			message: '#^Function define is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\define;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
+			identifier: theCodingMachineSafe.function
+			count: 1
+			path: tests/TestsBootstrap.php
