@@ -20,15 +20,15 @@ Members book online, and the list of attendees is always up to date.
 
 * **Alone or with family** They say how many people are coming, and can leave you a message.
 * **With what they need** Lunch, a bed, a seat in a car: you choose what is on offer, and what is required.
-* **Until you say stop** Close the bookings when you are full. They also close by themselves once the date has passed.
+* **Until it is full** Set the number of places and the last day to book: bookings close by themselves.
 
 ![The booking form of a snowshoe weekend: two people, with the overnight stay and the carpool](images/home/booking.png)
 
 ## You know who is coming, and who has paid
 
-* **Payments stand out** Green is paid, red is not. Record the amount and the means of payment for each booking.
-* **Write to attendees** A change of meeting point? Select them, and send one email.
-* **Leave with the list** Export it for a spreadsheet, or print labels.
+* **Amounts are calculated for you** Set a price for the event and for each activity. Green is paid, red is not.
+* **Nobody is forgotten** Members get an email when they book, when the meeting point changes, and a few days before.
+* **Leave with the list** Print the attendance sheet, or export it for a spreadsheet.
 
 ![The bookings of the weekend, in green when they are paid and in red when they are not](images/home/bookings.png)
 
