@@ -75,7 +75,7 @@
             </div>
     {% endif %}
         </div>
-        <div class="three fields">
+        <div class="two fields">
     {% set choices = {
         'period_filter': {
             'label': _T("Period:", "events"),
@@ -111,16 +111,16 @@
                 </div>
             </div>
     {% endfor %}
-            <div class="ui right aligned basic fitted segment field flexend">
-                <button type="submit" class="tooltip action ui labeled icon primary button" title="{{ _T('Apply filters') }}" name="filter">
-                    <i class="search icon" aria-hidden="true"></i>
-                    {{ _T('Filter') }}
-                </button>
-                <button type="submit" name="clear_filter" class="ui labeled icon button tooltip" title="{{ _T('Reset all filters to defaults') }}">
-                    <i class="trash alt red icon" aria-hidden="true"></i>
-                    {{ _T('Clear filter') }}
-                </button>
-            </div>
+        </div>
+        <div class="ui right aligned basic fitted segment">
+            <button type="submit" class="tooltip action ui labeled icon primary button" title="{{ _T('Apply filters') }}" name="filter">
+                <i class="search icon" aria-hidden="true"></i>
+                {{ _T('Filter') }}
+            </button>
+            <button type="submit" name="clear_filter" class="ui labeled icon button tooltip" title="{{ _T('Reset all filters to defaults') }}">
+                <i class="trash alt red icon" aria-hidden="true"></i>
+                {{ _T('Clear filter') }}
+            </button>
         </div>
     </div>
     </form>
