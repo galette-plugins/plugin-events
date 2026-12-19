@@ -16,7 +16,11 @@ plugin:
   archive: galette-plugin-events
   min_galette: "1.3.0"
 
-# The reading layout of the theme, made for long documentation.
+# The home page is a presentation, with the colour of each of its bands; the
+# others use the reading layout of the theme, made for long documentation.
+landing:
+  home: [black, yellow, grey, yellow, black, yellow]
+related: [activities, objectslend]
 doc_layout: true
 
 # The theme takes the language from the first path segment and the page identity
