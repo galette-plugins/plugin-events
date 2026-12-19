@@ -40,6 +40,8 @@ use RuntimeException;
  *     summary?: string,
  *     comment?: string,
  *     price?: string,
+ *     capacity?: int,
+ *     deadline?: int,
  *     times?: array{0: string, 1?: string}
  * }
  */
@@ -61,7 +63,7 @@ class Fixtures implements FixturesProviderInterface
         'Covoiturage' => '0',
     ];
 
-    /** @var list<EventData> Events; begin in days from today, group and bookings members by position */
+    /** @var list<EventData> Events; begin and deadline in days from today, group and bookings members by position */
     private const array EVENTS = [
         ['name' => 'Pique-nique de rentrée', 'town' => 'Bordeaux', 'zip' => '33000',
             'address' => 'Parc bordelais', 'begin' => -35, 'days' => 0, 'color' => '#2e7d32',
@@ -91,7 +93,8 @@ class Fixtures implements FixturesProviderInterface
                 'Repas' => Activity::YES,
                 'Covoiturage' => Activity::YES,
             ], 'bookings' => 10, 'public' => true,
-            'summary' => 'Trois jours à vélo entre étangs et salins, nuits en gîte. Environ 50 km par jour.'],
+            'summary' => 'Trois jours à vélo entre étangs et salins, nuits en gîte. Environ 50 km par jour.',
+            'capacity' => 20, 'deadline' => 30],
         ['name' => 'Fête de fin d\'année', 'town' => 'Nantes', 'zip' => '44000',
             'address' => 'Hangar à bananes', 'begin' => 80, 'days' => 0, 'color' => '#ad1457',
             'activities' => ['Repas' => Activity::REQUIRED], 'bookings' => 14, 'public' => true,
@@ -104,7 +107,7 @@ class Fixtures implements FixturesProviderInterface
                 'Repas' => Activity::NO,
             ], 'bookings' => 7],
         ['name' => 'Voyage à Rome', 'town' => 'Rome', 'zip' => '00184',
-            'address' => 'Colisée', 'price' => '250', 'begin' => 150, 'days' => 4, 'color' => '#f9a825',
+            'address' => 'Colisée', 'price' => '250', 'capacity' => 12, 'begin' => 150, 'days' => 4, 'color' => '#f9a825',
             'activities' => ['Hébergement' => Activity::REQUIRED, 'Visite guidée' => Activity::REQUIRED],
             'bookings' => 9, 'closed' => true, 'comment' => 'Complet, inscriptions closes.'],
     ];
@@ -198,6 +201,8 @@ class Fixtures implements FixturesProviderInterface
             'activities_status' => [],
             'activities_prices' => [],
             'price' => $data['price'] ?? '',
+            'capacity' => (string)($data['capacity'] ?? ''),
+            'booking_deadline' => isset($data['deadline']) ? $this->getDate($data['deadline']) : '',
         ];
         if (!($data['closed'] ?? false)) {
             $values['open'] = '1';
