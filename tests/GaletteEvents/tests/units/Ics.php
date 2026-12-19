@@ -197,7 +197,7 @@ class Ics extends GaletteTestCase
         );
         $this->assertSame('Board', $this->getValue($vevent, 'CATEGORIES'));
         $this->assertStringEndsWith(
-            $this->routeparser->urlFor('events_booking_add') . '?event=' . $full,
+            $this->routeparser->urlFor('events_event_show', ['id' => (string)$full]),
             $this->getValue($vevent, 'URL')
         );
 

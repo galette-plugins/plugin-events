@@ -76,7 +76,7 @@
         {% include "@PluginGaletteEvents/subscription_help.html.twig" with {feed_urls: feed_urls, personal: true} only %}
     {% endif %}
     <div class="ui small modal" id="calendar_event">
-        <div class="header"></div>
+        <div class="header"><a href="#" data-action="show"></a></div>
         <div class="content"></div>
         <div class="actions">
             {# edit link is shown for events current user can edit #}

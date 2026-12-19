@@ -1,0 +1,44 @@
+{#
+ # This file is part of Galette Events plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2018-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% set place = event.getLocation() %}
+{% set activities = event.getOfferedActivities() %}
+<div class="event-details">
+<div class="ui list">
+    <div class="item">
+        <i class="clock outline icon" aria-hidden="true"></i>
+        <div class="content">{{ event.getPeriod() }}</div>
+    </div>
+{% if place is not empty %}
+    <div class="item">
+        <i class="map marker alternate icon" aria-hidden="true"></i>
+        <div class="content">
+            {{ place }}
+            &middot;
+            <a href="https://www.openstreetmap.org/search?query={{ place|url_encode }}" target="_blank" rel="noopener">{{ _T("See on a map", "events") }}</a>
+        </div>
+    </div>
+{% endif %}
+</div>
+{% if event.getComment() is not empty %}
+<p>{{ event.getComment()|nl2br }}</p>
+{% elseif event.getSummary() is not empty %}
+<p>{{ event.getSummary() }}</p>
+{% endif %}
+{% if activities|length %}
+<h{{ level }} class="ui header">{{ _T("Activities", "events") }}</h{{ level }}>
+<div class="ui labels">
+    {% for activity in activities %}
+    <span class="ui label">
+        {{ activity.activity.getName() }}
+        {% if activity.status == constant('GaletteEvents\\Activity::REQUIRED') %}
+        <span class="detail">{{ _T("Required", "events") }}</span>
+        {% endif %}
+    </span>
+    {% endfor %}
+</div>
+{% endif %}
+</div>

@@ -154,3 +154,22 @@
     text-align: left;
     cursor: pointer;
 }
+
+/* event details: same contrast as the label itself, links can be told from the text around */
+.event-details .label .detail {
+    opacity: 1;
+}
+
+.event-details .content a {
+    text-decoration: underline;
+}
+
+.event-details {
+    margin-bottom: 1em;
+}
+
+/* calendar window: its title links to the event page */
+#calendar_event .header a {
+    color: inherit;
+    text-decoration: underline;
+}

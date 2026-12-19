@@ -798,6 +798,31 @@ class Event implements AccessSubjectInterface
     }
 
     /**
+     * Get activities that are offered: others are linked to the event as well
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getOfferedActivities(): array
+    {
+        return array_filter(
+            $this->getActivities(),
+            fn(array $activity): bool => (int)$activity['status'] !== Activity::NO
+        );
+    }
+
+    /**
+     * Get location, from non empty address parts
+     */
+    public function getLocation(): string
+    {
+        $town = trim($this->getZip() . ' ' . $this->getTown());
+        return implode(', ', array_filter(
+            [trim($this->getAddress()), $town, trim($this->getCountry() ?? '')],
+            fn(string $part): bool => $part !== ''
+        ));
+    }
+
+    /**
      * Get summary
      */
     public function getSummary(): string

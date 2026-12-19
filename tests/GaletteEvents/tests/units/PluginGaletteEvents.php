@@ -143,7 +143,7 @@ class PluginGaletteEvents extends GaletteTestCase
         $this->logMember($this->dataAdherentOne());
         $this->assertNull($plugin->getNews());
 
-        $this->insertEvent('Upcoming event', ['begin_date' => date('Y-m-d', strtotime('+2 days'))]);
+        $upcoming = $this->insertEvent('Upcoming event', ['begin_date' => date('Y-m-d', strtotime('+2 days'))]);
         $this->insertEvent('Closed event', ['is_open' => false]);
         $this->insertEvent('Other group event', ['id_group' => $other->getId()]);
         $this->insertEvent(
@@ -157,6 +157,10 @@ class PluginGaletteEvents extends GaletteTestCase
         $this->assertSame(
             [['Upcoming event', date('Y-m-d', strtotime('+2 days')) . ' – ' . date('Y-m-d', strtotime('+11 days'))]],
             array_map(fn(\Galette\IO\News\Post $post): array => [$post->getTitle(), $post->getDate()], $news->getPosts())
+        );
+        $this->assertSame(
+            $this->routeparser->urlFor('events_event_show', ['id' => (string)$upcoming]),
+            $news->getPosts()[0]->getUrl()
         );
     }
 
