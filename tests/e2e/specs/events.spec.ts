@@ -54,13 +54,13 @@ test.describe('Events', () => {
       id = await rowId(row, '/event/edit/');
     });
 
-    test('A missing town is refused', async ({ loggedInAs }) => {
+    test('A missing name is refused, town is optional', async ({ loggedInAs }) => {
       const page = await loggedInAs('admin');
       await page.goto('/plugins/events/event/add');
 
-      await page.locator('#name').fill(uniqueName('Sans ville'));
+      await expect(page.locator('#town')).not.toHaveAttribute('required');
       //the field is required in the browser: go past it to check the server
-      await page.locator('#town').evaluate(input => input.removeAttribute('required'));
+      await page.locator('#name').evaluate(input => input.removeAttribute('required'));
       await page.locator('button[name="save"]').click();
 
       await page.waitForURL(/\/plugins\/events\/event\/add$/);
