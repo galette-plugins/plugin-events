@@ -9,9 +9,9 @@
 
 {% set nb = nb_bookings %}
 
-{% if not can('events:bookings') %}
-    {% set no_action = true %}
-{% endif %}
+{# members have actions on their own bookings #}
+{% set own_bookings = bookings_list|filter(booking => can('events:bookings', booking)) %}
+{% set no_action = not can('events:bookings') and not can('events:booking-remove') and own_bookings|length == 0 %}
 
 {% set form = {
     'route': {
@@ -192,7 +192,7 @@
                         </span>
                     </td>
                     <td class="{{ rclass }} collapsing" data-col-label="{{ _T("Attendees", "events") }}">{{ booking.getNumberPeople() }}</td>
-    {% if can('events:bookings') %}
+    {% if not no_action %}
                     <td class="{{ rclass }} center actions_row collapsing">
             {% set actions = [] %}
             {% if can('events:bookings', booking) %}

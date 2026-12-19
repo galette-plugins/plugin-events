@@ -550,7 +550,7 @@ class BookingsController extends GaletteRoutingTestCase
         $member_one = $this->getMemberOne();
         $member_two = $this->getMemberTwo();
         $event = $this->insertEvent('Public event');
-        $this->insertBooking($event, $member_one->id);
+        $booking = $this->insertBooking($event, $member_one->id);
         $this->insertBooking($event, $member_two->id);
 
         $this->logMember($this->dataAdherentOne());
@@ -559,9 +559,21 @@ class BookingsController extends GaletteRoutingTestCase
         $body = (string)$test_response->getBody();
         $this->assertStringContainsString($member_one->sfullname, $body);
         $this->assertStringNotContainsString($member_two->sfullname, $body);
-        //members have no action on bookings, not even a column header
-        $this->assertStringNotContainsString('actions_row', $body);
+        //members edit their own bookings, but do not remove them
+        $this->assertStringContainsString(
+            'href="' . $this->routeparser->urlFor('events_booking_edit', ['id' => (string)$booking]) . '"',
+            $body
+        );
+        $this->assertStringNotContainsString('/booking/remove/', $body);
         $this->expectNoLogEntry();
+
+        //without any booking, there is no actions column
+        $this->cleanEvents();
+        $body = (string)$this->app->handle($this->createRequest('events_bookings', ['event' => 'all']))->getBody();
+        $this->assertStringNotContainsString('actions_row', $body);
+        $event = $this->insertEvent('Public event');
+        $this->insertBooking($event, $member_one->id);
+        $this->insertBooking($event, $member_two->id);
         $this->login->logout();
 
         $this->logSuperAdmin();
