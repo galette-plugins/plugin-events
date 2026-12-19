@@ -147,6 +147,37 @@ class Booking extends GaletteTestCase
     }
 
     /**
+     * Amounts have no more decimals than the currency, unless they already are stored
+     */
+    public function testAmountDecimals(): void
+    {
+        $this->logSuperAdmin();
+        $member_one = $this->getMemberOne();
+        $event = $this->insertEvent('Event');
+        $id = $this->insertBooking($event, $member_one->id, ['payment_amount' => 12.5]);
+        $values = [
+            'event'         => (string)$event,
+            'member'        => (string)$member_one->id,
+            'booking_date'  => date('Y-m-d'),
+            'number_people' => '1',
+        ];
+        $booking = $this->container->make(\GaletteEvents\Booking::class, ['args' => $id]);
+
+        $this->preferences->pref_currency = 'EUR';
+        $this->assertFalse($booking->check($values + ['amount' => '12.345']));
+        $this->assertSame(['Amount cannot have more than 2 decimals'], $booking->getErrors());
+
+        $this->preferences->pref_currency = 'XPF';
+        $this->assertFalse($booking->check($values + ['amount' => '12.4']));
+        $this->assertSame(['Decimals are not allowed in amounts'], $booking->getErrors());
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been threw attempting to edit/store a booking');
+
+        //amount in database is accepted, even once another one has been refused
+        $this->assertTrue($booking->check($values + ['amount' => '12.5']));
+        $this->assertTrue($booking->check($values + ['amount' => '13']));
+    }
+
+    /**
      * Get values posted from booking form
      *
      * @param array<string,mixed> $values Values to override

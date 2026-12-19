@@ -1,7 +1,7 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Cognitive complexity for "GaletteEvents\\Booking\:\:check\(\)" is 61, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteEvents\\Booking\:\:check\(\)" is 56, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteEvents/Booking.php

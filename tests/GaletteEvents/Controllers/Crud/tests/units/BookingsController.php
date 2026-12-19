@@ -711,7 +711,7 @@ class BookingsController extends GaletteRoutingTestCase
     }
 
     /**
-     * Bookings list shows the total amount of listed bookings
+     * Bookings list shows the total amount of listed bookings, form shows the currency
      */
     public function testListTotal(): void
     {
@@ -719,11 +719,16 @@ class BookingsController extends GaletteRoutingTestCase
         $member_two = $this->getMemberTwo();
         $event = $this->insertEvent('Event');
         $this->insertBooking($event, $member_one->id, ['payment_amount' => 12.5]);
-        $this->insertBooking($event, $member_two->id, ['payment_amount' => 7]);
+        $booking = $this->insertBooking($event, $member_two->id, ['payment_amount' => 7]);
         $this->logSuperAdmin();
+        $this->preferences->pref_currency = 'EUR';
 
         $body = (string)$this->app->handle($this->createRequest('events_bookings', ['event' => (string)$event]))->getBody();
-        $this->assertStringContainsString('Found bookings total 19.5', $body);
+        $this->assertStringContainsString('Found bookings total €19.50', $body);
+
+        $body = (string)$this->app->handle($this->createRequest('events_booking_edit', ['id' => (string)$booking]))->getBody();
+        $this->assertStringContainsString('name="amount" id="amount" value="7" aria-describedby="amount-currency"', $body);
+        $this->assertStringContainsString('id="amount-currency">€</div>', $body);
         $this->expectNoLogEntry();
     }
 }
