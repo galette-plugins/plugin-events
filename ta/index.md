@@ -1,30 +1,81 @@
 ---
 title: Galette Events
-description: Event and booking management
+description: Members see what is coming up, you know who is taking part
 ---
 
-A [Galette](https://galette.eu) plugin to manage events, the activities attached
-to them, and the bookings members make.
+Walks, dinners, courses, meetings: put them in the calendar of your association.
+Members book online, and the list of attendees is always up to date.
 
-இந்த சொருகி வழங்குகிறது:
+![The calendar of a hiking club for January, with walks, a course, a meeting and
+a snowshoe weekend](images/home/calendar.png)
 
-* events management,
-* associate activities with events,
-* booking management.
+## The whole season at a glance
 
-* [documentation](documentation.html)
-* [bugs and features](https://bugs.galette.eu/projects/evenements)
-* [source code](https://github.com/galette-plugins/plugin-events)
-* mailing lists:
-  [users](https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/),
-  [developers](https://lists.mailman3.com/postorius/lists/galette-devel.mailman3.com/)
+* **A calendar everyone can read** By month, or as a list for the day, the week
+  or the month, with one colour for each event.
+* **Details in one click** Dates, place, what is planned, and how many people
+  are already coming.
+* **Some events are not for everyone** The committee meeting is shown to the
+  committee only, the training to its group.
 
-To use it you need a recent enough Galette — the required version is shown at
-the top of this page — and the plugin itself, either by:
+![A walk by the lake: date, place, 15 attendees, lunch and carpool on offer, and
+a button to book](images/home/event-details.png)
 
-* downloading it with the buttons at the top of this page,
-* or using the [source code from the
-  repository](https://github.com/galette-plugins/plugin-events), which requires
-  some technical skills.
+## Members book on their own
 
-See the [documentation](documentation.html) for the installation steps.
+* **Alone or with family** They say how many people are coming, and can leave
+  you a message.
+* **With what they need** Lunch, a bed, a seat in a car: you choose what is on
+  offer, and what is required.
+* **Until you say stop** Close the bookings when you are full. They also close
+  by themselves once the date has passed.
+
+![The booking form of a snowshoe weekend: two people, with the overnight stay
+and the carpool](images/home/booking.png)
+
+## You know who is coming, and who has paid
+
+* **Payments stand out** Green is paid, red is not. Record the amount and the
+  means of payment for each booking.
+* **Write to attendees** A change of meeting point? Select them, and send one
+  email.
+* **Leave with the list** Export it for a spreadsheet, or print labels.
+
+![The bookings of the weekend, in green when they are paid and in red when they
+are not](images/home/bookings.png)
+
+## What will you organise?
+
+### A day out
+
+Lunch and carpool on offer: you know how many meals to order, and who needs a
+seat.
+
+### A weekend away
+
+The overnight stay is required, the guided tour is up to each member.
+
+### A meeting
+
+For one group only. The others do not see it.
+
+## Coming next: open your events to everyone
+
+Version 2.4 is in preparation, for Galette 1.4.
+
+* **A public page** Choose the events to announce, and visitors find them
+  without an account. Bookings are never shown there.
+* **In the calendar of your phone** Subscribe once, and events appear there with
+  their changes.
+* **Start and end times** For the events that do not last all day.
+
+![The future public page, with the dates, places and summaries of the next
+events](images/home/public-events.png)
+
+## Ready for your next event?
+
+The plugin is free and open source, and maintained by the Galette team. Download
+it with the button at the top of this page, then follow the documentation.
+
+**[Read the documentation](documentation.html)** [Ask a
+question](https://github.com/galette-plugins/plugin-events/issues)
