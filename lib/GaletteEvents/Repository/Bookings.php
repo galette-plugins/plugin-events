@@ -122,6 +122,26 @@ class Bookings extends AbstractRepository
     }
 
     /**
+     * Mark bookings as paid: all of them, or none if one fails
+     *
+     * @param array<Booking> $bookings       Payable bookings
+     * @param int            $payment_method Payment type ID
+     */
+    public function markPaid(array $bookings, int $payment_method): void
+    {
+        $this->zdb->beginTransaction();
+        try {
+            foreach ($bookings as $booking) {
+                $booking->markPaid($payment_method)->store();
+            }
+            $this->zdb->commit();
+        } catch (\Throwable $e) {
+            $this->zdb->rollback();
+            throw $e;
+        }
+    }
+
+    /**
      * Load events of listed bookings, once each
      *
      * @param array<Booking> $bookings Bookings

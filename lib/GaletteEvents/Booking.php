@@ -258,6 +258,29 @@ class Booking implements AccessSubjectInterface
     }
 
     /**
+     * Can the booking be marked as paid: it has an amount, and is not paid yet
+     */
+    public function isPayable(): bool
+    {
+        return !$this->paid && $this->amount !== null;
+    }
+
+    /**
+     * Mark the booking as paid; it has to be stored
+     *
+     * @param int $payment_method Payment type ID
+     */
+    public function markPaid(int $payment_method): self
+    {
+        if (!$this->isPayable()) {
+            throw new \LogicException('Booking #' . $this->id . ' cannot be marked as paid.');
+        }
+        $this->paid = true;
+        $this->payment_method = $payment_method;
+        return $this;
+    }
+
+    /**
      * Check activities of the booking against the ones of its event
      *
      * @param Event        $event   Booked event

@@ -11,7 +11,9 @@ declare(strict_types=1);
 namespace GaletteEvents\Controllers\Crud\tests\units;
 
 use Analog\Analog;
+use Galette\Entity\PaymentType;
 use Galette\Tests\GaletteRoutingTestCase;
+use GaletteEvents\Booking;
 use GaletteEvents\Repository\Bookings;
 use GaletteEvents\tests\EventsFixtures;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -833,5 +835,143 @@ class BookingsController extends GaletteRoutingTestCase
         $this->assertStringNotContainsString('Hiking', $body);
         $this->assertMatchesRegularExpression('/Attendees: 5\s/', $body);
         $this->expectNoLogEntry();
+    }
+
+    /**
+     * Select bookings to be marked as paid, as the bookings list does
+     *
+     * @param array<int> $selected Bookings IDs
+     */
+    private function selectForPayment(array $selected): \Psr\Http\Message\ResponseInterface
+    {
+        return $this->app->handle(
+            $this->createRequest('batch-eventslist', [], 'POST')->withParsedBody([
+                'entries_sel'   => array_map(strval(...), $selected),
+                'payment'       => 'true',
+            ])
+        );
+    }
+
+    /**
+     * Send the payment page
+     *
+     * @param int $method Payment type ID
+     */
+    private function postPayment(int $method): \Psr\Http\Message\ResponseInterface
+    {
+        return $this->app->handle(
+            $this->createRequest('events_do_bookings_payment', [], 'POST')->withParsedBody(['payment_method' => (string)$method])
+        );
+    }
+
+    /**
+     * Selected bookings are marked as paid; the ones without amount, or already paid, are left as is
+     */
+    public function testBatchPayment(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $event = $this->insertEvent('Event');
+        $other = $this->insertEvent('Other event');
+        $due = $this->insertBooking($event, $member_one->id, ['payment_amount' => 12.5]);
+        $free = $this->insertBooking($other, $member_one->id, ['payment_amount' => 0]);
+        $no_amount = $this->insertBooking($event, $member_two->id, ['payment_amount' => null]);
+        $paid = $this->insertBooking($other, $member_two->id, [
+            'payment_amount'    => 8,
+            'is_paid'           => $this->zdb->isPostgres() ? 'true' : 1,
+            'payment_method'    => PaymentType::CASH
+        ]);
+
+        $this->logSuperAdmin();
+        $test_response = $this->selectForPayment([$due, $free, $no_amount, $paid]);
+        $this->assertSame(303, $test_response->getStatusCode());
+        $this->assertSame([$this->routeparser->urlFor('events_bookings_payment')], $test_response->getHeader('Location'));
+
+        $test_response = $this->app->handle($this->createRequest('events_bookings_payment'));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('These bookings will be skipped', $body);
+        $this->assertStringContainsString('12.5', $body);
+
+        //payment type must exist
+        $test_response = $this->postPayment(999999);
+        $this->assertSame([$this->routeparser->urlFor('events_bookings_payment')], $test_response->getHeader('Location'));
+        $this->expectFlashData(['error_detected' => ['Please select a payment type.']]);
+        $this->assertFalse((bool)$this->getBookingRow($due)['is_paid']);
+
+        $test_response = $this->postPayment(PaymentType::TRANSFER);
+        $this->assertSame(
+            [$this->routeparser->urlFor('events_bookings', ['event' => 'guess'])],
+            $test_response->getHeader('Location')
+        );
+        $this->expectFlashData([
+            'success_detected' => ['2 bookings have been marked as paid.'],
+            'warning_detected' => ['2 bookings have been skipped: already paid, or without amount.']
+        ]);
+        foreach ([$due, $free] as $id) {
+            $row = $this->getBookingRow($id);
+            $this->assertTrue((bool)$row['is_paid']);
+            $this->assertSame(PaymentType::TRANSFER, (int)$row['payment_method']);
+        }
+        $this->assertFalse((bool)$this->getBookingRow($no_amount)['is_paid']);
+        $this->assertSame(PaymentType::CASH, (int)$this->getBookingRow($paid)['payment_method']);
+
+        //selection is used once
+        $this->postPayment(PaymentType::TRANSFER);
+        $this->expectFlashData(['error_detected' => ['No booking was selected, please check at least one.']]);
+
+        //nothing left to pay
+        $this->selectForPayment([$due, $no_amount]);
+        $this->app->handle($this->createRequest('events_bookings_payment'));
+        $this->expectFlashData(['error_detected' => ['Selected bookings are already paid, or have no amount.']]);
+        $this->expectNoLogEntry();
+    }
+
+    /**
+     * Bookings are marked as paid by those who manage payments only
+     */
+    public function testBatchPaymentRequiresPermission(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $booking = $this->insertBooking(
+            $this->insertEvent('Managed event', ['id_group' => $managed->getId()]),
+            $member_one->id,
+            ['payment_amount' => 10]
+        );
+
+        //member language is known once logged in
+        $refused = fn(): array => ['error_detected' => [_T('You do not have permission for requested URL.')]];
+        $this->logMember($this->dataAdherentTwo());
+        $this->selectForPayment([$booking]);
+        $this->expectFlashData($refused());
+        $this->expectLogEntry(Analog::WARNING, 'has tried to run "payment" batch action');
+        $this->app->handle($this->createRequest('events_bookings_payment'));
+        $this->expectFlashData($refused());
+        $this->postPayment(PaymentType::CASH);
+        $this->expectFlashData($refused());
+        $this->assertFalse((bool)$this->getBookingRow($booking)['is_paid']);
+    }
+
+    /**
+     * Selected bookings are all marked as paid, or none of them
+     */
+    public function testBatchPaymentIsAtomic(): void
+    {
+        $event = $this->insertEvent('Event');
+        $first = $this->insertBooking($event, $this->getMemberOne()->id, ['payment_amount' => 10]);
+        $second = $this->insertBooking($event, $this->getMemberTwo()->id, ['payment_amount' => null]);
+        $this->logSuperAdmin();
+
+        $load = fn(int $id): Booking => $this->container->make(Booking::class, ['args' => $id]);
+        try {
+            $this->container->make(\GaletteEvents\Repository\Bookings::class)
+                ->markPaid([$load($first), $load($second)], PaymentType::CASH);
+            $this->fail('Booking without amount should not be marked as paid');
+        } catch (\LogicException $e) {
+            $this->assertSame('Booking #' . $second . ' cannot be marked as paid.', $e->getMessage());
+        }
+        $this->assertFalse((bool)$this->getBookingRow($first)['is_paid']);
     }
 }

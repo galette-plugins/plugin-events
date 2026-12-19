@@ -4,6 +4,7 @@
 - Show activities and total attendees in bookings list
 - Print the attendance sheet of an event, or of selected bookings
 - Export payment state, booking date and comment of bookings
+- Mark selected bookings as paid
 
 * Unreleased - 2.4.0
 - Galette 2.0 compatible

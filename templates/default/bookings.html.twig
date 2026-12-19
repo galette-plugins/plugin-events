@@ -266,7 +266,7 @@
         } %}
     {% endif %}
 
-    {% if can('mailing:send') or can('member:export') or can('member:print') %}
+    {% if can('mailing:send') or can('member:export') or can('member:print') or can('events:payments') %}
         {% if can('mailing:send') %}
             {% if preferences.pref_mail_method != constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') %}
                 {% set batch_actions = [
@@ -310,16 +310,28 @@
                 }
             ]) %}
         {% endif %}
+
+        {% if can('events:payments') %}
+            {% set batch_actions = (batch_actions ?? [])|merge([
+                {
+                    'name': 'payment',
+                    'label': _T("Mark as paid", "events"),
+                    'icon': 'money bill alternate'
+                }
+            ]) %}
+        {% endif %}
     {% endif %}
 {% endif %}
 
 {% block batch_selection %}
                     else if (value == 'sendmail') {
                         _sendmail();
+                    } else if (value == 'payment') {
+                        _eventsPayment();
                     }
 {% endblock %}
 
 {% block javascripts %}
-    {% set batch_selection = ['sendmail'] %}
+    {% set batch_selection = ['sendmail', 'payment'] %}
     {{ parent() }}
 {% endblock %}
