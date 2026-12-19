@@ -14,3 +14,7 @@ ALTER TABLE galette_events_events
   ADD price decimal(15,2) default NULL;
 ALTER TABLE galette_events_activitiesevents
   ADD price decimal(15,2) default NULL;
+
+-- Day the member was reminded of the event
+ALTER TABLE galette_events_bookings
+  ADD reminder_date date default NULL;

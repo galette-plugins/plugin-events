@@ -291,6 +291,26 @@ class Booking implements AccessSubjectInterface
     }
 
     /**
+     * Get what the member is told about when it changes: event, persons, activities and amount
+     *
+     * @return ?array{?int, int, list<int>, ?float} null for a booking that is not stored
+     */
+    public function getAnnounced(): ?array
+    {
+        return $this->id === null ? null : [...$this->getSelection(), $this->amount];
+    }
+
+    /**
+     * Store that the member has been reminded of the event today
+     */
+    public function storeReminder(): void
+    {
+        $update = $this->zdb->update($this->getTableName());
+        $update->set(['reminder_date' => date('Y-m-d')])->where([self::PK => $this->id]);
+        $this->zdb->execute($update);
+    }
+
+    /**
      * Get the amount calculated from current prices, null when there are none
      */
     public function getProposedAmount(): ?float

@@ -60,6 +60,7 @@ class Event implements AccessSubjectInterface
     private ?int $capacity = null;
     private ?string $booking_deadline = null;
     private ?float $price = null;
+    private ?string $stored_begin_date = null;
 
     /** Greatest number of attendees that can be set */
     private const int MAX_CAPACITY = 1000000;
@@ -118,6 +119,7 @@ class Event implements AccessSubjectInterface
         $this->town = $r['town'];
         $this->country = $r['country'];
         $this->begin_date = $r['begin_date'];
+        $this->stored_begin_date = $this->begin_date;
         $this->end_date = $r['end_date'];
         $this->begin_time = $this->loadTime($r['begin_time']);
         $this->end_time = $this->loadTime($r['end_time']);
@@ -596,8 +598,33 @@ class Event implements AccessSubjectInterface
                 }
             }
 
+            $this->resetReminders();
             $this->storeActivities();
         });
+        $this->stored_begin_date = $this->begin_date;
+    }
+
+    /**
+     * Attendees are reminded again once the event has been moved to another day
+     */
+    private function resetReminders(): void
+    {
+        if ($this->stored_begin_date === null || $this->stored_begin_date === $this->begin_date) {
+            return;
+        }
+        $update = $this->zdb->update(EVENTS_PREFIX . Booking::TABLE);
+        $update->set(['reminder_date' => new Expression('NULL')])->where([self::PK => $this->id]);
+        $this->zdb->execute($update);
+    }
+
+    /**
+     * Get what attendees are told about when it changes: when and where event takes place
+     *
+     * @return array{string, string}
+     */
+    public function getAnnounced(): array
+    {
+        return [$this->getPeriod(), $this->getLocation()];
     }
 
     /**
@@ -607,6 +634,7 @@ class Event implements AccessSubjectInterface
     {
         $this->id = null;
         $this->creation_date = null;
+        $this->stored_begin_date = null;
         //event is duplicated to take place on other dates
         $this->booking_deadline = null;
         //deactivated activities cannot be attached to a new event

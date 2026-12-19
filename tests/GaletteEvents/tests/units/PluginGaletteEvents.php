@@ -79,7 +79,10 @@ class PluginGaletteEvents extends GaletteTestCase
 
         $this->logSuperAdmin();
         $this->assertSame(
-            ['plugin_events' => ['events_events', 'events_calendar', 'events_bookings', 'events_activities']],
+            [
+                'plugin_events' => ['events_events', 'events_calendar', 'events_bookings', 'events_activities'],
+                'configuration' => ['events_preferences']
+            ],
             $this->getMenusRoutes($plugin->getMenus())
         );
     }

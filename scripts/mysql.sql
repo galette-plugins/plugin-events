@@ -55,6 +55,7 @@ CREATE TABLE galette_events_bookings (
   number_people smallint default NULL,
   creation_date date NOT NULL,
   comment text,
+  reminder_date date default NULL,
   PRIMARY KEY (id_booking),
   UNIQUE KEY galette_events_bookings_id_event_id_adh_key (id_event, id_adh),
   CONSTRAINT galette_events_bookings_id_event_fkey FOREIGN KEY (id_event)

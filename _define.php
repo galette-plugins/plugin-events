@@ -47,6 +47,8 @@ return new PluginDefinition(
         'batch-eventslist'          => 'mailing:send|member:export|member:print|events:payments',
         'events_bookings_payment'   => 'events:payments',
         'events_do_bookings_payment' => 'events:payments',
+        'events_preferences'        => 'admin',
+        'events_store_preferences'  => 'admin',
         'events_activities'         => 'events:activities',
         'filter-activitieslist'     => 'events:activities',
         'events_activity_add'       => 'events:activities',
