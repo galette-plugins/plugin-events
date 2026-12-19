@@ -16,10 +16,6 @@ plugin:
   archive: galette-plugin-events
   min_galette: "1.3.0"
 
-# GitHub issues are disabled on this repository; the tracker is the Redmine
-# project, as for Galette itself.
-tracker_url: https://bugs.galette.eu/projects/evenements
-
 # The theme takes the language from the first path segment and the page identity
 # from the file name, so a translation Weblate adds needs nothing here.
 defaults:
