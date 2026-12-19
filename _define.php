@@ -26,6 +26,7 @@ return new PluginDefinition(
         'filter-eventslist'         => 'member',
         'events_event_add'          => 'events:edit',
         'events_event_edit'         => 'events:edit',
+        'events_event_duplicate'    => 'events:edit',
         'events_storeevent_add'     => 'events:edit',
         'events_storeevent_edit'    => 'events:edit',
         //exact names: Galette catches every route containing "remove" in a regular expression
@@ -49,6 +50,8 @@ return new PluginDefinition(
         'filter-activitieslist'     => 'events:activities',
         'events_activity_add'       => 'events:activities',
         'events_activity_edit'      => 'events:activities',
+        'events_activity_attach'    => 'events:activities',
+        'events_do_activity_attach' => 'events:activities',
         'events_storeactivity_add'  => 'events:activities',
         'events_storeactivity_edit' => 'events:activities',
         'events_remove_activity'    => 'events:activities',

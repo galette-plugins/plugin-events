@@ -16,6 +16,8 @@ use GaletteEvents\Repository\Events;
 use GaletteEvents\tests\EventsFixtures;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function Safe\strtotime;
+
 /**
  * Events controller tests
  *
@@ -227,8 +229,8 @@ class EventsController extends GaletteRoutingTestCase
         $first = $this->insertEvent('First event');
         $second = $this->insertEvent('Second event');
 
-        $this->postEvent($first, $this->getFormValues(['name' => 'Renamed', 'town' => '', 'save' => '1']));
-        $this->expectFlashData(['error_detected' => ['Town is mandatory']]);
+        $this->postEvent($first, $this->getFormValues(['name' => 'Renamed', 'begin_date' => '', 'save' => '1']));
+        $this->expectFlashData(['error_detected' => ['Begin date is mandatory']]);
         $this->expectLogEntry(Analog::ERROR, 'Some errors has been threw attempting to edit/store an event');
 
         $body = (string)$this->app->handle($this->createRequest('events_event_edit', ['id' => (string)$second]))->getBody();
@@ -1056,5 +1058,122 @@ class EventsController extends GaletteRoutingTestCase
         $this->expectLogin(
             $this->app->handle($this->createRequest('events_event_show', ['id' => (string)$closed]))
         );
+    }
+
+    /**
+     * Town is optional: places are not displayed when there is none
+     */
+    public function testEventWithoutTown(): void
+    {
+        $this->logSuperAdmin();
+        $this->postEvent(id: null, data: $this->getFormValues(['name' => 'Video call', 'town' => '', 'save' => '1']));
+        $this->expectFlashData(['success_detected' => ['New event has been successfully added.']]);
+        $id = $this->getIdByName(\GaletteEvents\Event::TABLE, \GaletteEvents\Event::PK, 'Video call');
+
+        $this->assertStringNotContainsString('openstreetmap', $this->getEventPage($id));
+        $ics = (string)$this->app->handle($this->createRequest('events_event_ics', ['id' => (string)$id]))->getBody();
+        $this->assertStringContainsString('SUMMARY:Video call', $ics);
+        $this->assertStringNotContainsString('LOCATION', $ics);
+
+        $request = $this->createRequest('ajax-events_calendar')->withQueryParams([
+            'start' => date('Y-m-d'),
+            'end'   => date('Y-m-d', strtotime('+1 month')),
+        ]);
+        $body = (string)$this->app->handle($request)->getBody();
+        $this->assertStringContainsString('Video call', $body);
+        $this->assertStringNotContainsString('Location:', $body);
+        $this->expectNoLogEntry();
+    }
+
+    /**
+     * Events are duplicated with their activities, but without their bookings
+     */
+    public function testDuplicate(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $dinner = $this->insertActivity('Dinner');
+        $event = $this->insertEvent('Original', ['id_group' => $managed->getId(), 'comment' => 'To keep']);
+        $other = $this->insertEvent('Not managed');
+        $this->linkActivity($event, $dinner, \GaletteEvents\Activity::REQUIRED);
+        $this->insertBooking($event, $member_one->id);
+
+        $get = fn(int $id) => $this->app->handle($this->createRequest('events_event_duplicate', ['id' => (string)$id]));
+
+        $this->logMember($this->dataAdherentTwo());
+        $test_response = $get($event);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('action="' . $this->routeparser->urlFor('events_storeevent_add') . '"', $body);
+        $this->assertMatchesRegularExpression('/name="id" id="id" value=""/', $body);
+        $this->assertStringContainsString('value="Original"', $body);
+        $this->assertStringContainsString('To keep', $body);
+        $this->assertStringContainsString('name="activities_ids[]" value="' . $dinner . '"', $body);
+
+        //events of other groups cannot be duplicated
+        $test_response = $get($other);
+        $this->assertNotSame(200, $test_response->getStatusCode());
+        $this->expectFlashData(['error_detected' => [_T('You do not have permission for requested URL.')]]);
+        $this->expectLogEntry(Analog::WARNING, 'has tried to edit event #' . $other);
+
+        //form is stored as a new event
+        $this->postEvent(id: null, data: $this->getFormValues([
+            'name'              => 'Copy',
+            'group'             => (string)$managed->getId(),
+            'activities_ids'    => [(string)$dinner],
+            'activities_status' => [(string)\GaletteEvents\Activity::REQUIRED],
+            'save'              => '1',
+        ]));
+        $this->assertArrayHasKey('success_detected', $this->flash_data['slimFlash']);
+        $this->flash_data = [];
+        $copy = $this->getIdByName(\GaletteEvents\Event::TABLE, \GaletteEvents\Event::PK, 'Copy');
+        $this->assertSame([$dinner => \GaletteEvents\Activity::REQUIRED], $this->getEventActivities($copy));
+        $this->assertSame(0, $this->countBookings($copy));
+        $this->assertSame(1, $this->countBookings($event));
+    }
+
+    /**
+     * An activity is created from event form by those who manage activities only
+     */
+    public function testCreateActivityFromEvent(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $count = function (): int {
+            $select = $this->zdb->select(EVENTS_PREFIX . \GaletteEvents\Activity::TABLE);
+            return $this->zdb->execute($select)->count();
+        };
+        $create = fn(string $name) => $this->postEvent(id: null, data: $this->getFormValues([
+            'group'             => (string)$managed->getId(),
+            'create_activity'   => '1',
+            'new_activity'      => $name,
+        ]));
+
+        $this->logSuperAdmin();
+        $create(' Climbing wall ');
+        $this->expectFlashData([
+            'success_detected' => ['Activity has been attached to event.'],
+            'warning_detected' => ['Do not forget to store the event'],
+        ]);
+        $this->assertSame(1, $count());
+        $id = $this->getIdByName(\GaletteEvents\Activity::TABLE, \GaletteEvents\Activity::PK, 'Climbing wall');
+        $body = (string)$this->app->handle($this->createRequest('events_event_add'))->getBody();
+        $this->assertStringContainsString('name="activities_ids[]" value="' . $id . '"', $body);
+        $this->assertSame(1, $count());
+
+        //existing one is used, and an empty name is refused
+        $create('climbing WALL');
+        $this->flash_data = [];
+        $create('  ');
+        $this->expectFlashData(['error_detected' => ['Please choose an activity to add']]);
+        $this->assertSame(1, $count());
+        $this->login->logout();
+
+        $this->logMember($this->dataAdherentTwo());
+        $create('Not allowed');
+        $this->flash_data = [];
+        $this->assertSame(1, $count());
     }
 }

@@ -196,7 +196,6 @@
                     id: 'town',
                     value: event.getTown(),
                     label: _T("Town", "events"),
-                    required: true,
                 } %}
 
                 {% include "components/forms/text.html.twig" with {
@@ -276,6 +275,20 @@
         {% endif %}
     {% else %}
                 <p>{{ _T("No activity available in the database.", "events") }}</p>
+    {% endif %}
+    {% if can('events:activities') %}
+                <div class="fields">
+                    <div class="twelve wide field">
+                        <label for="new_activity">{{ _T("Create an activity, and add it to event", "events") }}</label>
+                        <input type="text" name="new_activity" id="new_activity" value="" maxlength="{{ constant('GaletteEvents\\Activity::NAME_LENGTH') }}"/>
+                    </div>
+                    <div class="four wide field flexend">
+                        <button type="submit" name="create_activity" id="create_activity" class="action ui labeled icon button" aria-controls="new_activity" data-message="{{ _T("Please enter the name of the activity to create", "events") }}" data-close="{{ _T("Close") }}">
+                            <i class="add icon" aria-hidden="true"></i>
+                            {{ _T("Create", "events") }}
+                        </button>
+                    </div>
+                </div>
     {% endif %}
             </div>
         </div>

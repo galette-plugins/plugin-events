@@ -22,6 +22,8 @@ use GaletteEvents\CalendarBundle;
 use GaletteEvents\Booking;
 use GaletteEvents\Filters\BookingsList;
 use GaletteEvents\Repository\Bookings;
+use GaletteEvents\Activity;
+use GaletteEvents\Repository\Activities;
 use GaletteEvents\Event;
 use GaletteEvents\Feeds;
 use GaletteEvents\Ics;
@@ -677,11 +679,54 @@ class EventsController extends AbstractController
             $event->check($values);
         }
 
-        // template variable declaration
-        $title = $event->getId() !== null
-            ? sprintf('%1$s - %2$s', _T("Event", "events"), $event->getName())
-            : _T("New event", "events");
+        return $this->renderForm(
+            $response,
+            $event,
+            $event->getId() !== null
+                ? sprintf('%1$s - %2$s', _T("Event", "events"), $event->getName())
+                : _T("New event", "events")
+        );
+    }
 
+    /**
+     * Form of a new event, filled from an existing one
+     *
+     * @param int $id Event to duplicate
+     */
+    #[Route(
+        name: 'events_event_duplicate',
+        pattern: '/event/duplicate/{id:\d+}'
+    )]
+    public function duplicate(Request $request, Response $response, int $id): Response
+    {
+        try {
+            $event = $this->factory->make(Event::class, ['args' => $id]);
+        } catch (NotFoundException) {
+            return $this->redirectNotFound($response, $id);
+        }
+        if (!$event->canEdit($this->login) || !$event->canCreate($this->login)) {
+            return $this->redirectForbidden($response, $id);
+        }
+
+        return $this->renderForm(
+            $response,
+            $event->duplicate(),
+            sprintf(
+                //TRANS: %1$s is the name of the event that is duplicated
+                _T('New event, from %1$s', 'events'),
+                $event->getName()
+            )
+        );
+    }
+
+    /**
+     * Render event form
+     *
+     * @param Event  $event Event
+     * @param string $title Page title
+     */
+    private function renderForm(Response $response, Event $event, string $title): Response
+    {
         //Groups
         $groups = $this->factory->make(Groups::class);
         $groups_list = $groups->getList();
@@ -737,6 +782,10 @@ class EventsController extends AbstractController
         $error_detected = [];
         $goto_list = true;
 
+        if (isset($post['create_activity'])) {
+            $post = $this->createActivity($post);
+        }
+
         // Validation
         $valid = $event->check($post);
 
@@ -789,6 +838,37 @@ class EventsController extends AbstractController
 
     // /CRUD - Update
     // CRUD - Delete
+
+    /**
+     * Create the activity typed in event form, and have it attached to the event
+     *
+     * An active activity that has the same name is attached instead.
+     *
+     * @param array<string,mixed> $post Posted values
+     *
+     * @return array<string,mixed> Values to attach the activity
+     */
+    private function createActivity(array $post): array
+    {
+        $name = trim(mb_substr(trim((string)($post['new_activity'] ?? '')), 0, Activity::NAME_LENGTH));
+        unset($post['create_activity'], $post['new_activity'], $post['attach_activity']);
+        $post['add_activity'] = '1';
+        if ($name === '' || !$this->accessControl->can('events:activities')) {
+            return $post;
+        }
+
+        $id = $this->factory->make(Activities::class)->findActive($name);
+        if ($id === null) {
+            $activity = $this->factory->make(Activity::class);
+            if (!$activity->check(['name' => $name, 'active' => '1'])) {
+                return $post;
+            }
+            $activity->store();
+            $id = $activity->getId();
+        }
+        $post['attach_activity'] = (string)$id;
+        return $post;
+    }
 
     /**
      * Get redirection URI

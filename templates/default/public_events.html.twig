@@ -88,10 +88,12 @@
                                 <i class="clock outline icon" aria-hidden="true"></i>
                                 {{ event.getPeriod() }}
                             </span>
+                {% if event.getTown() is not empty %}
                             <span>
                                 <i class="map marker alternate icon" aria-hidden="true"></i>
                                 {{ event.getTown() }}
                             </span>
+                {% endif %}
                         </div>
                 {% if event.getShortDescription() is not empty %}
                         <div class="description">

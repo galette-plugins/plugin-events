@@ -240,7 +240,7 @@ class Event extends GaletteTestCase
         $event = $this->container->make(\GaletteEvents\Event::class);
 
         $this->assertFalse($event->check(['begin_date' => '']));
-        $this->assertSame(['Begin date is mandatory', 'Name is mandatory', 'Town is mandatory'], $event->getErrors());
+        $this->assertSame(['Begin date is mandatory', 'Name is mandatory'], $event->getErrors());
         $this->assertFalse($event->check($this->getFormValues(['begin_date' => 'tomorrow'])));
         $this->assertSame(['- Wrong date format (Y-m-d) for Begin date!'], $event->getErrors());
         $this->assertFalse($event->check($this->getFormValues(['begin_date' => '2026-10-10', 'end_date' => '2026-10-09'])));

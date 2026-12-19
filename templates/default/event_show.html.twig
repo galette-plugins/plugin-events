@@ -17,7 +17,7 @@
                 {% if event.getGroup() %}
                 <p>
                     <i class="users icon" aria-hidden="true"></i>
-                    {{ _T("Group", "events") }}{{ _T(":") }} {{ event.getGroupName() }}
+                    <strong>{{ _T("Group", "events") }}</strong> {{ event.getGroupName() }}
                 </p>
                 {% endif %}
                 <a href="{{ url_for("events_event_ics", {"id": eid}) }}" class="ui labeled icon button">
@@ -34,10 +34,10 @@
                 <div class="ui list">
                     <div class="item">{{ _T("Attendees:", "events") }} {{ booking.getNumberPeople() }}</div>
             {% if booking.getCheckedActivities()|length %}
-                    <div class="item">{{ _T("Activities", "events") }}{{ _T(":") }} {{ booking.getCheckedActivities()|join(', ') }}</div>
+                    <div class="item"><strong>{{ _T("Activities", "events") }}</strong> {{ booking.getCheckedActivities()|join(', ') }}</div>
             {% endif %}
             {% if booking.getAmount() %}
-                    <div class="item">{{ _T("Amount", "events") }}{{ _T(":") }} {{ booking.getAmount()|amount }}</div>
+                    <div class="item"><strong>{{ _T("Amount", "events") }}</strong> {{ booking.getAmount()|amount }}</div>
             {% endif %}
                     <div class="item">{{ booking.isPaid() ? _T("Paid", "events") : _T("Not paid", "events") }}</div>
                 </div>
@@ -90,6 +90,7 @@
         {% endif %}
         {% if can('events:edit', event) %}
                     <a class="item" href="{{ url_for("events_event_edit", {"id": eid}) }}"><i class="edit icon" aria-hidden="true"></i>{{ _T("Edit") }}</a>
+                    <a class="item" href="{{ url_for("events_event_duplicate", {"id": eid}) }}"><i class="copy icon" aria-hidden="true"></i>{{ _T("Duplicate", "events") }}</a>
         {% endif %}
         {% if can('events:remove') %}
                     <a class="item" href="{{ url_for("events_remove_event", {"id": eid}) }}"><i class="trash red icon" aria-hidden="true"></i>{{ _T("Delete") }}</a>

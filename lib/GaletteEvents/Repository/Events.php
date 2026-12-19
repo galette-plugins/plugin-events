@@ -49,6 +49,9 @@ class Events extends AbstractRepository
     public const int FILTER_OPEN = 1;
     public const int FILTER_CLOSED = 2;
 
+    /** Item of the description shown in calendar: label, and value */
+    private const string DESCRIPTION_ITEM = '<li><strong>%1$s</strong> %2$s</li>';
+
     public const int FILTER_ANY_PERIOD = 0;
     public const int FILTER_UPCOMING = 1;
     public const int FILTER_PAST = 2;
@@ -194,17 +197,7 @@ class Events extends AbstractRepository
                     //extended description
                     $row['begin_date_fmt'] = $this->formatDate($event->getBeginDate(), $event->getBeginTime());
                     $row['end_date_fmt'] = $this->formatDate($event->getEndDate(), $event->getEndTime());
-                    $description = '<h4>';
-                    $description .= _T('Event information', 'events');
-                    $description .= '</h4>';
-                    $description .= '<ul class="ui bulleted list">';
-                    $pattern = '<li><strong>%1$s</strong> %2$s</li>';
-                    $description .= sprintf($pattern, _T("Start date:", "events"), $row['begin_date_fmt']);
-                    $description .= sprintf($pattern, _T("End date:", "events"), $row['end_date_fmt']);
-                    $description .= sprintf($pattern, _T("Location:", "events"), $this->escape($event->getTown()));
-                    if ($comment = $event->getComment()) {
-                        $description .= sprintf($pattern, _T("Comment:", "events"), $this->escape($comment));
-                    }
+                    $description = $this->describe($event, $row['begin_date_fmt'], $row['end_date_fmt']);
 
                     $total_attendees = $attendees[$event->getId()]['total'] ?? 0;
                     $paid_attendees = $attendees[$event->getId()]['paid'] ?? 0;
@@ -216,7 +209,7 @@ class Events extends AbstractRepository
                     }
 
                     $description .= sprintf(
-                        $pattern,
+                        self::DESCRIPTION_ITEM,
                         _T("Attendees:", "events"),
                         $attendees_str
                     );
@@ -293,6 +286,30 @@ class Events extends AbstractRepository
         } elseif ($this->filters->period_filter === self::FILTER_PAST) {
             $select->where->lessThan('e.end_date', $today);
         }
+    }
+
+    /**
+     * Describe an event, as HTML, for the calendar
+     *
+     * @param Event  $event Event
+     * @param string $begin Formatted begin date
+     * @param string $end   Formatted end date
+     */
+    private function describe(Event $event, string $begin, string $end): string
+    {
+        $description = '<h4>';
+        $description .= _T('Event information', 'events');
+        $description .= '</h4>';
+        $description .= '<ul class="ui bulleted list">';
+        $description .= sprintf(self::DESCRIPTION_ITEM, _T("Start date:", "events"), $begin);
+        $description .= sprintf(self::DESCRIPTION_ITEM, _T("End date:", "events"), $end);
+        if ($event->getLocation() !== '') {
+            $description .= sprintf(self::DESCRIPTION_ITEM, _T("Location:", "events"), $this->escape($event->getLocation()));
+        }
+        if ($comment = $event->getComment()) {
+            $description .= sprintf(self::DESCRIPTION_ITEM, _T("Comment:", "events"), $this->escape($comment));
+        }
+        return $description;
     }
 
     /**

@@ -228,6 +228,14 @@
                             'args': {'id': eid}
                         },
                         'icon': 'edit'
+                    },
+                    {
+                        'label': _T("%1$s: duplicate", "events")|replace({"%1$s": event.getName()}),
+                        'route': {
+                        'name': 'events_event_duplicate',
+                            'args': {'id': eid}
+                        },
+                        'icon': 'copy grey'
                     }
                 ]) %}
             {% endif %}
