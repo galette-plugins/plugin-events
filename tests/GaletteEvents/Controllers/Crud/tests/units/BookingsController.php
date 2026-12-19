@@ -12,7 +12,9 @@ namespace GaletteEvents\Controllers\Crud\tests\units;
 
 use Analog\Analog;
 use Galette\Tests\GaletteRoutingTestCase;
+use GaletteEvents\Repository\Bookings;
 use GaletteEvents\tests\EventsFixtures;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Bookings controller tests
@@ -567,6 +569,59 @@ class BookingsController extends GaletteRoutingTestCase
         $this->assertStringContainsString($member_one->sfullname, $body);
         $this->assertStringContainsString($member_two->sfullname, $body);
         $this->assertStringContainsString('actions_row', $body);
+    }
+
+    /**
+     * Columns bookings can be ordered by, default one excepted
+     *
+     * @return array<string, array{int}>
+     */
+    public static function orderProvider(): array
+    {
+        return [
+            'event'  => [Bookings::ORDERBY_EVENT],
+            'member' => [Bookings::ORDERBY_MEMBER],
+            'paid'   => [Bookings::ORDERBY_PAID],
+        ];
+    }
+
+    /**
+     * Bookings are ordered from columns headers
+     *
+     * @param int $order Column to order by
+     */
+    #[DataProvider('orderProvider')]
+    public function testOrder(int $order): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->assertGreaterThan($member_one->name, $member_two->name);
+        $this->logSuperAdmin();
+        //dates are in another order than events, members and payments
+        $this->insertBooking(
+            $this->insertEvent('Hiking'),
+            $member_two->id,
+            [
+                'booking_date'  => '2020-01-01',
+                'is_paid'       => $this->zdb->isPostgres() ? 'true' : 1,
+            ]
+        );
+        $this->insertBooking($this->insertEvent('Climbing'), $member_one->id);
+
+        $args = ['event' => 'all', 'option' => 'order', 'value' => (string)$order];
+        $orders = [];
+        for ($i = 0; $i < 2; ++$i) {
+            $test_response = $this->app->handle($this->createRequest('events_bookings', $args));
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->expectNoLogEntry();
+            \Safe\preg_match_all('#/event/edit/\d+">([^<]+)</a>#', (string)$test_response->getBody(), $matches);
+            $orders[] = $matches[1];
+        }
+
+        //descending first, then the other way round when the same header is used again
+        $this->assertSame([['Hiking', 'Climbing'], ['Climbing', 'Hiking']], $orders);
+
+        $this->session->plugin_events_bookings_filter->reinit();
     }
 
     /**

@@ -2,6 +2,7 @@
 - Galette 1.4 compatible
 - Permissions to create and edit events and to book for other members, given to staff members and to group managers on their groups; to remove events and bookings, and to manage payments and activities, given to staff members
 - Amounts displayed with the currency set in Galette, and checked against its decimals
+- Fix events, bookings and activities lists sort from columns headers
 
 * 2026-11-10 - 2.3.1
 - Display groups full names in groups dropdowns
