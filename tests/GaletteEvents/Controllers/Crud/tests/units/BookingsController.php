@@ -60,7 +60,7 @@ class BookingsController extends GaletteRoutingTestCase
      * Post a booking
      *
      * @param ?int                 $id   Booking ID, null to add a new one
-     * @param array<string,string> $data Posted data
+     * @param array<string, mixed> $data Posted data
      */
     private function postBooking(?int $id, array $data): \Psr\Http\Message\ResponseInterface
     {
@@ -1367,5 +1367,101 @@ class BookingsController extends GaletteRoutingTestCase
         $booking = $this->container->make(Booking::class, ['args' => $id]);
         $booking->store();
         $this->assertSame(1, (int)$this->getBookingRow($id)['number_people']);
+    }
+
+    /**
+     * Set prices per person
+     *
+     * @param int    $event    Event ID
+     * @param int    $price    Event price
+     * @param int    $activity Activity ID
+     * @param ?float $extra    Activity price
+     */
+    private function setPrices(int $event, int $price, int $activity, ?float $extra): void
+    {
+        $update = $this->zdb->update(EVENTS_PREFIX . \GaletteEvents\Event::TABLE);
+        $update->set(['price' => $price])->where([\GaletteEvents\Event::PK => $event]);
+        $this->zdb->execute($update);
+        $update = $this->zdb->update(EVENTS_PREFIX . 'activitiesevents');
+        $update->set(['price' => $extra])->where([\GaletteEvents\Activity::PK => $activity]);
+        $this->zdb->execute($update);
+    }
+
+    /**
+     * Amount of members bookings comes from prices, whatever they post
+     */
+    public function testMemberAmount(): void
+    {
+        $member_one = $this->getMemberOne();
+        $meal = $this->insertActivity('Meal');
+        $event = $this->insertEvent('Event');
+        $this->linkActivity($event, $meal);
+        $this->setPrices(event: $event, price: 20, activity: $meal, extra: 5.5);
+        $amount = fn(int $id): float => (float)$this->getBookingRow($id)['payment_amount'];
+        $forged = ['event' => (string)$event, 'amount' => '1', 'paid' => '1'];
+
+        $this->logMember($this->dataAdherentOne());
+        $this->postBooking(id: null, data: $forged + ['number_people' => '2', 'activities' => [(string)$meal]]);
+        $this->expectFlashData(['success_detected' => ['New booking has been successfully added.']]);
+        $id = (int)$this->container->make(Bookings::class)->getMemberBookings($member_one->id)[0]->getId();
+        $this->assertSame(51.0, $amount($id));
+        $this->assertFalse((bool)$this->getBookingRow($id)['is_paid']);
+
+        //prices changes do not apply until the booking itself is changed
+        $this->setPrices(event: $event, price: 30, activity: $meal, extra: 5.5);
+        $this->postBooking(id: $id, data: $forged + ['number_people' => '2', 'activities' => [(string)$meal], 'comment' => 'Late']);
+        $this->assertSame('Late', $this->getBookingRow($id)['comment']);
+        $this->assertSame(51.0, $amount($id));
+        $this->postBooking(id: $id, data: $forged + ['number_people' => '3']);
+        $this->assertSame(90.0, $amount($id));
+        $this->flash_data = [];
+
+        $body = (string)$this->app->handle($this->createRequest('events_booking_edit', ['id' => (string)$id]))->getBody();
+        $this->assertStringContainsString('Amount to pay:', $body);
+        $this->assertStringContainsString('data-amount="90"', $body);
+        $this->assertStringNotContainsString('name="amount"', $body);
+    }
+
+    /**
+     * Those who manage payments get the calculated amount, and can set another one
+     */
+    public function testProposedAmount(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $meal = $this->insertActivity('Meal');
+        $event = $this->insertEvent('Event');
+        $this->linkActivity($event, $meal);
+        $this->setPrices(event: $event, price: 20, activity: $meal, extra: 5);
+        $hidden = $this->insertEvent('Hidden', ['id_group' => $this->createGroup('Group', [$member_two])->getId()]);
+
+        $this->logSuperAdmin();
+        $form = $this->createRequest('events_booking_add')->withQueryParams(['event' => (string)$event]);
+        $this->assertStringContainsString('id="amount" value="20"', (string)$this->app->handle($form)->getBody());
+
+        $data = ['event' => (string)$event, 'member' => (string)$member_one->id, 'number_people' => '2'];
+        $this->postBooking(id: null, data: $data + ['amount' => '']);
+        $id = (int)$this->container->make(Bookings::class)->getMemberBookings($member_one->id)[0]->getId();
+        $this->assertEquals(40, $this->getBookingRow($id)['payment_amount']);
+        $this->postBooking(id: $id, data: ['number_people' => '3'] + $data + ['amount' => '10']);
+        $this->assertEquals(10, $this->getBookingRow($id)['payment_amount']);
+        //nothing the amount depends on has changed
+        $this->postBooking(id: $id, data: ['number_people' => '3'] + $data + ['amount' => '']);
+        $this->assertNull($this->getBookingRow($id)['payment_amount']);
+        $this->flash_data = [];
+        $this->login->logout();
+
+        $get = fn(int $event, array $query) => $this->app->handle(
+            $this->createRequest('ajax-events_booking_amount', ['id' => (string)$event])->withQueryParams($query)
+        );
+        $this->logMember($this->dataAdherentOne());
+        $test_response = $get($event, ['people' => '4', 'activities' => [(string)$meal]]);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $this->assertStringContainsString('data-amount="100"', (string)$test_response->getBody());
+        $this->assertSame(404, $get($hidden, [])->getStatusCode());
+        $this->assertSame(404, $get($event + $hidden, [])->getStatusCode());
+        $other = $this->insertBooking($event, $member_two->id);
+        $this->assertSame(404, $get($event, ['booking' => (string)$other])->getStatusCode());
+        $this->assertSame(200, $get($event, ['booking' => (string)$id])->getStatusCode());
     }
 }

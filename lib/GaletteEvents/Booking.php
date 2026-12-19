@@ -60,6 +60,8 @@ class Booking implements AccessSubjectInterface
     private ?string $creation_date = null;
     /** @var array<int, int> Number of places the stored booking takes, by event ID */
     private array $stored_places = [];
+    /** @var ?array{?int, int, list<int>} Event, number of persons and activities, as stored */
+    private ?array $stored_selection = null;
 
     /**
      * Default constructor
@@ -114,6 +116,7 @@ class Booking implements AccessSubjectInterface
         $this->creation_date = $r['creation_date'];
         $this->stored_places = [$this->event => $this->number_people];
         $this->loadActivities();
+        $this->stored_selection = $this->getSelection();
     }
 
     /**
@@ -142,35 +145,6 @@ class Booking implements AccessSubjectInterface
             if ($event !== null) {
                 $this->useEvent($event);
                 $this->checkActivities($event, $values['activities'] ?? []);
-            }
-        }
-
-        //financial information
-        if ($this->isGranted('events:payments', $this->login)) {
-            if (isset($values['paid'])) {
-                $this->paid = true;
-            } else {
-                $this->paid = false;
-            }
-
-            if (isset($values['amount'])) {
-                $this->checkAmount((string)$values['amount']);
-            }
-
-            if ($this->paid && $this->amount === null) {
-                $this->errors[] = _T('Please specify amount if booking has been paid ;)', 'events');
-            }
-
-            if (isset($values['payment_method'])) {
-                $this->payment_method = (int)$values['payment_method'];
-            }
-
-            if (isset($values['bank_name'])) {
-                $this->bank_name = $values['bank_name'];
-            }
-
-            if (isset($values['check_number'])) {
-                $this->check_number = $values['check_number'];
             }
         }
 
@@ -208,6 +182,7 @@ class Booking implements AccessSubjectInterface
         }
 
         $this->checkPlaces();
+        $this->checkPayment($values);
 
         if (isset($values['comment'])) {
             $this->comment = $values['comment'];
@@ -256,6 +231,103 @@ class Booking implements AccessSubjectInterface
             );
             return true;
         }
+    }
+
+    /**
+     * Check posted financial information
+     *
+     * Amount is calculated from prices once attendees, activities or event have changed.
+     * Those who manage payments can set another one; the one members may post is ignored.
+     *
+     * @param array<string,mixed> $values Posted values
+     */
+    private function checkPayment(array $values): void
+    {
+        if (!$this->isGranted('events:payments', $this->login)) {
+            $this->amount = $this->getAmountToPay();
+            return;
+        }
+
+        $this->paid = isset($values['paid']);
+        if (isset($values['amount'])) {
+            $this->checkAmount((string)$values['amount']);
+        }
+        if ($this->amount === null && $this->hasSelectionChanged()) {
+            $this->amount = $this->getProposedAmount();
+        }
+        if ($this->paid && $this->amount === null) {
+            $this->errors[] = _T('Please specify amount if booking has been paid ;)', 'events');
+        }
+
+        if (isset($values['payment_method'])) {
+            $this->payment_method = (int)$values['payment_method'];
+        }
+        if (isset($values['bank_name'])) {
+            $this->bank_name = $values['bank_name'];
+        }
+        if (isset($values['check_number'])) {
+            $this->check_number = $values['check_number'];
+        }
+    }
+
+    /**
+     * Get what the amount is calculated from: event, number of persons, and chosen activities
+     *
+     * @return array{?int, int, list<int>}
+     */
+    private function getSelection(): array
+    {
+        $checked = array_keys(array_filter($this->activities, fn(array $entry): bool => (bool)$entry['checked']));
+        sort($checked);
+        return [$this->event, $this->number_people, $checked];
+    }
+
+    /**
+     * Has anything the amount is calculated from changed since the booking has been stored?
+     */
+    private function hasSelectionChanged(): bool
+    {
+        return $this->getSelection() !== $this->stored_selection;
+    }
+
+    /**
+     * Get the amount calculated from current prices, null when there are none
+     */
+    public function getProposedAmount(): ?float
+    {
+        [, $people, $activities] = $this->getSelection();
+        return $this->getEvent()?->getAmount($people, $activities);
+    }
+
+    /**
+     * Get the amount members have to pay; it does not follow prices until the booking is changed
+     */
+    public function getAmountToPay(): ?float
+    {
+        return $this->paid || !$this->hasSelectionChanged()
+            ? $this->amount
+            : $this->getProposedAmount() ?? $this->amount;
+    }
+
+    /**
+     * Choose an event, a number of persons and activities, without checking them
+     *
+     * @param Event     $event   Event
+     * @param int       $people  Number of persons
+     * @param list<int> $checked Chosen activities
+     */
+    public function select(Event $event, int $people, array $checked): self
+    {
+        $this->useEvent($event);
+        $this->number_people = $people;
+        $this->activities = [];
+        foreach ($event->getActivities() as $aid => $entry) {
+            $this->activities[$aid] = [
+                'activity'  => $entry['activity'],
+                'checked'   => in_array((int)$aid, $checked, strict: true)
+            ];
+        }
+        return $this;
     }
 
     /**
@@ -535,6 +607,7 @@ class Booking implements AccessSubjectInterface
         });
         $this->stored_amount = $this->amount;
         $this->stored_places = [(int)$this->event => $this->number_people];
+        $this->stored_selection = $this->getSelection();
     }
 
     /**

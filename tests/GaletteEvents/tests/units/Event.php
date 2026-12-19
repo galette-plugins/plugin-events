@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace GaletteEvents\tests\units;
 
 use Galette\Tests\GaletteTestCase;
+use GaletteEvents\Activity;
 use GaletteEvents\tests\EventsFixtures;
 
 use function Safe\strtotime;
@@ -536,5 +537,56 @@ class Event extends GaletteTestCase
         $this->assertNull($event->getPlacesLeft());
         $this->assertFalse($event->isFull());
         $this->assertNull($event->duplicate()->getBookingDeadline());
+    }
+
+    /**
+     * Amounts are calculated from prices per person, of the event and of its activities
+     */
+    public function testPrices(): void
+    {
+        $this->logSuperAdmin();
+        $meal = $this->insertActivity('Meal');
+        $visit = $this->insertActivity('Visit');
+        $bus = $this->insertActivity('Bus');
+        $values = $this->getFormValues([
+            'price'             => '12,5',
+            'activities_ids'    => [(string)$meal, (string)$visit, (string)$bus],
+            'activities_status' => [(string)Activity::YES, (string)Activity::YES, (string)Activity::NO],
+            'activities_prices' => ['7.2', '', '100']
+        ]);
+        $event = $this->container->make(\GaletteEvents\Event::class);
+        $this->assertTrue($event->check($values), implode(', ', $event->getErrors()));
+        $event->store();
+
+        $load = fn(): \GaletteEvents\Event => $this->container->make(\GaletteEvents\Event::class, ['args' => $event->getId()]);
+        $event = $load();
+        $this->assertSame(12.5, $event->getPrice());
+        $this->assertSame([$meal => 7.2, $visit => null, $bus => 100.0], array_map(fn(array $entry): ?float => $entry['price'], $event->getActivities()));
+        $this->assertSame(12.5, $event->getAmount(1, []));
+        $this->assertSame(59.1, $event->getAmount(3, [$meal, $visit]));
+        //activity is not offered
+        $this->assertSame(25.0, $event->getAmount(2, [$bus]));
+
+        //activities form does not post any price: they are kept
+        unset($values['activities_prices'], $values['price']);
+        $this->assertTrue($event->check($values));
+        $event->store();
+        $this->assertSame(19.7, $load()->getAmount(1, [$meal]));
+        $this->assertSame(19.7, $load()->duplicate()->getAmount(1, [$meal]));
+
+        //no price is not the same as free
+        $this->assertTrue($event->check($values + ['price' => '', 'activities_prices' => ['0', '', '']]));
+        $event->store();
+        $this->assertNull($load()->getPrice());
+        $this->assertNull($load()->getAmount(2, [$visit]));
+        $this->assertSame(0.0, $load()->getAmount(2, [$meal]));
+
+        foreach (['-1', 'ten'] as $price) {
+            $this->assertFalse($event->check($values + ['price' => $price]));
+            $this->assertSame(['Prices must be positive numbers'], $event->getErrors());
+        }
+        $this->assertFalse($event->check($values + ['activities_prices' => ['1.234', '', '']]));
+        $this->assertSame(['Amount cannot have more than 2 decimals'], $event->getErrors());
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been threw attempting to edit/store an event');
     }
 }

@@ -40,6 +40,7 @@ return new PluginDefinition(
         'events_cancel_booking'     => 'member',
         'events_do_cancel_booking'  => 'member',
         'ajax-events_booking_activities' => 'member',
+        'ajax-events_booking_amount' => 'member',
         'events_remove_booking'     => 'events:booking-remove',
         'events_do_remove_booking'  => 'events:booking-remove',
         'filter-bookingslist'       => 'member',

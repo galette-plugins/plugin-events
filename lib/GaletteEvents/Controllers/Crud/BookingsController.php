@@ -469,6 +469,41 @@ class BookingsController extends AbstractController
     }
 
     /**
+     * Amount of a booking, to update its form
+     *
+     * @param int $id Event ID
+     */
+    #[Route(
+        name: 'ajax-events_booking_amount',
+        pattern: '/ajax/booking/amount/{id:\d+}'
+    )]
+    public function amount(Request $request, Response $response, int $id): Response
+    {
+        $get = $request->getQueryParams();
+        $booking = $this->factory->make(Booking::class);
+        try {
+            $event = $this->factory->make(Event::class, ['args' => $id]);
+            if (!empty($get['booking'])) {
+                $booking->load((int)$get['booking']);
+            }
+        } catch (NotFoundException) {
+            return $response->withStatus(404);
+        }
+        //same answer as a missing event or booking, not to disclose it exists
+        if (!$event->canShow($this->login) || ($booking->getId() !== null && !$booking->canEdit($this->login))) {
+            return $response->withStatus(404);
+        }
+
+        $booking->select(
+            event: $event,
+            people: max(1, (int)($get['people'] ?? 1)),
+            checked: array_map(intval(...), array_values((array)($get['activities'] ?? [])))
+        );
+        $this->view->render($response, $this->getTemplate('booking_amount'), ['booking' => $booking]);
+        return $response;
+    }
+
+    /**
      * Payment page of selected bookings
      */
     #[Route(

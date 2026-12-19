@@ -20,6 +20,7 @@ use Galette\Entity\Adherent;
 use Galette\Entity\Group;
 use Galette\Features\AccessControlled;
 use Galette\Interfaces\AccessSubjectInterface;
+use Galette\Util\Currency;
 use GaletteEvents\Repository\Events;
 use Analog\Analog;
 use Laminas\Db\Sql\Expression;
@@ -58,6 +59,7 @@ class Event implements AccessSubjectInterface
     private ?string $color = null;
     private ?int $capacity = null;
     private ?string $booking_deadline = null;
+    private ?float $price = null;
 
     /** Greatest number of attendees that can be set */
     private const int MAX_CAPACITY = 1000000;
@@ -77,6 +79,7 @@ class Event implements AccessSubjectInterface
      * @param History                             $history       History instance
      * @param ObjectFactory                       $factory       Object factory
      * @param AccessControl                       $accessControl Access control
+     * @param Currency                            $currency      Currency of the instance
      * @param null|int|ArrayObject<string, mixed> $args          Either a ResultSet row or its id for to load
      *                                                           a specific event, or null to just
      *                                                           instanciate object
@@ -87,6 +90,7 @@ class Event implements AccessSubjectInterface
         private readonly History $history,
         private readonly ObjectFactory $factory,
         private readonly AccessControl $accessControl,
+        private readonly Currency $currency,
         int|ArrayObject|null $args = null
     ) {
         if (is_int($args)) {
@@ -126,6 +130,7 @@ class Event implements AccessSubjectInterface
         $this->color = $r['color'];
         $this->capacity = $r['capacity'] === null ? null : (int)$r['capacity'];
         $this->booking_deadline = $r['booking_deadline'];
+        $this->price = $r['price'] === null ? null : (float)$r['price'];
         $this->loadActivities();
     }
 
@@ -183,6 +188,9 @@ class Event implements AccessSubjectInterface
 
         $this->checkTimes($values);
         $this->checkLimits($values);
+        if (isset($values['price'])) {
+            $this->price = $this->checkPrice((string)$values['price'], $this->price);
+        }
 
         if (empty($values['name'])) {
             $this->errors[] = _T('Name is mandatory', 'events');
@@ -234,52 +242,7 @@ class Event implements AccessSubjectInterface
             }
         }
 
-        //the form posts every linked activity: posted list replaces the current one
-        $detached = null;
-        if (
-            isset($values['remove_activity'])
-            && !empty($values['detach_activity'])
-        ) {
-            $detached = (int)$values['detach_activity'];
-        }
-
-        $activities = [];
-        foreach ($values['activities_ids'] ?? [] as $row => $activity_id) {
-            $activity_id = (int)$activity_id;
-            $status = (int)($values['activities_status'][$row] ?? Activity::YES);
-            if (
-                $activity_id === $detached || !in_array(
-                    $status,
-                    [Activity::NO, Activity::YES, Activity::REQUIRED],
-                    strict: true
-                )
-            ) {
-                continue;
-            }
-            //already linked activities stay, even if they have been deactivated since
-            $activity = $this->activities[$activity_id]['activity'] ?? $this->getActiveActivity($activity_id);
-            if ($activity !== null) {
-                $activities[$activity_id] = [
-                    'activity'  => $activity,
-                    'status'    => $status
-                ];
-            }
-        }
-
-        if (
-            isset($values['add_activity'])
-            && !empty($values['attach_activity'])
-            && !isset($activities[(int)$values['attach_activity']])
-        ) {
-            $activity = $this->getActiveActivity((int)$values['attach_activity']);
-            if ($activity !== null) {
-                $activities[(int)$values['attach_activity']] = [
-                    'activity'  => $activity,
-                    'status'    => Activity::YES
-                ];
-            }
-        }
-        $this->activities = $activities;
+        $this->checkActivities($values);
 
         if (isset($values['open'])) {
             $this->open = true;
@@ -392,6 +355,118 @@ class Event implements AccessSubjectInterface
     }
 
     /**
+     * Check posted activities
+     *
+     * @param array<string, mixed> $values Posted values
+     */
+    private function checkActivities(array $values): void
+    {
+        //the form posts every linked activity: posted list replaces the current one
+        $detached = null;
+        if (
+            isset($values['remove_activity'])
+            && !empty($values['detach_activity'])
+        ) {
+            $detached = (int)$values['detach_activity'];
+        }
+
+        $activities = [];
+        foreach ($values['activities_ids'] ?? [] as $row => $activity_id) {
+            $activity_id = (int)$activity_id;
+            $status = (int)($values['activities_status'][$row] ?? Activity::YES);
+            if (
+                $activity_id === $detached || !in_array(
+                    $status,
+                    [Activity::NO, Activity::YES, Activity::REQUIRED],
+                    strict: true
+                )
+            ) {
+                continue;
+            }
+            //already linked activities stay, even if they have been deactivated since
+            $activity = $this->activities[$activity_id]['activity'] ?? $this->getActiveActivity($activity_id);
+            if ($activity !== null) {
+                $price = $this->activities[$activity_id]['price'] ?? null;
+                $activities[$activity_id] = [
+                    'activity'  => $activity,
+                    'status'    => $status,
+                    'price'     => isset($values['activities_prices'][$row])
+                        ? $this->checkPrice((string)$values['activities_prices'][$row], $price)
+                        : $price
+                ];
+            }
+        }
+
+        if (
+            isset($values['add_activity'])
+            && !empty($values['attach_activity'])
+            && !isset($activities[(int)$values['attach_activity']])
+        ) {
+            $activity = $this->getActiveActivity((int)$values['attach_activity']);
+            if ($activity !== null) {
+                $activities[(int)$values['attach_activity']] = [
+                    'activity'  => $activity,
+                    'status'    => Activity::YES,
+                    'price'     => null
+                ];
+            }
+        }
+        $this->activities = $activities;
+    }
+
+    /**
+     * Check a posted price
+     *
+     * @param string $value   Posted price, empty when there is none
+     * @param ?float $current Current price, accepted whatever its decimals are
+     */
+    private function checkPrice(string $value, ?float $current): ?float
+    {
+        //accept comma as decimal separator
+        $value = strtr(trim($value), ',', '.');
+        if ($value === '') {
+            return null;
+        }
+        if (!is_numeric($value) || (float)$value < 0) {
+            $this->errors[] = _T('Prices must be positive numbers', 'events');
+            return $current;
+        }
+        $error = $this->currency->checkDecimals((float)$value, $current);
+        if ($error !== null) {
+            $this->errors[] = $error;
+        }
+        return (float)$value;
+    }
+
+    /**
+     * Get price per person, without activities: null when it is not set, 0 when event is free
+     */
+    public function getPrice(): ?float
+    {
+        return $this->price;
+    }
+
+    /**
+     * Calculate the amount of a booking from prices
+     *
+     * @param int       $people     Number of persons
+     * @param list<int> $activities Chosen activities
+     *
+     * @return ?float null when none of the prices is set
+     */
+    public function getAmount(int $people, array $activities): ?float
+    {
+        $prices = [$this->price];
+        foreach ($this->getOfferedActivities() as $aid => $entry) {
+            if (in_array((int)$aid, $activities, strict: true)) {
+                $prices[] = $entry['price'];
+            }
+        }
+        $prices = array_filter($prices, fn(?float $price): bool => $price !== null);
+        return $prices === [] ? null : round($people * array_sum($prices), 2);
+    }
+
+    /**
      * Get maximum number of attendees, null when there is none
      */
     public function getCapacity(): ?int
@@ -475,7 +550,8 @@ class Event implements AccessSubjectInterface
                 'comment'               => $this->comment,
                 'color'                 => $this->color,
                 'capacity'              => ($this->capacity ?? new Expression('NULL')),
-                'booking_deadline'      => ($this->booking_deadline ?? new Expression('NULL'))
+                'booking_deadline'      => ($this->booking_deadline ?? new Expression('NULL')),
+                'price'                 => ($this->price ?? new Expression('NULL'))
             ];
 
             if ($this->id === null) {
@@ -549,7 +625,8 @@ class Event implements AccessSubjectInterface
     {
         $this->activities[(int)$activity->getId()] = [
             'activity'  => $activity,
-            'status'    => $status
+            'status'    => $status,
+            'price'     => null
         ];
         return $this;
     }
@@ -580,24 +657,27 @@ class Event implements AccessSubjectInterface
         $select = $this->zdb->select($table);
         $select->where([self::PK => $this->id]);
         foreach ($this->zdb->execute($select) as $row) {
-            $stored[(int)$row[Activity::PK]] = (int)$row['status'];
+            $stored[(int)$row[Activity::PK]] = [
+                'status'    => (int)$row['status'],
+                'price'     => $row['price'] === null ? null : (float)$row['price']
+            ];
         }
 
         $counts = ['added' => 0, 'updated' => 0, 'removed' => 0];
         foreach ($this->activities as $aid => $data) {
-            $status = (int)$data['status'];
+            $link = ['status' => (int)$data['status'], 'price' => $data['price']];
+            $values = ['price' => $link['price'] ?? new Expression('NULL')] + $link;
             if (!isset($stored[$aid])) {
                 $insert = $this->zdb->insert($table);
-                $insert->values([
+                $insert->values($values + [
                     self::PK        => $this->id,
-                    Activity::PK    => $aid,
-                    'status'        => $status
+                    Activity::PK    => $aid
                 ]);
                 $this->zdb->execute($insert);
                 ++$counts['added'];
-            } elseif ($stored[$aid] !== $status) {
+            } elseif ($stored[$aid] !== $link) {
                 $update = $this->zdb->update($table);
-                $update->set(['status' => $status])->where([
+                $update->set($values)->where([
                     self::PK        => $this->id,
                     Activity::PK    => $aid
                 ]);
@@ -897,7 +977,8 @@ class Event implements AccessSubjectInterface
         foreach ($results as $result) {
             $this->activities[$result[Activity::PK]] = [
                 'activity'  => $this->factory->make(Activity::class, ['args' => $result]),
-                'status'    => $result['status']
+                'status'    => $result['status'],
+                'price'     => $result['price'] === null ? null : (float)$result['price']
             ];
         }
     }

@@ -1,0 +1,14 @@
+{#
+ # This file is part of Galette Events plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2018-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% set payments = can('events:payments') %}
+{% set amount = payments ? booking.getProposedAmount() : booking.getAmountToPay() %}
+{% if amount is not null %}
+<p>
+    {{ payments ? _T("Amount calculated from prices:", "events") : _T("Amount to pay:", "events") }}
+    <strong data-amount="{{ amount }}">{{ amount|amount }}</strong>
+</p>
+{% endif %}
