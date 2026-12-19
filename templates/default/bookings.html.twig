@@ -148,7 +148,7 @@
     {% if nb > 0 %}
     <tr>
         <td class="right" colspan="10">
-            {{ _T("Found bookings total %1$s", "events")|format(bookings.getSum()) }}
+            {{ _T("Found bookings total %1$s", "events")|format(bookings.getSum()|amount) }}
         </td>
     </tr>
     {% endif %}

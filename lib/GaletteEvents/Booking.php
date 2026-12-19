@@ -20,6 +20,7 @@ use Galette\Entity\Adherent;
 use Galette\Entity\PaymentType;
 use Galette\Features\AccessControlled;
 use Galette\Interfaces\AccessSubjectInterface;
+use Galette\Util\Currency;
 use Analog\Analog;
 use GaletteEvents\Repository\Events;
 
@@ -46,6 +47,8 @@ class Booking implements AccessSubjectInterface
     private string $date = '';
     private bool $paid = false;
     private ?float $amount = null;
+    //amount as stored in database
+    private ?float $stored_amount = null;
     private int $payment_method = PaymentType::OTHER;
     private ?string $bank_name = null;
     private ?string $check_number = null;
@@ -64,6 +67,7 @@ class Booking implements AccessSubjectInterface
      * @param History                             $history       History instance
      * @param ObjectFactory                       $factory       Object factory
      * @param AccessControl                       $accessControl Access control
+     * @param Currency                            $currency      Currency of the instance
      * @param null|int|ArrayObject<string, mixed> $args          Either a ResultSet row or its id for to load
      *                                                           a specific event, or null to just
      *                                                           instanciate object
@@ -74,6 +78,7 @@ class Booking implements AccessSubjectInterface
         private readonly History $history,
         private readonly ObjectFactory $factory,
         private readonly AccessControl $accessControl,
+        private readonly Currency $currency,
         int|ArrayObject|null $args = null
     ) {
         if (is_int($args)) {
@@ -98,6 +103,7 @@ class Booking implements AccessSubjectInterface
         $this->date = $r['booking_date'];
         $this->paid = (bool)$r['is_paid'];
         $this->amount = $r['payment_amount'] === null ? null : (float)$r['payment_amount'];
+        $this->stored_amount = $this->amount;
         $this->payment_method = (int)$r['payment_method'];
         $this->bank_name = $r['bank_name'];
         $this->check_number = $r['check_number'];
@@ -145,15 +151,7 @@ class Booking implements AccessSubjectInterface
             }
 
             if (isset($values['amount'])) {
-                //accept comma as decimal separator
-                $amount = strtr(trim((string)$values['amount']), ',', '.');
-                if ($amount === '') {
-                    $this->amount = null;
-                } elseif (is_numeric($amount)) {
-                    $this->amount = (float)$amount;
-                } else {
-                    $this->errors[] = _T('Amount must be a number.', 'events');
-                }
+                $this->checkAmount((string)$values['amount']);
             }
 
             if ($this->paid && $this->amount === null) {
@@ -353,6 +351,7 @@ class Booking implements AccessSubjectInterface
 
             $this->storeActivities();
         });
+        $this->stored_amount = $this->amount;
     }
 
     /**
@@ -477,6 +476,31 @@ class Booking implements AccessSubjectInterface
     public function isPaid(): bool
     {
         return $this->paid;
+    }
+
+    /**
+     * Check posted amount
+     *
+     * @param string $amount Posted amount
+     */
+    private function checkAmount(string $amount): void
+    {
+        //accept comma as decimal separator
+        $amount = strtr(trim($amount), ',', '.');
+        if ($amount === '') {
+            $this->amount = null;
+            return;
+        }
+        if (!is_numeric($amount)) {
+            $this->errors[] = _T('Amount must be a number.', 'events');
+            return;
+        }
+
+        $this->amount = (float)$amount;
+        $error = $this->currency->checkDecimals($this->amount, $this->stored_amount);
+        if ($error !== null) {
+            $this->errors[] = $error;
+        }
     }
 
     /**

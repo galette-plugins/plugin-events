@@ -110,11 +110,13 @@
                     checked: booking.isPaid()
                 } %}
 
-                {% include "components/forms/text.html.twig" with {
-                    id: 'amount',
-                    value: booking.getAmount(),
-                    label: _T("Amount", "events"),
-                } %}
+                <div class="field">
+                    <label for="amount">{{ _T("Amount", "events") }}</label>
+                    {% include "components/forms/amount.html.twig" with {
+                        id: 'amount',
+                        value: booking.getAmount()
+                    } only %}
+                </div>
 
                 {% include "components/forms/payment_types.html.twig" with {
                     show_inline: true,
