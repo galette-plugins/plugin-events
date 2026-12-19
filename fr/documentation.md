@@ -268,8 +268,8 @@ télécharge l'évènement pour les applications d'agenda, sans aucun compte.
 
 Le bouton **S'abonner** ajoute tous les évènements publics à une application
 d'agenda, et les tient à jour ; sa flèche permet de copier l'adresse
-d'abonnement, ou explique comment s'abonner. Cette adresse n'est pas personnelle
-: c'est la même pour tout le monde.
+d'abonnement, ou explique comment s'abonner. Cette adresse n'est pas
+personnelle, c'est la même pour tout le monde.
 
 Qui peut voir cette page et son abonnement se règle avec les autres visibilités
 des pages publiques, depuis les préférences de Galette : le réglage
