@@ -14,9 +14,11 @@ use Galette\Controllers\Attributes\Route;
 use Galette\Middleware\PublicPages;
 use ArrayObject;
 use Galette\Repository\Groups;
+use Galette\Core\Galette;
 use Galette\Core\Pagination;
 use GaletteEvents\Filters\EventsList;
 use Galette\Entity\Adherent;
+use GaletteEvents\CalendarBundle;
 use GaletteEvents\Event;
 use GaletteEvents\Feeds;
 use GaletteEvents\Ics;
@@ -174,12 +176,14 @@ class EventsController extends AbstractController
         string|int|null $value = null
     ): Response {
         //check if JS has been generated
-        if (!file_exists(__DIR__ . '/../../../../webroot/js/calendar.bundle.js')) {
+        $bundle = new CalendarBundle();
+        if (!$bundle->isBuilt()) {
             $this->flash->addMessageNow(
                 'error_detected',
                 _T('Javascript libraries has not been built!', 'events')
             );
         }
+        $this->warnOutdatedBundle($bundle);
 
         //calendar subscription, for members only
         $viewer = Viewer::fromLogin($this->login, $this->zdb);
@@ -352,6 +356,20 @@ class EventsController extends AbstractController
     }
 
     /**
+     * Tell developers the calendar bundle has to be built again
+     */
+    private function warnOutdatedBundle(CalendarBundle $bundle): void
+    {
+        if (Galette::isDebugEnabled() && $bundle->isOutdated()) {
+            $this->flash->addMessageNow(
+                'warning_detected',
+                //for developers only, not to be translated
+                'Calendar JavaScript bundle is outdated, run "npm ci && npm run build" from the plugin directory.'
+            );
+        }
+    }
+
+    /**
      * Public events page
      */
     #[Route(
@@ -376,6 +394,9 @@ class EventsController extends AbstractController
             ] + $event->getCalendarBounds();
         }
 
+        $bundle = new CalendarBundle();
+        $this->warnOutdatedBundle($bundle);
+
         $this->view->render(
             $response,
             $this->getTemplate('public_events'),
@@ -384,7 +405,7 @@ class EventsController extends AbstractController
                 'module_id'         => $this->getModuleId(),
                 'events'            => $this->getPublicItems($list),
                 'calendar_events'   => $calendar_events,
-                'has_calendar'      => file_exists(__DIR__ . '/../../../../webroot/js/calendar.bundle.js'),
+                'has_calendar'      => $bundle->isBuilt(),
                 'feed_urls'         => $this->getSubscriptionUrls($this->routeparser->urlFor('events_public_feed')),
             ]
         );

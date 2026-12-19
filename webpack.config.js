@@ -11,7 +11,9 @@ module.exports = {
   mode: 'none',
   output: {
     filename: "calendar.bundle.js",
-    path: path.join(__dirname, 'webroot', 'js')
+    path: path.join(__dirname, 'webroot', 'js'),
+    // always write the bundle: its date tells whether it is outdated
+    compareBeforeEmit: false
   },
   externals: {
     // shows how we can rely on browser globals instead of bundling these dependencies,
