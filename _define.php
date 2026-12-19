@@ -65,5 +65,5 @@ return new PluginDefinition(
         'events_feed_regenerate'    => 'member',
         'ajax-events_calendar'      => 'member'
     ],
-    dbver: 1.2
+    dbver: 1.3
 );

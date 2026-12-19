@@ -127,11 +127,16 @@ class BookingsController extends GaletteRoutingTestCase
      *
      * @param \Psr\Http\Message\ResponseInterface $test_response Response
      * @param string                              $error         Expected error message
+     * @param ?int                                $id            Booking ID, if it is not a new one
      */
-    private function expectBookingInvalid(\Psr\Http\Message\ResponseInterface $test_response, string $error): void
+    private function expectBookingInvalid(\Psr\Http\Message\ResponseInterface $test_response, string $error, ?int $id = null): void
     {
         $this->assertSame(
-            ['Location' => [$this->routeparser->urlFor('events_booking_add')]],
+            ['Location' => [
+                $id === null
+                    ? $this->routeparser->urlFor('events_booking_add')
+                    : $this->routeparser->urlFor('events_booking_edit', ['id' => (string)$id])
+            ]],
             $test_response->getHeaders()
         );
         $this->expectFlashData(['error_detected' => [$error]]);
@@ -1256,5 +1261,76 @@ class BookingsController extends GaletteRoutingTestCase
         $this->assertStringNotContainsString('<html', $body);
         $this->assertSame(404, $get($hidden)->getStatusCode());
         $this->assertSame(404, $get($hidden + 100)->getStatusCode());
+    }
+
+    /**
+     * Members book the places that are left, those who manage bookings can exceed them
+     */
+    public function testCapacity(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $event = $this->insertEvent('Event', ['id_group' => $managed->getId(), 'capacity' => 4]);
+        $over = $this->insertEvent('Deadline is over', [
+            'id_group'          => $managed->getId(),
+            'booking_deadline'  => date('Y-m-d', strtotime('-1 day'))
+        ]);
+        $post = fn(?int $id, int $people, array $data = []) => $this->postBooking(
+            id: $id,
+            data: $data + ['event' => (string)$event, 'number_people' => (string)$people]
+        );
+
+        $this->logMember($this->dataAdherentOne());
+        $this->expectBookingInvalid($post(null, 5), 'There are only 4 places left on this event.');
+        $this->expectBookingInvalid($post(null, 1, ['event' => (string)$over]), 'This event cannot be booked.');
+        $post(null, 3);
+        $this->expectFlashData(['success_detected' => ['New booking has been successfully added.']]);
+        $booking = $this->container->make(Bookings::class)->getMemberBookings($member_one->id)[0];
+        //places already booked are not counted twice
+        $post($booking->getId(), 4);
+        $this->expectFlashData(['success_detected' => ['Booking has been modified.']]);
+        $this->expectBookingInvalid($post($booking->getId(), 5), 'There are only 4 places left on this event.', $booking->getId());
+        $this->login->logout();
+
+        $this->logMember($this->dataAdherentTwo());
+        $post(null, 2, ['member' => (string)$member_two->id]);
+        $this->expectFlashData([
+            'success_detected' => [_T('New booking has been successfully added.', 'events')],
+            'warning_detected' => [_T('There are more attendees than the event allows.', 'events')]
+        ]);
+        $this->assertSame(2, $this->countBookings($event));
+        $this->login->logout();
+
+        //event is over its capacity: booking can still be changed, without taking more places
+        $this->logMember($this->dataAdherentOne());
+        $post($booking->getId(), 4, ['comment' => 'Changed']);
+        $this->assertSame('Changed', $this->getBookingRow((int)$booking->getId())['comment']);
+        $this->flash_data = [];
+        $this->expectBookingInvalid($post($booking->getId(), 5), 'There are only 4 places left on this event.', $booking->getId());
+    }
+
+    /**
+     * Places are counted again when the booking is stored
+     */
+    public function testPlacesTakenMeanwhile(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $event = $this->insertEvent('Event', ['capacity' => 1]);
+        $this->logMember($this->dataAdherentOne());
+
+        $booking = $this->container->make(Booking::class);
+        $this->assertTrue($booking->check(['event' => (string)$event, 'number_people' => '1']), implode(', ', $booking->getErrors()));
+        $this->insertBooking($event, $member_two->id);
+        try {
+            $booking->store();
+            $this->fail('Booking should not be stored');
+        } catch (\GaletteEvents\FullEventException $e) {
+            $this->assertSame('Event is full, it cannot be booked anymore.', $e->getMessage());
+        }
+        $this->assertNull($booking->getId());
+        $this->assertSame(1, $this->countBookings($event));
+        $this->assertSame([], $this->container->make(Bookings::class)->getMemberBookings($member_one->id));
     }
 }

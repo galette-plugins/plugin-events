@@ -12,6 +12,7 @@
 - Duplicate events, without their bookings
 - Create an activity from event form, and add an activity to an event from activities list
 - Town is no longer mandatory on events
+- Limit the number of attendees, and set a booking deadline on events
 
 * Unreleased - 2.4.0
 - Galette 2.0 compatible

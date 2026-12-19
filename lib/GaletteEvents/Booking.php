@@ -58,6 +58,8 @@ class Booking implements AccessSubjectInterface
     /** @var array<int, array<string,mixed>> */
     private array $activities = [];
     private ?string $creation_date = null;
+    /** @var array<int, int> Number of places the stored booking takes, by event ID */
+    private array $stored_places = [];
 
     /**
      * Default constructor
@@ -110,6 +112,7 @@ class Booking implements AccessSubjectInterface
         $this->number_people = (int)($r['number_people'] ?? 1);
         $this->comment = $r['comment'] ?? '';
         $this->creation_date = $r['creation_date'];
+        $this->stored_places = [$this->event => $this->number_people];
         $this->loadActivities();
     }
 
@@ -203,6 +206,8 @@ class Booking implements AccessSubjectInterface
                 $this->errors[] = _T('There must be at least one person', 'events');
             }
         }
+
+        $this->checkPlaces();
 
         if (isset($values['comment'])) {
             $this->comment = $values['comment'];
@@ -309,6 +314,115 @@ class Booking implements AccessSubjectInterface
     }
 
     /**
+     * Does the booking take more places on its event than the stored one?
+     */
+    private function takesPlaces(): bool
+    {
+        return $this->number_people > ($this->stored_places[(int)$this->event] ?? 0);
+    }
+
+    /**
+     * Check there are enough places left; those who manage bookings of the event can exceed its capacity
+     */
+    private function checkPlaces(): void
+    {
+        $event = $this->getEvent();
+        if ($event === null || !$this->takesPlaces() || $this->canExceed($event)) {
+            return;
+        }
+        $left = $event->getPlacesLeft();
+        if ($left === null) {
+            return;
+        }
+        //places already booked can be kept, even if capacity is exceeded
+        $left += $this->stored_places[(int)$this->event] ?? 0;
+        if ($this->number_people > $left) {
+            $this->errors[] = $this->getFullMessage($left);
+        }
+    }
+
+    /**
+     * Can current logged-in user exceed the capacity of an event?
+     *
+     * @param Event $event Event
+     */
+    private function canExceed(Event $event): bool
+    {
+        return $this->accessControl->can(
+            permission: 'events:bookings',
+            subject: $event,
+            login: $this->login
+        );
+    }
+
+    /**
+     * Get the message for a booking that takes too many places
+     *
+     * @param int $left Places left
+     */
+    private function getFullMessage(int $left): string
+    {
+        if ($left <= 0) {
+            return _T('Event is full, it cannot be booked anymore.', 'events');
+        }
+        return str_replace(
+            '%1$s',
+            (string)$left,
+            _Tn(
+                singular: 'There is only %1$s place left on this event.',
+                plural: 'There are only %1$s places left on this event.',
+                count: $left,
+                domain: 'events'
+            )
+        );
+    }
+
+    /**
+     * Lock the event until the booking is stored, and count its places again
+     *
+     * Two members may book the last place at the same time: the second one waits here for
+     * the first booking to be stored. Bookings are read with a lock, to get their current state
+     * and not the one from the beginning of the transaction.
+     *
+     * @throws FullEventException
+     */
+    private function lockPlaces(): void
+    {
+        if (!$this->takesPlaces()) {
+            return;
+        }
+
+        $event = $this->zdb->qb()
+            ->select('capacity')
+            ->from(PREFIX_DB . EVENTS_PREFIX . Event::TABLE)
+            ->where(Event::PK . ' = :event')
+            ->setParameter('event', $this->event)
+            ->forUpdate()
+            ->fetchAssociative();
+        if ($event === false || $event['capacity'] === null || $this->canExceed($this->getEvent())) {
+            return;
+        }
+
+        $others = $this->zdb->qb()
+            ->select('number_people')
+            ->from(PREFIX_DB . EVENTS_PREFIX . self::TABLE)
+            ->where(Event::PK . ' = :event')
+            ->andWhere(self::PK . ' <> :booking')
+            ->setParameter('event', $this->event)
+            ->setParameter('booking', $this->id ?? 0)
+            ->forUpdate()
+            ->fetchFirstColumn();
+        //places already booked can be kept, even if capacity is exceeded
+        $left = max(
+            $this->stored_places[(int)$this->event] ?? 0,
+            (int)$event['capacity'] - array_sum(array_map(fn(mixed $people): int => (int)($people ?? 1), $others))
+        );
+        if ($this->number_people > $left) {
+            throw new FullEventException($this->getFullMessage($left));
+        }
+    }
+
+    /**
      * Check booking date
      *
      * @param string $value Posted date
@@ -365,6 +479,8 @@ class Booking implements AccessSubjectInterface
     public function store(): void
     {
         $this->transactional(function (): void {
+            $this->lockPlaces();
+
             $values = [
                 Event::PK           => $this->event,
                 Adherent::PK        => $this->member,
@@ -420,6 +536,7 @@ class Booking implements AccessSubjectInterface
             $this->storeActivities();
         });
         $this->stored_amount = $this->amount;
+        $this->stored_places = [(int)$this->event => $this->number_people];
     }
 
     /**

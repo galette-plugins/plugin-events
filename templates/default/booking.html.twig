@@ -31,7 +31,7 @@
                 {% if permission_scope('events:bookings') == 'all' or not booking.getId() %}
                     {% set event_list_values = {(-1): _T("Select an event", "events")} %}
                     {% for event in events %}
-                        {% set event_list_values = event_list_values + {(event.getId()): event.getName()} %}
+                        {% set event_list_values = event_list_values + {(event.getId()): event.getName() ~ (event.isFull() ? ' (' ~ _T("full", "events") ~ ')' : '')} %}
                     {% endfor %}
 
                     {% include "components/forms/select.html.twig" with {

@@ -108,6 +108,30 @@
         <div class="ui styled fluid accordion field">
             <div class="active title">
                 <i class="icon dropdown" aria-hidden="true"></i>
+                {{ _T("Bookings", "events") }}
+            </div>
+            <div class="active content">
+                <div class="two fields">
+                    {% include "components/forms/number.html.twig" with {
+                        id: 'capacity',
+                        value: event.getCapacity(),
+                        label: _T("Maximum number of attendees", "events"),
+                        description: _T("Leave empty when there is no limit.", "events")
+                    } %}
+
+                    {% include "components/forms/date.html.twig" with {
+                        id: 'booking_deadline',
+                        value: event.getBookingDeadline() ? event.getBookingDeadline()|date(_T("Y-m-d")) : '',
+                        label: _T("Booking deadline", "events"),
+                        description: _T("Last day to book, up to the beginning of the event when empty.", "events")
+                    } %}
+                </div>
+            </div>
+        </div>
+
+        <div class="ui styled fluid accordion field">
+            <div class="active title">
+                <i class="icon dropdown" aria-hidden="true"></i>
                 {{ _T("Who can see it", "events") }}
             </div>
             <div class="active content">

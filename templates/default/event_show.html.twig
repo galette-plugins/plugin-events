@@ -20,6 +20,18 @@
                     <strong>{{ _T("Group", "events") }}</strong> {{ event.getGroupName() }}
                 </p>
                 {% endif %}
+                {% if places_left is not null %}
+                <p>
+                    <i class="chair icon" aria-hidden="true"></i>
+                    {{ places_left > 0 ? _Tn("%1$s place left out of %2$s", "%1$s places left out of %2$s", places_left, "events")|replace({"%1$s": places_left, "%2$s": event.getCapacity()}) : _T("Event is full", "events") }}
+                </p>
+                {% endif %}
+                {% if event.getBookingDeadline() %}
+                <p>
+                    <i class="hourglass half icon" aria-hidden="true"></i>
+                    {{ _T("Bookings are possible until %1$s", "events")|replace({"%1$s": event.getBookingDeadline()|date(_T("Y-m-d"))}) }}
+                </p>
+                {% endif %}
                 <a href="{{ url_for("events_event_ics", {"id": eid}) }}" class="ui labeled icon button">
                     <i class="calendar plus icon" aria-hidden="true"></i>
                     {{ _T("Add to my calendar", "events") }}
@@ -53,14 +65,14 @@
                     {{ _T("Cancel my booking", "events") }}
                 </a>
             {% endif %}
-        {% elseif can_book %}
+        {% elseif can_book and (places_left != 0 or manage or places_left is null) %}
                 <p>{{ _T("You have not booked yet.", "events") }}</p>
                 <a href="{{ url_for("events_booking_add") }}?event={{ eid }}" class="ui labeled icon primary button">
                     <i class="plus circle icon" aria-hidden="true"></i>
                     {{ _T("Book", "events") }}
                 </a>
         {% else %}
-                <p>{{ event.isOpen() ? _T("You cannot book this event.", "events") : _T("Event is closed", "events") }}</p>
+                <p>{{ event.isOpen() ? (places_left is same as(0) ? _T("Event is full", "events") : _T("You cannot book this event.", "events")) : _T("Event is closed", "events") }}</p>
         {% endif %}
             </section>
     {% endif %}
@@ -70,7 +82,7 @@
         {% if summary %}
                 <div class="ui list">
                     <div class="item">{{ event.isOpen() ? _T("Event is open", "events") : _T("Event is closed", "events") }}</div>
-                    <div class="item">{{ _T("Attendees:", "events") }} {{ summary.people }}</div>
+                    <div class="item">{{ _T("Attendees:", "events") }} {{ summary.people }}{% if event.getCapacity() %} / {{ event.getCapacity() }}{% endif %}</div>
                     <div class="item">{{ _T("Paid bookings:", "events") }} {{ summary.paid }} / {{ summary.bookings }}</div>
             {% if summary.amount > 0 %}
                     <div class="item">{{ _T("Received amount:", "events") }} {{ summary.received|amount }} / {{ summary.amount|amount }}</div>

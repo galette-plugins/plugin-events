@@ -132,29 +132,15 @@ class Events extends AbstractRepository
                             $set[] = new Predicate\In('e.' . Group::PK, $managed);
                         }
                         $set[] = $booked;
+                    } else {
+                        $select->where($this->getDeadlinePredicate(date('Y-m-d')));
                     }
                 }
 
                 $select->where(new PredicateSet($set, PredicateSet::OP_OR));
             }
 
-            if ($this->filters->raw_start_date_filter !== null) {
-                if ($this->filters->calendar_filter) {
-                    //events overlapping requested dates
-                    $select->where->greaterThanOrEqualTo('e.end_date', $this->filters->raw_start_date_filter);
-                } else {
-                    $select->where->greaterThanOrEqualTo('e.begin_date', $this->filters->raw_start_date_filter);
-                }
-            }
-            if ($this->filters->raw_end_date_filter !== null) {
-                if ($this->filters->calendar_filter) {
-                    //FullCalendar end date is exclusive
-                    $select->where->lessThan('e.begin_date', $this->filters->raw_end_date_filter);
-                } else {
-                    $select->where->lessThanOrEqualTo('e.begin_date', $this->filters->raw_end_date_filter);
-                }
-            }
-
+            $this->filterDates($select);
             $this->filterSelect($select);
 
             $select->group(['e.' . Event::PK]);
@@ -270,11 +256,14 @@ class Events extends AbstractRepository
         if ($this->filters->open_filter === self::FILTER_OPEN) {
             $select->where(['e.is_open' => 1]);
             $select->where->greaterThanOrEqualTo('e.begin_date', $today);
+            $select->where($this->getDeadlinePredicate($today));
         } elseif ($this->filters->open_filter === self::FILTER_CLOSED) {
             $select->where(new PredicateSet(
                 [
                     new Predicate\Operator('e.is_open', '=', 0),
-                    new Predicate\Operator('e.begin_date', '<', $today)
+                    new Predicate\Operator('e.begin_date', '<', $today),
+                    //no row when there is no deadline
+                    new Predicate\Operator('e.booking_deadline', '<', $today)
                 ],
                 PredicateSet::OP_OR
             ));
@@ -286,6 +275,47 @@ class Events extends AbstractRepository
         } elseif ($this->filters->period_filter === self::FILTER_PAST) {
             $select->where->lessThan('e.end_date', $today);
         }
+    }
+
+    /**
+     * Apply dates filters
+     *
+     * @param Select $select Select instance
+     */
+    private function filterDates(Select $select): void
+    {
+        if ($this->filters->raw_start_date_filter !== null) {
+            if ($this->filters->calendar_filter) {
+                //events overlapping requested dates
+                $select->where->greaterThanOrEqualTo('e.end_date', $this->filters->raw_start_date_filter);
+            } else {
+                $select->where->greaterThanOrEqualTo('e.begin_date', $this->filters->raw_start_date_filter);
+            }
+        }
+        if ($this->filters->raw_end_date_filter !== null) {
+            if ($this->filters->calendar_filter) {
+                //FullCalendar end date is exclusive
+                $select->where->lessThan('e.begin_date', $this->filters->raw_end_date_filter);
+            } else {
+                $select->where->lessThanOrEqualTo('e.begin_date', $this->filters->raw_end_date_filter);
+            }
+        }
+    }
+
+    /**
+     * Events without booking deadline, or whose deadline is not over
+     *
+     * @param string $today Current date, as Y-m-d
+     */
+    private function getDeadlinePredicate(string $today): PredicateSet
+    {
+        return new PredicateSet(
+            [
+                new Predicate\IsNull('e.booking_deadline'),
+                new Predicate\Operator('e.booking_deadline', '>=', $today)
+            ],
+            PredicateSet::OP_OR
+        );
     }
 
     /**

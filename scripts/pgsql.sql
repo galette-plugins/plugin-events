@@ -23,6 +23,8 @@ CREATE TABLE galette_events_events (
   summary character varying(255) default NULL,
   comment text,
   color character varying(7),
+  capacity integer default NULL,
+  booking_deadline date default NULL,
   PRIMARY KEY (id_event)
 );
 

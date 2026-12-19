@@ -56,7 +56,11 @@ class Event implements AccessSubjectInterface
     private string $summary = '';
     private string $comment = '';
     private ?string $color = null;
+    private ?int $capacity = null;
+    private ?string $booking_deadline = null;
 
+    /** Greatest number of attendees that can be set */
+    private const int MAX_CAPACITY = 1000000;
     /** Maximum length of the summary, as stored */
     public const int SUMMARY_LENGTH = 255;
     /** Length of the excerpt of the comment, shown when there is no summary */
@@ -120,6 +124,8 @@ class Event implements AccessSubjectInterface
         $this->summary = $r['summary'] ?? '';
         $this->comment = $r['comment'] ?? '';
         $this->color = $r['color'];
+        $this->capacity = $r['capacity'] === null ? null : (int)$r['capacity'];
+        $this->booking_deadline = $r['booking_deadline'];
         $this->loadActivities();
     }
 
@@ -176,6 +182,7 @@ class Event implements AccessSubjectInterface
         }
 
         $this->checkTimes($values);
+        $this->checkLimits($values);
 
         if (empty($values['name'])) {
             $this->errors[] = _T('Name is mandatory', 'events');
@@ -356,6 +363,86 @@ class Event implements AccessSubjectInterface
     }
 
     /**
+     * Check posted limits: maximum number of attendees, and last day to book
+     *
+     * @param array<string, mixed> $values Posted values
+     */
+    private function checkLimits(array $values): void
+    {
+        if (isset($values['capacity'])) {
+            $capacity = trim((string)$values['capacity']);
+            if ($capacity === '') {
+                $this->capacity = null;
+            } elseif (ctype_digit($capacity) && (int)$capacity > 0 && (int)$capacity <= self::MAX_CAPACITY) {
+                $this->capacity = (int)$capacity;
+            } else {
+                $this->errors[] = _T('Maximum number of attendees must be a positive number', 'events');
+            }
+        }
+
+        if (isset($values['booking_deadline'])) {
+            $deadline = trim((string)$values['booking_deadline']);
+            $this->booking_deadline = $deadline === ''
+                ? null
+                : $this->parseDate($deadline, _T('Booking deadline', 'events'));
+        }
+        if ($this->booking_deadline !== null && $this->booking_deadline > $this->begin_date) {
+            $this->errors[] = _T('Booking deadline must be earlier or equal to begin date', 'events');
+        }
+    }
+
+    /**
+     * Get maximum number of attendees, null when there is none
+     */
+    public function getCapacity(): ?int
+    {
+        return $this->capacity;
+    }
+
+    /**
+     * Get last day to book, as Y-m-d, null when there is none
+     */
+    public function getBookingDeadline(): ?string
+    {
+        return $this->booking_deadline;
+    }
+
+    /**
+     * Get number of booked places
+     */
+    public function countPeople(): int
+    {
+        $select = $this->zdb->select(EVENTS_PREFIX . Booking::TABLE);
+        $select->columns(['people' => new Expression('SUM(COALESCE(number_people, 1))')]);
+        $select->where([self::PK => $this->id]);
+        return (int)($this->zdb->execute($select)->current()['people'] ?? 0);
+    }
+
+    /**
+     * Get number of places left, null when they are not limited
+     */
+    public function getPlacesLeft(): ?int
+    {
+        return $this->capacity === null ? null : max(0, $this->capacity - $this->countPeople());
+    }
+
+    /**
+     * Are all the places booked?
+     */
+    public function isFull(): bool
+    {
+        return $this->getPlacesLeft() === 0;
+    }
+
+    /**
+     * Are there more attendees than the event allows?
+     */
+    public function isOverbooked(): bool
+    {
+        return $this->capacity !== null && $this->countPeople() > $this->capacity;
+    }
+
+    /**
      * Time as stored in the database, without seconds
      *
      * @param ?string $value Stored time
@@ -386,7 +473,9 @@ class Event implements AccessSubjectInterface
                 Group::PK               => ($this->group ?: new Expression('NULL')),
                 'summary'               => ($this->summary !== '' ? $this->summary : new Expression('NULL')),
                 'comment'               => $this->comment,
-                'color'                 => $this->color
+                'color'                 => $this->color,
+                'capacity'              => ($this->capacity ?? new Expression('NULL')),
+                'booking_deadline'      => ($this->booking_deadline ?? new Expression('NULL'))
             ];
 
             if ($this->id === null) {
@@ -440,6 +529,8 @@ class Event implements AccessSubjectInterface
     {
         $this->id = null;
         $this->creation_date = null;
+        //event is duplicated to take place on other dates
+        $this->booking_deadline = null;
         //deactivated activities cannot be attached to a new event
         $this->activities = array_filter(
             $this->activities,
@@ -753,7 +844,7 @@ class Event implements AccessSubjectInterface
      */
     public function isOpen(): bool
     {
-        if ($this->open) {
+        if ($this->open && ($this->booking_deadline === null || $this->booking_deadline >= date('Y-m-d'))) {
             try {
                 $date = new \DateTime($this->begin_date);
                 $now  = new \DateTime();

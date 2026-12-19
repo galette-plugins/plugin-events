@@ -13,6 +13,8 @@ namespace GaletteEvents\tests\units;
 use Galette\Tests\GaletteTestCase;
 use GaletteEvents\tests\EventsFixtures;
 
+use function Safe\strtotime;
+
 /**
  * Event entity tests
  *
@@ -495,5 +497,44 @@ class Event extends GaletteTestCase
         $this->assertFalse($event->check($this->getFormValues(['summary' => str_repeat('é', 256)])));
         $this->assertSame(['Summary cannot be longer than 255 characters'], $event->getErrors());
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been threw attempting to edit/store an event');
+    }
+
+    /**
+     * Number of attendees and booking date may be limited
+     */
+    public function testLimits(): void
+    {
+        $this->logSuperAdmin();
+        $make = fn(): \GaletteEvents\Event => $this->container->make(\GaletteEvents\Event::class);
+        $begin = date('Y-m-d', strtotime('+10 days'));
+        $values = ['begin_date' => $begin, 'end_date' => $begin, 'open' => '1'];
+
+        $event = $make();
+        foreach (['0', '-1', '1.5', 'many', '99999999999'] as $capacity) {
+            $this->assertFalse($event->check($this->getFormValues($values + ['capacity' => $capacity])), $capacity);
+            $this->assertSame(['Maximum number of attendees must be a positive number'], $event->getErrors());
+        }
+        $this->assertFalse($event->check($this->getFormValues($values + ['booking_deadline' => date('Y-m-d', strtotime('+11 days'))])));
+        $this->assertSame(['Booking deadline must be earlier or equal to begin date'], $event->getErrors());
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been threw attempting to edit/store an event');
+
+        $today = date('Y-m-d');
+        $event = $make();
+        $this->assertTrue($event->check($this->getFormValues($values + ['capacity' => '12', 'booking_deadline' => $today])));
+        $event->store();
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => $event->getId()]);
+        $this->assertSame(12, $event->getCapacity());
+        $this->assertSame(12, $event->getPlacesLeft());
+        $this->assertSame($today, $event->getBookingDeadline());
+        $this->assertTrue($event->isOpen());
+
+        $this->assertTrue($event->check($this->getFormValues($values + ['capacity' => '', 'booking_deadline' => date('Y-m-d', strtotime('-1 day'))])));
+        $this->assertFalse($event->isOpen());
+        $event->store();
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => $event->getId()]);
+        $this->assertNull($event->getCapacity());
+        $this->assertNull($event->getPlacesLeft());
+        $this->assertFalse($event->isFull());
+        $this->assertNull($event->duplicate()->getBookingDeadline());
     }
 }
