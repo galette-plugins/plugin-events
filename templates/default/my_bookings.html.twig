@@ -1,0 +1,59 @@
+{#
+ # This file is part of Galette Events plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2018-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends "page.html.twig" %}
+
+{% import "macros.twig" as macros %}
+
+{% block content %}
+    {% if bookings_list|length == 0 %}
+    <div class="ui info message">
+        <p>{{ _T("You have not booked any event yet.", "events") }}</p>
+    </div>
+    {% else %}
+    <table class="ui celled striped stackable table listing" id="my_bookings">
+        <thead>
+            <tr>
+                <th scope="col">{{ _T("Event", "events") }}</th>
+                <th scope="col">{{ _T("Date", "events") }}</th>
+                <th scope="col">{{ _T("Attendees", "events") }}</th>
+                <th scope="col">{{ _T("Activities", "events") }}</th>
+                <th scope="col">{{ _T("Amount", "events") }}</th>
+                <th scope="col">{{ _T("Actions") }}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for booking in bookings_list %}
+            {% set bid = booking.getId() %}
+            <tr>
+                <td data-scope="row"><a href="{{ url_for("events_event_show", {"id": booking.getEventId()}) }}">{{ booking.getEvent().getName() }}</a></td>
+                <td data-col-label="{{ _T("Date", "events") }}">{{ booking.getEvent().getPeriod() }}</td>
+                <td data-col-label="{{ _T("Attendees", "events") }}">{{ booking.getNumberPeople() }}</td>
+                <td data-col-label="{{ _T("Activities", "events") }}">{{ booking.getCheckedActivities()|join(', ') }}</td>
+                <td data-col-label="{{ _T("Amount", "events") }}">
+                    {% if booking.getAmount() %}{{ booking.getAmount()|amount }} – {{ booking.isPaid() ? _T("Paid", "events") : _T("Not paid", "events") }}{% endif %}
+                </td>
+                <td class="center actions_row">
+            {% if booking.canEdit(login) %}
+                    {{ macros.drawListAction(_T("Edit my booking", "events"), {'name': 'events_booking_edit', 'args': {'id': bid}}, 'edit') }}
+            {% endif %}
+            {% if booking.canCancel(login) %}
+                    {{ macros.drawListAction(_T("Cancel my booking", "events"), {'name': 'events_cancel_booking', 'args': {'id': bid}}, 'calendar times red') }}
+            {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    <div class="ui basic center aligned fitted segment">
+        <a href="{{ url_for("events_events") }}" class="ui labeled icon button">
+            <i class="calendar alternate icon" aria-hidden="true"></i>
+            {{ _T("Events", "events") }}
+        </a>
+    </div>
+{% endblock %}

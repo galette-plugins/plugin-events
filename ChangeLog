@@ -6,6 +6,9 @@
 - Export payment state, booking date and comment of bookings
 - Mark selected bookings as paid
 - Event page, linked from lists, calendars and news
+- Members cancel their bookings, and edit them, as long as event is open and booking is not paid
+- "My bookings" page, from the dashboard
+- Booking form: activities follow the chosen event without reloading the page; members no longer choose booking date
 
 * Unreleased - 2.4.0
 - Galette 2.0 compatible

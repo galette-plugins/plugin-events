@@ -208,13 +208,9 @@ class Booking implements AccessSubjectInterface
             $this->comment = $values['comment'];
         }
 
-        if (!isset($values['booking_date']) || empty($values['booking_date'])) {
-            $this->errors[] = _T('Booking date is mandatory!', 'events');
-        } else {
-            $date = $this->parseDate((string)$values['booking_date'], __('booking date', 'events'));
-            if ($date !== null) {
-                $this->date = $date;
-            }
+        //members do not choose the date of their bookings
+        if ($scope !== []) {
+            $this->checkDate((string)($values['booking_date'] ?? ''));
         }
 
         if (count($this->errors) == 0) {
@@ -310,6 +306,23 @@ class Booking implements AccessSubjectInterface
             _T("Booking updated", "events")
         );
         return true;
+    }
+
+    /**
+     * Check booking date
+     *
+     * @param string $value Posted date
+     */
+    private function checkDate(string $value): void
+    {
+        if ($value === '') {
+            $this->errors[] = _T('Booking date is mandatory!', 'events');
+            return;
+        }
+        $date = $this->parseDate($value, __('booking date', 'events'));
+        if ($date !== null) {
+            $this->date = $date;
+        }
     }
 
     /**
@@ -749,7 +762,55 @@ class Booking implements AccessSubjectInterface
      */
     public function canEdit(Login $login): bool
     {
-        return $this->isGranted('events:bookings', $login);
+        if (!$this->isGranted('events:bookings', $login)) {
+            return false;
+        }
+        //granted as the owner only: booking can still be changed
+        return $this->accessControl->can(
+            permission: 'events:bookings',
+            subject: $this->getEvent(),
+            login: $login
+        ) || $this->isChangeable();
+    }
+
+    /**
+     * Can login cancel the booking: members cancel their own ones, as long as they can change them
+     *
+     * @param Login $login Login instance
+     */
+    public function canCancel(Login $login): bool
+    {
+        return $this->id !== null
+            && $login->id !== null
+            && $this->member === $login->id
+            && $this->isChangeable();
+    }
+
+    /**
+     * Can a member change or cancel the booking: event is open, and booking has not been paid
+     */
+    private function isChangeable(): bool
+    {
+        return !$this->paid && $this->getEvent()?->isOpen() === true;
+    }
+
+    /**
+     * Cancel the booking, unless it has been paid in the meantime
+     *
+     * @return bool False when booking has not been cancelled
+     */
+    public function cancel(): bool
+    {
+        $delete = $this->zdb->delete($this->getTableName());
+        $delete->where([self::PK => $this->id, 'is_paid' => 0]);
+        if ($this->zdb->execute($delete)->count() === 0) {
+            return false;
+        }
+        $this->history->add(
+            _T("Booking cancelled", "events"),
+            $this->getMember()->sfullname . ' - ' . $this->getEvent()?->getName()
+        );
+        return true;
     }
 
     /**

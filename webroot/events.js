@@ -147,10 +147,43 @@ var _eventsPublicDetails = function() {
     });
 };
 
-/* Booking form: choosing another event reloads the form with its activities */
+/* Booking form: choosing another event loads its activities, the rest of the form is left as is */
 var _eventsBookingEvent = function() {
+    var $activities = $('#booking_activities');
+    if (!$activities.length) {
+        return;
+    }
+    var request = 0;
     $('#modifform #event').on('change', function() {
-        $(this).closest('form').trigger('submit');
+        var $event = $(this);
+        var id = parseInt($event.val(), 10);
+        //answers may come in another order
+        var current = ++request;
+        if (!(id > 0)) {
+            $activities.empty();
+            return;
+        }
+        var checked = $activities.find('input:checked').map(function() {
+            return this.value;
+        }).get();
+        $activities.attr('aria-busy', 'true');
+        $.get($activities.data('url').replace(/0$/, id))
+            .done(function(html) {
+                if (current !== request) {
+                    return;
+                }
+                $activities.html(html).removeAttr('aria-busy');
+                //activities both events have stay checked
+                $activities.find('input[type="checkbox"]:enabled').each(function() {
+                    this.checked = this.checked || checked.indexOf(this.value) !== -1;
+                });
+            })
+            .fail(function() {
+                if (current === request) {
+                    //whole form is reloaded instead, as without script
+                    $event.closest('form')[0].submit();
+                }
+            });
     });
 };
 

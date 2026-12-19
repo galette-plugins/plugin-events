@@ -18,6 +18,8 @@ use GaletteEvents\Repository\Bookings;
 use GaletteEvents\tests\EventsFixtures;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function Safe\strtotime;
+
 /**
  * Bookings controller tests
  *
@@ -387,9 +389,9 @@ class BookingsController extends GaletteRoutingTestCase
     }
 
     /**
-     * Members still change their bookings once the event has been closed
+     * Members do not change their bookings anymore once the event has been closed
      */
-    public function testMemberEditsBookingOfClosedEvent(): void
+    public function testMemberKeepsBookingOfClosedEvent(): void
     {
         $member_one = $this->getMemberOne();
         $event = $this->insertEvent('Closed event', ['is_open' => false]);
@@ -397,8 +399,9 @@ class BookingsController extends GaletteRoutingTestCase
 
         $this->logMember($this->dataAdherentOne());
         $this->postBooking($booking, ['event' => (string)$event, 'comment' => 'Changed']);
-        $this->expectFlashData(['success_detected' => ['Booking has been modified.']]);
-        $this->assertSame('Changed', $this->getBookingRow($booking)['comment']);
+        $this->expectFlashData(['error_detected' => [_T('You do not have permission for requested URL.')]]);
+        $this->expectLogEntry(Analog::WARNING, 'has tried to edit booking #' . $booking);
+        $this->assertSame('', (string)$this->getBookingRow($booking)['comment']);
     }
 
     /**
@@ -1046,5 +1049,173 @@ class BookingsController extends GaletteRoutingTestCase
             $this->assertSame('Booking #' . $second . ' cannot be marked as paid.', $e->getMessage());
         }
         $this->assertFalse((bool)$this->getBookingRow($first)['is_paid']);
+    }
+
+    /**
+     * Ask to cancel a booking, then confirm
+     *
+     * @param int    $id     Booking ID
+     * @param string $method GET or POST
+     */
+    private function cancelBooking(int $id, string $method = 'POST'): \Psr\Http\Message\ResponseInterface
+    {
+        return $this->app->handle($this->createRequest(
+            $method === 'POST' ? 'events_do_cancel_booking' : 'events_cancel_booking',
+            ['id' => (string)$id],
+            $method
+        ));
+    }
+
+    /**
+     * Members cancel their own bookings, while they can be changed
+     */
+    public function testCancel(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $true = $this->zdb->isPostgres() ? 'true' : 1;
+        $event = $this->insertEvent('Event');
+        $closed = $this->insertEvent('Closed event', ['is_open' => false]);
+        $past = $this->insertEvent('Past event', [
+            'begin_date'    => date('Y-m-d', strtotime('-2 days')),
+            'end_date'      => date('Y-m-d', strtotime('-1 day'))
+        ]);
+        $paid_event = $this->insertEvent('Paid event');
+
+        $own = $this->insertBooking($event, $member_one->id);
+        $refused = [
+            'other member'  => $this->insertBooking($event, $member_two->id),
+            'closed'        => $this->insertBooking($closed, $member_one->id),
+            'past'          => $this->insertBooking($past, $member_one->id),
+            'paid'          => $this->insertBooking($paid_event, $member_one->id, ['is_paid' => $true, 'payment_amount' => 10]),
+        ];
+        $refused['missing'] = max($refused) + 100;
+
+        $this->logMember($this->dataAdherentOne());
+        $error = ['error_detected' => ['This booking cannot be cancelled: it is not yours, it has been paid, or event is closed.']];
+        foreach ($refused as $reason => $id) {
+            foreach (['GET', 'POST'] as $method) {
+                $test_response = $this->cancelBooking($id, $method);
+                $this->assertSame(
+                    [$this->routeparser->urlFor('events_my_bookings')],
+                    $test_response->getHeader('Location'),
+                    $reason
+                );
+                $this->expectFlashData($error);
+            }
+        }
+        foreach ([[$event, 2], [$closed, 1], [$past, 1], [$paid_event, 1]] as [$id, $count]) {
+            $this->assertSame($count, $this->countBookings($id));
+        }
+
+        $test_response = $this->cancelBooking($own, 'GET');
+        $this->assertSame(200, $test_response->getStatusCode());
+        $this->assertStringContainsString('Cancel my booking on Event', (string)$test_response->getBody());
+        $this->assertSame(2, $this->countBookings($event));
+
+        $this->cancelBooking($own);
+        $this->expectFlashData(['success_detected' => ['Your booking has been cancelled.']]);
+        $this->assertSame(1, $this->countBookings($event));
+        $this->expectNoLogEntry();
+
+        $select = $this->zdb->select(\Galette\Core\History::TABLE);
+        $select->where(['action_log' => 'Booking cancelled']);
+        $this->assertCount(1, $this->zdb->execute($select));
+    }
+
+    /**
+     * A booking that is paid while its member cancels it is kept
+     */
+    public function testCancelPaidMeanwhile(): void
+    {
+        $member_one = $this->getMemberOne();
+        $event = $this->insertEvent('Event');
+        $id = $this->insertBooking($event, $member_one->id, ['payment_amount' => 10]);
+        $this->logMember($this->dataAdherentOne());
+
+        $booking = $this->container->make(Booking::class, ['args' => $id]);
+        $this->assertTrue($booking->canCancel($this->login));
+        $this->container->make(Booking::class, ['args' => $id])->markPaid(PaymentType::CASH)->store();
+        $this->assertFalse($booking->cancel());
+        $this->assertSame(1, $this->countBookings($event));
+    }
+
+    /**
+     * Members edit their bookings as long as event is open and booking is not paid; managers are not restricted
+     */
+    public function testOwnerEditsWhileChangeable(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $open = $this->insertEvent('Open event', ['id_group' => $managed->getId()]);
+        $closed = $this->insertEvent('Closed event', ['id_group' => $managed->getId(), 'is_open' => false]);
+        $changeable = $this->insertBooking($open, $member_one->id, ['booking_date' => '2026-01-02']);
+        $frozen = $this->insertBooking($closed, $member_one->id);
+
+        $this->logMember($this->dataAdherentOne());
+        $edit = fn(int $id) => $this->app->handle($this->createRequest('events_booking_edit', ['id' => (string)$id]));
+        $this->assertSame(200, $edit($changeable)->getStatusCode());
+
+        //posted date is ignored
+        $this->app->handle(
+            $this->createRequest('events_storebooking_edit', ['id' => (string)$changeable], 'POST')->withParsedBody([
+                'id'            => (string)$changeable,
+                'event'         => (string)$open,
+                'booking_date'  => '2020-12-25',
+                'number_people' => '4',
+                'save'          => '1'
+            ])
+        );
+        $this->expectFlashData(['success_detected' => ['Booking has been modified.']]);
+        $row = $this->getBookingRow($changeable);
+        $this->assertSame('2026-01-02', $row['booking_date']);
+        $this->assertSame(4, (int)$row['number_people']);
+
+        $this->assertNotSame(200, $edit($frozen)->getStatusCode());
+        $this->expectFlashData(['error_detected' => [_T('You do not have permission for requested URL.')]]);
+        $this->expectLogEntry(Analog::WARNING, 'has tried to edit booking #' . $frozen);
+
+        $body = (string)$this->app->handle($this->createRequest('events_my_bookings'))->getBody();
+        $url = fn(string $route, int $id): string => $this->routeparser->urlFor($route, ['id' => (string)$id]);
+        $this->assertStringContainsString($url('events_booking_edit', $changeable), $body);
+        $this->assertStringContainsString($url('events_cancel_booking', $changeable), $body);
+        $this->assertStringContainsString('Closed event', $body);
+        $this->assertStringNotContainsString($url('events_booking_edit', $frozen), $body);
+        $this->assertStringNotContainsString($url('events_cancel_booking', $frozen), $body);
+        $this->login->logout();
+
+        $this->logMember($this->dataAdherentTwo());
+        $this->assertSame(200, $edit($frozen)->getStatusCode());
+        $this->assertStringNotContainsString(
+            'Closed event',
+            (string)$this->app->handle($this->createRequest('events_my_bookings'))->getBody()
+        );
+    }
+
+    /**
+     * Activities of an event are given to those who can see it
+     */
+    public function testActivitiesOfEvent(): void
+    {
+        $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $event = $this->insertEvent('Event');
+        $dinner = $this->insertActivity('Dinner');
+        $this->linkActivity($event, $dinner);
+        $hidden = $this->insertEvent(
+            'Other group event',
+            ['id_group' => $this->createGroup('Other group', [], [$member_two])->getId()]
+        );
+
+        $this->logMember($this->dataAdherentOne());
+        $get = fn(int $id) => $this->app->handle($this->createRequest('ajax-events_booking_activities', ['id' => (string)$id]));
+        $test_response = $get($event);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('id="activity_' . $dinner . '"', $body);
+        $this->assertStringNotContainsString('<html', $body);
+        $this->assertSame(404, $get($hidden)->getStatusCode());
+        $this->assertSame(404, $get($hidden + 100)->getStatusCode());
     }
 }

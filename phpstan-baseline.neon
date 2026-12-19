@@ -1,7 +1,7 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Cognitive complexity for "GaletteEvents\\Booking\:\:check\(\)" is 56, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteEvents\\Booking\:\:check\(\)" is 52, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteEvents/Booking.php
@@ -137,12 +137,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteEvents/Repository/Events.php
-
-		-
-			message: '#^Function strtotime is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\strtotime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
-			identifier: theCodingMachineSafe.function
-			count: 2
-			path: tests/GaletteEvents/Controllers/Crud/tests/units/BookingsController.php
 
 		-
 			message: '#^Function json_decode is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\json_decode;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'

@@ -154,7 +154,7 @@ class PluginGaletteEvents extends GalettePlugin implements
                             'args' => [
                                 'event' => 'all'
                             ],
-                            'aliases' => ['events_booking_add', 'events_booking_edit']
+                            'aliases' => ['events_booking_add', 'events_booking_edit', 'events_my_bookings']
                         ]
                     ],
                 ]
@@ -226,7 +226,21 @@ class PluginGaletteEvents extends GalettePlugin implements
      */
     public function getMyDashboards(): array
     {
-        return [];
+        //super administrator is not a member
+        if ($this->login->id === null) {
+            return [];
+        }
+
+        return [
+            [
+                'label' => _T("My bookings", "events"),
+                'title' => _T("Events I have booked", "events"),
+                'route' => [
+                    'name' => 'events_my_bookings'
+                ],
+                'icon' => 'calendar'
+            ]
+        ];
     }
 
     /**
