@@ -12,7 +12,9 @@ namespace GaletteEvents\Controllers\Crud\tests\units;
 
 use Analog\Analog;
 use Galette\Tests\GaletteRoutingTestCase;
+use GaletteEvents\Repository\Events;
 use GaletteEvents\tests\EventsFixtures;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Events controller tests
@@ -501,6 +503,48 @@ class EventsController extends GaletteRoutingTestCase
         $body = (string)$this->app->handle($this->createRequest('events_events'))->getBody();
         $this->assertStringContainsString('Public event', $body);
         $this->assertStringContainsString('Other group event', $body);
+    }
+
+    /**
+     * Columns events can be ordered by, default one excepted
+     *
+     * @return array<string, array{int}>
+     */
+    public static function orderProvider(): array
+    {
+        return [
+            'name' => [Events::ORDERBY_NAME],
+            'town' => [Events::ORDERBY_TOWN],
+        ];
+    }
+
+    /**
+     * Events are ordered from columns headers
+     *
+     * @param int $order Column to order by
+     */
+    #[DataProvider('orderProvider')]
+    public function testOrder(int $order): void
+    {
+        $this->logSuperAdmin();
+        //dates are in another order than names and towns
+        $this->insertEvent('Hiking', ['town' => 'Paris', 'begin_date' => date('Y-m-d')]);
+        $this->insertEvent('Climbing', ['town' => 'Lille']);
+
+        $args = ['option' => 'order', 'value' => (string)$order];
+        $orders = [];
+        for ($i = 0; $i < 2; ++$i) {
+            $test_response = $this->app->handle($this->createRequest('events_events', $args));
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->expectNoLogEntry();
+            \Safe\preg_match_all('#/event/edit/\d+">([^<]+)</a>#', (string)$test_response->getBody(), $matches);
+            $orders[] = $matches[1];
+        }
+
+        //descending first, then the other way round when the same header is used again
+        $this->assertSame([['Hiking', 'Climbing'], ['Climbing', 'Hiking']], $orders);
+
+        $this->session->plugin_events_events_filter->reinit();
     }
 
     /**

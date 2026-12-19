@@ -143,6 +143,33 @@ class ActivitiesController extends GaletteRoutingTestCase
     }
 
     /**
+     * Activities are ordered from columns headers
+     */
+    public function testOrder(): void
+    {
+        $this->logSuperAdmin();
+        //ids are in another order than names
+        foreach (['Dinner', 'Breakfast', 'Lodging'] as $name) {
+            $this->insertActivity($name);
+        }
+
+        $args = ['option' => 'order', 'value' => (string)\GaletteEvents\Repository\Activities::ORDERBY_NAME];
+        $orders = [];
+        for ($i = 0; $i < 2; ++$i) {
+            $test_response = $this->app->handle($this->createRequest('events_activities', $args));
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->expectNoLogEntry();
+            \Safe\preg_match_all('#/activity/edit/\d+">([^<]+)</a>#', (string)$test_response->getBody(), $matches);
+            $orders[] = $matches[1];
+        }
+
+        //descending first, then the other way round when the same header is used again
+        $this->assertSame([['Lodging', 'Dinner', 'Breakfast'], ['Breakfast', 'Dinner', 'Lodging']], $orders);
+
+        $this->session->plugin_events_activities_filter->reinit();
+    }
+
+    /**
      * Unknown activities are reported, instead of showing an empty form
      */
     public function testUnknownActivity(): void

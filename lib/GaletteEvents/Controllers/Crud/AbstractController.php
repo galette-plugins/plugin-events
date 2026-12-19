@@ -86,7 +86,8 @@ abstract class AbstractController extends AbstractPluginController
                 $filters->current_page = (int)$value;
                 break;
             case 'order':
-                $filters->orderby = $value;
+                //orders are integers, and compared strictly
+                $filters->orderby = (int)$value;
                 break;
             case 'clear_filter':
                 $filters->reinit();
