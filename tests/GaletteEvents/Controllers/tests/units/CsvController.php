@@ -154,4 +154,29 @@ class CsvController extends GaletteRoutingTestCase
         $this->assertStringContainsString($member_one->email, $this->exportEvent($event));
         $this->expectNoLogEntry();
     }
+
+    /**
+     * Payment state, booking date and comment are exported
+     */
+    public function testExportDetails(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $event = $this->insertEvent('Event');
+        $this->insertBooking($event, $member_one->id, [
+            'is_paid'       => $this->zdb->isPostgres() ? 'true' : 1,
+            'booking_date'  => '2026-02-03',
+            'comment'       => 'Vegetarian'
+        ]);
+        $this->insertBooking($event, $member_two->id, ['booking_date' => '2026-02-04']);
+
+        $this->logSuperAdmin();
+        $lines = explode("\n", trim($this->exportEvent($event)));
+        $this->assertCount(3, $lines);
+        $this->assertStringEndsWith('"PAID";"BOOKING DATE";"COMMENT"', trim($lines[0]));
+        sort($lines);
+        $csv = implode("\n", $lines);
+        $this->assertStringContainsString('"Yes";"2026-02-03";"Vegetarian"', $csv);
+        $this->assertStringContainsString('"No";"2026-02-04";""', $csv);
+    }
 }

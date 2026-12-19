@@ -192,6 +192,19 @@
                 ]) %}
             {% endif %}
 
+            {% if can('member:print') and can('events:bookings', event) %}
+                {% set actions = actions|merge([
+                    {
+                        'label': _T("%1$s: print attendance sheet", "events")|replace({"%1$s": event.getName()}),
+                        'route': {
+                        'name': 'events_event_attendance',
+                            'args': {'id': eid}
+                        },
+                        'icon': 'file pdf grey'
+                    }
+                ]) %}
+            {% endif %}
+
             {% set actions = (actions ?? [])|merge([
                 {
                     'label': _T("%1$s: show bookings", "events")|replace({"%1$s": event.getName()}),

@@ -46,6 +46,8 @@ return new PluginDefinition(
         'events_storeactivity_edit' => 'events:activities',
         'events_remove_activity'    => 'events:activities',
         'events_do_remove_activity' => 'events:activities',
+        'events_event_attendance'   => 'member:print',
+        'events_bookings_attendance' => 'member:print',
         'event_bookings_export'     => 'member:export',
         'events_bookings_export'    => 'member:export',
         'events_calendar'           => 'member',

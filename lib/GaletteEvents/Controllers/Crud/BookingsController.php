@@ -19,6 +19,7 @@ use Galette\Core\Pagination;
 use Galette\Filters\MembersList;
 use GaletteEvents\Filters\BookingsList;
 use GaletteEvents\Booking;
+use GaletteEvents\Controllers\PdfController;
 use GaletteEvents\Event;
 use GaletteEvents\NotFoundException;
 use GaletteEvents\Repository\Bookings;
@@ -47,6 +48,9 @@ use Slim\Psr7\Response;
 )]
 class BookingsController extends AbstractController
 {
+    /** @var list<string> Batch actions, as posted by the bookings list */
+    private const array BATCH_ACTIONS = ['mailing', 'csv', 'csvbooking', 'labels', 'attendance'];
+
     /**
      * Entity name, for session keys and logs
      */
@@ -230,103 +234,83 @@ class BookingsController extends AbstractController
     )]
     public function handleBatch(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = (array)$request->getParsedBody();
         //bookings list, as it was displayed
         $list_url = $this->routeparser->urlFor('events_bookings', ['event' => 'guess']);
 
-        foreach (['mailing', 'csv', 'csvbooking', 'labels'] as $action) {
-            if (isset($post[$action]) && !$this->canBatch($action)) {
-                Analog::log(
-                    'Logged in member ' . $this->login->login
-                    . ' has tried to run "' . $action . '" batch action on bookings'
-                    . ' without the right to do so.',
-                    Analog::WARNING
-                );
-                return $this->redirectWithErrors(
-                    response: $response,
-                    errors: [_T("You do not have permission for requested URL.")],
-                    redirect_url: $this->routeparser->urlFor('events_bookings', ['event' => 'all'])
-                );
-            }
+        $action = array_values(array_intersect(self::BATCH_ACTIONS, array_keys($post)))[0] ?? null;
+        if ($action !== null && !$this->canBatch($action)) {
+            Analog::log(
+                'Logged in member ' . $this->login->login
+                . ' has tried to run "' . $action . '" batch action on bookings'
+                . ' without the right to do so.',
+                Analog::WARNING
+            );
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T("You do not have permission for requested URL.")],
+                redirect_url: $this->routeparser->urlFor('events_bookings', ['event' => 'all'])
+            );
         }
 
-        if (isset($post['entries_sel'])) {
-            $filters = clone $this->getFilters();
+        $filters = clone $this->getFilters();
+        $filters->selected = $post['entries_sel'] ?? [];
 
-            $filters->selected = $post['entries_sel'];
+        //selection is restricted to bookings current logged-in user can list
+        $bookings = $filters->selected === []
+            ? []
+            : $this->factory->make(Bookings::class, ['filters' => $filters])->getList();
 
-            //selection is restricted to bookings current logged-in user can list
-            $bookings = $this->factory->make(Bookings::class, ['filters' => $filters]);
-            $members = [];
-            foreach ($bookings->getList() as $booking) {
-                $members[] = $booking->getMemberId();
-            }
-            if (count($members) === 0) {
-                return $this->redirectWithErrors(
-                    response: $response,
-                    errors: [_T("No booking was selected, please check at least one.", "events")],
-                    redirect_url: $list_url
-                );
-            }
-            $mfilter = new MembersList($this->preferences);
-            $mfilter->selected = $members;
-
-            if (isset($post['mailing'])) {
-                $this->session->members_sendmail_filter = $mfilter;
-                $this->session->redirect_mailing = $this->routeparser->urlFor(
-                    'events_bookings',
-                    [
-                        'event' => $filters->event_filter ?? 'all'
-                    ]
-                );
-                return $response
-                    ->withStatus(301)
-                    ->withHeader('Location', $this->routeparser->urlFor('mailing') . '?mailing_new=true');
-            }
-
-            if (isset($post['csv'])) {
-                $session_var = 'plugin-events-members';
-                $this->session->$session_var = $mfilter;
-                return $response
-                    ->withStatus(307)
-                    ->withHeader(
-                        'Location',
-                        $this->routeparser->urlFor('csv-memberslist') . '?session_var=' . $session_var
-                    );
-            }
-
-            if (isset($post['csvbooking'])) {
-                $session_var = 'plugin-events-bookings';
-                $this->session->$session_var = $filters;
-                return $response
-                    ->withStatus(307)
-                    ->withHeader(
-                        'Location',
-                        $this->routeparser->urlFor('events_bookings_export') . '?session_var=' . $session_var
-                    );
-            }
-
-            if (isset($post['labels'])) {
-                $session_var = 'plugin-events-labels';
-                $this->session->$session_var = $mfilter;
-                return $response
-                    ->withStatus(307)
-                    ->withHeader(
-                        'Location',
-                        $this->routeparser->urlFor('pdf-members-labels') . '?session_var=' . $session_var
-                    );
-            }
-
-            $error = _T("No action was matching.", "events");
-        } else {
-            $error = _T("No booking was selected, please check at least one.", "events");
+        if (count($bookings) === 0 || $action === null) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [
+                    count($bookings) === 0
+                        ? _T("No booking was selected, please check at least one.", "events")
+                        : _T("No action was matching.", "events")
+                ],
+                redirect_url: $list_url
+            );
         }
 
-        return $this->redirectWithErrors(
-            response: $response,
-            errors: [$error],
-            redirect_url: $list_url
-        );
+        return $this->runBatch(response: $response, action: $action, filters: $filters, bookings: $bookings);
+    }
+
+    /**
+     * Run a batch action: selection is stored in session, for the page that handles it
+     *
+     * @param Response       $response PSR Response
+     * @param string         $action   Batch action
+     * @param BookingsList   $filters  Filters, with selected bookings
+     * @param array<Booking> $bookings Selected bookings current logged-in user can list
+     */
+    private function runBatch(Response $response, string $action, BookingsList $filters, array $bookings): Response
+    {
+        $members = new MembersList($this->preferences);
+        $members->selected = array_map(fn(Booking $booking): ?int => $booking->getMemberId(), $bookings);
+
+        if ($action === 'mailing') {
+            $this->session->members_sendmail_filter = $members;
+            $this->session->redirect_mailing = $this->routeparser->urlFor(
+                'events_bookings',
+                ['event' => (string)($filters->event_filter ?? 'all')]
+            );
+            return $response
+                ->withStatus(301)
+                ->withHeader('Location', $this->routeparser->urlFor('mailing') . '?mailing_new=true');
+        }
+
+        [$session_var, $selection, $route] = match ($action) {
+            'csv' => ['plugin-events-members', $members, 'csv-memberslist'],
+            'csvbooking' => ['plugin-events-bookings', $filters, 'events_bookings_export'],
+            'attendance' => [PdfController::SESSION_VAR, $filters, 'events_bookings_attendance'],
+            'labels' => ['plugin-events-labels', $members, 'pdf-members-labels'],
+            default => throw new \LogicException('Unknown batch action ' . $action)
+        };
+        $this->session->$session_var = $selection;
+        return $response
+            ->withStatus(307)
+            ->withHeader('Location', $this->routeparser->urlFor($route) . '?session_var=' . $session_var);
     }
 
     /**
@@ -340,7 +324,7 @@ class BookingsController extends AbstractController
     {
         return $this->accessControl->can(match ($action) {
             'mailing' => 'mailing:send',
-            'labels' => 'member:print',
+            'labels', 'attendance' => 'member:print',
             default => 'member:export'
         });
     }
