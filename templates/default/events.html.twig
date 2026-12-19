@@ -37,6 +37,95 @@
     {% endif %}
 {% endblock %}
 
+{% block search %}
+    <form action="{{ url_for("filter-eventslist") }}" method="post" id="filtre" class="ui form">
+    <div class="ui secondary yellow segment">
+        <div class="four fields">
+            <div class="field">
+                <label for="name_filter">{{ _T("Name or town", "events") }}</label>
+                <input type="text" name="name_filter" id="name_filter" value="{{ filters.name_filter }}"/>
+            </div>
+            <div class="field">
+                <label for="start_date_filter">{{ _T("since") }}</label>
+                <div class="ui calendar" id="events-rangestart">
+                    <div class="ui input left icon">
+                        <i class="calendar icon" aria-hidden="true"></i>
+                        <input placeholder="{{ _T("yyyy-mm-dd format") }}" type="text" name="start_date_filter" id="start_date_filter" maxlength="10" size="10" value="{{ filters.start_date_filter }}"/>
+                    </div>
+                </div>
+            </div>
+            <div class="field">
+                <label for="end_date_filter">{{ _T("until") }}</label>
+                <div class="ui calendar" id="events-rangeend">
+                    <div class="ui input left icon">
+                        <i class="calendar icon" aria-hidden="true"></i>
+                        <input placeholder="{{ _T("yyyy-mm-dd format") }}" type="text" name="end_date_filter" id="end_date_filter" maxlength="10" size="10" value="{{ filters.end_date_filter }}"/>
+                    </div>
+                </div>
+            </div>
+    {% if groups|length %}
+            <div class="field">
+                <label for="group_filter">{{ _T("Group", "events") }}</label>
+                <select name="group_filter" id="group_filter" class="ui search dropdown">
+                    <option value="0">{{ _T("Select a group") }}</option>
+        {% for group in groups %}
+                    <option value="{{ group.getId() }}"{% if filters.group_filter == group.getId() %} selected="selected"{% endif %}>{{ group.getFullName() }}</option>
+        {% endfor %}
+                </select>
+            </div>
+    {% endif %}
+        </div>
+        <div class="three fields">
+    {% set choices = {
+        'period_filter': {
+            'label': _T("Period:", "events"),
+            'values': {
+                (constant('GaletteEvents\\Repository\\Events::FILTER_ANY_PERIOD')): _T("Don't care"),
+                (constant('GaletteEvents\\Repository\\Events::FILTER_UPCOMING')): _T("Upcoming", "events"),
+                (constant('GaletteEvents\\Repository\\Events::FILTER_PAST')): _T("Past", "events")
+            },
+            'current': filters.period_filter
+        },
+        'open_filter': {
+            'label': _T("Bookings:", "events"),
+            'values': {
+                (constant('GaletteEvents\\Repository\\Events::FILTER_DC_OPEN')): _T("Don't care"),
+                (constant('GaletteEvents\\Repository\\Events::FILTER_OPEN')): _T("Open", "events"),
+                (constant('GaletteEvents\\Repository\\Events::FILTER_CLOSED')): _T("Closed", "events")
+            },
+            'current': filters.open_filter
+        }
+    } %}
+    {% for name, choice in choices %}
+            <div class="field">
+                <div class="inline fields" role="radiogroup" aria-labelledby="{{ name }}_label">
+                    <label id="{{ name }}_label">{{ choice.label }}</label>
+        {% for value, label in choice.values %}
+                    <div class="field inline">
+                        <div class="ui radio checkbox">
+                            <input type="radio" name="{{ name }}" id="{{ name }}_{{ value }}" value="{{ value }}"{% if choice.current == value %} checked="checked"{% endif %}>
+                            <label for="{{ name }}_{{ value }}">{{ label }}</label>
+                        </div>
+                    </div>
+        {% endfor %}
+                </div>
+            </div>
+    {% endfor %}
+            <div class="ui right aligned basic fitted segment field flexend">
+                <button type="submit" class="tooltip action ui labeled icon primary button" title="{{ _T('Apply filters') }}" name="filter">
+                    <i class="search icon" aria-hidden="true"></i>
+                    {{ _T('Filter') }}
+                </button>
+                <button type="submit" name="clear_filter" class="ui labeled icon button tooltip" title="{{ _T('Reset all filters to defaults') }}">
+                    <i class="trash alt red icon" aria-hidden="true"></i>
+                    {{ _T('Clear filter') }}
+                </button>
+            </div>
+        </div>
+    </div>
+    </form>
+{% endblock %}
+
 {% block header %}
     {% set columns = [
         {

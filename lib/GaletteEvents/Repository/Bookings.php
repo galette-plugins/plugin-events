@@ -41,6 +41,7 @@ class Bookings extends AbstractRepository
     protected \Galette\Core\Pagination $filters;
 
     private float $sum = 0;
+    private int $people = 0;
 
     public const int ORDERBY_EVENT = 0;
     public const int ORDERBY_MEMBER = 1;
@@ -50,6 +51,7 @@ class Bookings extends AbstractRepository
     public const int FILTER_DC_PAID = 0;
     public const int FILTER_PAID = 1;
     public const int FILTER_NOT_PAID = 2;
+    public const int FILTER_NO_AMOUNT = 3;
 
     /**
      * Constructor
@@ -93,7 +95,7 @@ class Bookings extends AbstractRepository
     {
         try {
             $select = $this->buildSelect();
-            $this->calculateSum($select);
+            $this->calculateTotals($select);
             $this->proceedCount($select);
             $select->order($this->buildOrderClause());
 
@@ -167,15 +169,20 @@ class Bookings extends AbstractRepository
     }
 
     /**
-     * Calculate sum of all selected bookings
+     * Calculate amounts and attendees totals of all selected bookings
      *
      * @param Select $select Original select
      */
-    private function calculateSum(Select $select): void
+    private function calculateTotals(Select $select): void
     {
         $sum_select = clone $select;
-        $sum_select->columns(['sum' => new Expression('SUM(b.payment_amount)')]);
-        $this->sum = round((float)$this->zdb->execute($sum_select)->current()['sum'], 2);
+        $sum_select->columns([
+            'sum'       => new Expression('SUM(b.payment_amount)'),
+            'people'    => new Expression('SUM(COALESCE(b.number_people, 1))')
+        ]);
+        $totals = $this->zdb->execute($sum_select)->current();
+        $this->sum = round((float)$totals['sum'], 2);
+        $this->people = (int)$totals['people'];
     }
 
     /**
@@ -192,6 +199,15 @@ class Bookings extends AbstractRepository
                     break;
                 case self::FILTER_NOT_PAID:
                     $select->where(['b.is_paid' => 0]);
+                    break;
+                case self::FILTER_NO_AMOUNT:
+                    $select->where(new PredicateSet(
+                        [
+                            new Predicate\IsNull('b.payment_amount'),
+                            new Predicate\Operator('b.payment_amount', '=', 0)
+                        ],
+                        PredicateSet::OP_OR
+                    ));
                     break;
                 case self::FILTER_DC_PAID:
                     //nothing to do here.
@@ -211,6 +227,25 @@ class Bookings extends AbstractRepository
 
             if ($this->filters->group_filter !== null) {
                 $select->where(['e.' . Group::PK => $this->filters->group_filter]);
+            }
+
+            if ($this->filters->member_group_filter !== null) {
+                //members of the group and of its direct subgroups, as in members list
+                $members = $this->zdb->select(Group::GROUPSUSERS_TABLE, 'gm');
+                $members->columns([Adherent::PK]);
+                $members->join(
+                    ['gs' => PREFIX_DB . Group::TABLE],
+                    'gs.' . Group::PK . ' = gm.' . Group::PK,
+                    []
+                );
+                $members->where(new PredicateSet(
+                    [
+                        new Predicate\Operator('gs.' . Group::PK, '=', $this->filters->member_group_filter),
+                        new Predicate\Operator('gs.parent_group', '=', $this->filters->member_group_filter)
+                    ],
+                    PredicateSet::OP_OR
+                ));
+                $select->where(new Predicate\In('b.' . Adherent::PK, $members));
             }
 
             $scope = $this->accessControl->getGroupScope('events:bookings', $this->login);
@@ -266,6 +301,14 @@ class Bookings extends AbstractRepository
         };
         $direction = $this->filters->getDirection();
         return array_map(fn(string $column): string => $column . ' ' . $direction, $columns);
+    }
+
+    /**
+     * Get the number of attendees of all selected bookings
+     */
+    public function getPeople(): int
+    {
+        return $this->people;
     }
 
     /**

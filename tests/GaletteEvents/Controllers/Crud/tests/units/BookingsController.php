@@ -447,7 +447,7 @@ class BookingsController extends GaletteRoutingTestCase
 
         $test_response = $batch([$other_booking]);
         $this->assertSame(
-            ['Location' => [$this->routeparser->urlFor('events_events')]],
+            ['Location' => [$this->routeparser->urlFor('events_bookings', ['event' => 'guess'])]],
             $test_response->getHeaders()
         );
         $this->expectFlashData(['error_detected' => [_T('No booking was selected, please check at least one.', 'events')]]);
@@ -796,6 +796,42 @@ class BookingsController extends GaletteRoutingTestCase
         $body = (string)$this->app->handle($this->createRequest('events_booking_edit', ['id' => (string)$booking]))->getBody();
         $this->assertStringContainsString('name="amount" id="amount" value="7" aria-describedby="amount-currency"', $body);
         $this->assertStringContainsString('id="amount-currency">€</div>', $body);
+        $this->expectNoLogEntry();
+    }
+
+    /**
+     * Bookings list shows checked activities, attendees total, and events with their dates
+     */
+    public function testListDetails(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $event = $this->insertEvent(
+            'Yearly event',
+            ['begin_date' => '2030-06-01', 'end_date' => '2030-06-01']
+        );
+        $dinner = $this->insertActivity('Dinner');
+        $hiking = $this->insertActivity('Hiking');
+        $this->linkActivity($event, $dinner);
+        $this->linkActivity($event, $hiking);
+        $booking = $this->insertBooking($event, $member_one->id, ['number_people' => 3]);
+        $this->insertBooking($event, $member_two->id, ['number_people' => 2]);
+        foreach ([$dinner => 1, $hiking => 0] as $activity => $checked) {
+            $insert = $this->zdb->insert(EVENTS_PREFIX . 'activitiesbookings');
+            $insert->values([
+                \GaletteEvents\Booking::PK  => $booking,
+                \GaletteEvents\Activity::PK => $activity,
+                'checked'                   => $checked
+            ]);
+            $this->zdb->execute($insert);
+        }
+
+        $this->logSuperAdmin();
+        $body = (string)$this->app->handle($this->createRequest('events_bookings', ['event' => 'all']))->getBody();
+        $this->assertStringContainsString('>Yearly event (2030-06-01)</option>', $body);
+        $this->assertMatchesRegularExpression('/data-col-label="Activities">\s*Dinner\s*<\/td>/', $body);
+        $this->assertStringNotContainsString('Hiking', $body);
+        $this->assertMatchesRegularExpression('/Attendees: 5\s/', $body);
         $this->expectNoLogEntry();
     }
 }

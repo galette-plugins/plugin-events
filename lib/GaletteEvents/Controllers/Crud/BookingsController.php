@@ -213,7 +213,7 @@ class BookingsController extends AbstractController
      */
     protected function applyPostedFilters(Pagination $filters, array $post): void
     {
-        foreach (['paid_filter', 'payment_type_filter', 'event_filter', 'group_filter'] as $name) {
+        foreach (['paid_filter', 'payment_type_filter', 'event_filter', 'group_filter', 'member_group_filter'] as $name) {
             if (isset($post[$name])) {
                 $filters->$name = $post[$name];
             }
@@ -231,6 +231,8 @@ class BookingsController extends AbstractController
     public function handleBatch(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
+        //bookings list, as it was displayed
+        $list_url = $this->routeparser->urlFor('events_bookings', ['event' => 'guess']);
 
         foreach (['mailing', 'csv', 'csvbooking', 'labels'] as $action) {
             if (isset($post[$action]) && !$this->canBatch($action)) {
@@ -263,7 +265,7 @@ class BookingsController extends AbstractController
                 return $this->redirectWithErrors(
                     response: $response,
                     errors: [_T("No booking was selected, please check at least one.", "events")],
-                    redirect_url: $this->routeparser->urlFor('events_events')
+                    redirect_url: $list_url
                 );
             }
             $mfilter = new MembersList($this->preferences);
@@ -323,7 +325,7 @@ class BookingsController extends AbstractController
         return $this->redirectWithErrors(
             response: $response,
             errors: [$error],
-            redirect_url: $this->routeparser->urlFor('events_events')
+            redirect_url: $list_url
         );
     }
 
