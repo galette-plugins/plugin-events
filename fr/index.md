@@ -1,65 +1,81 @@
 ---
 title: Galette Events
-description: Les adhérents voient ce qui se prépare, vous savez qui participe
+description: Members see what is coming up, you know who is taking part
 ---
 
-Sorties, repas, stages, réunions : mettez-les au calendrier de l'association. Les
-adhérents réservent en ligne, et la liste des participants est toujours à jour.
+Walks, dinners, courses, meetings: put them in the calendar of your association.
+Members book online, and the list of attendees is always up to date.
 
-![Le calendrier de janvier d'un club de randonnée, avec des sorties, un stage, une réunion et un week-end en raquettes](images/home/calendar.png)
+![The calendar of a hiking club for January, with walks, a course, a meeting and
+a snowshoe weekend](images/home/calendar.png)
 
-## Toute la saison d'un coup d'œil
+## The whole season at a glance
 
-* **Un calendrier facile à lire** Par mois, ou en liste pour le jour, la semaine ou le mois, avec une couleur par évènement.
-* **Le détail en un clic** Les dates, le lieu, ce qui est prévu, et combien de personnes viennent déjà.
-* **Tout ne concerne pas tout le monde** La réunion du bureau n'est visible que du bureau, l'entraînement que de son groupe.
+* **A calendar everyone can read** By month, or as a list for the day, the week
+  or the month, with one colour for each event.
+* **Details in one click** Dates, place, what is planned, and how many people
+  are already coming.
+* **Some events are not for everyone** The committee meeting is shown to the
+  committee only, the training to its group.
 
-![Une balade au bord du lac : date, lieu, 15 participants, repas et covoiturage proposés, et un bouton pour réserver](images/home/event-details.png)
+![A walk by the lake: date, place, 15 attendees, lunch and carpool on offer, and
+a button to book](images/home/event-details.png)
 
-## Les adhérents réservent eux-mêmes
+## Members book on their own
 
-* **Seuls ou en famille** Ils indiquent combien ils seront, et peuvent vous laisser un message.
-* **Avec ce qu'il leur faut** Un repas, un lit, une place en voiture : vous choisissez ce qui est proposé, et ce qui est obligatoire.
-* **Jusqu'à ce que vous disiez stop** Fermez les réservations quand c'est complet. Elles se ferment aussi toutes seules une fois la date passée.
+* **Alone or with family** They say how many people are coming, and can leave
+  you a message.
+* **With what they need** Lunch, a bed, a seat in a car: you choose what is on
+  offer, and what is required.
+* **Until you say stop** Close the bookings when you are full. They also close
+  by themselves once the date has passed.
 
-![La réservation d'un week-end en raquettes : deux personnes, avec l'hébergement et le covoiturage](images/home/booking.png)
+![The booking form of a snowshoe weekend: two people, with the overnight stay
+and the carpool](images/home/booking.png)
 
-## Vous savez qui vient, et qui a payé
+## You know who is coming, and who has paid
 
-* **Les paiements sautent aux yeux** En vert, c'est payé ; en rouge, non. Notez le montant et le moyen de paiement de chaque réservation.
-* **Écrivez aux participants** Le lieu de rendez-vous change ? Sélectionnez-les, et envoyez un seul courriel.
-* **Partez avec la liste** Exportez-la pour un tableur, ou imprimez des étiquettes.
+* **Payments stand out** Green is paid, red is not. Record the amount and the
+  means of payment for each booking.
+* **Write to attendees** A change of meeting point? Select them, and send one
+  email.
+* **Leave with the list** Export it for a spreadsheet, or print labels.
 
-![Les réservations du week-end, en vert quand elles sont payées et en rouge quand elles ne le sont pas](images/home/bookings.png)
+![The bookings of the weekend, in green when they are paid and in red when they
+are not](images/home/bookings.png)
 
-## Qu'allez-vous organiser ?
+## What will you organise?
 
-### Une sortie à la journée
+### A day out
 
-Repas et covoiturage au choix : vous savez combien de repas commander, et qui
-cherche une place.
+Lunch and carpool on offer: you know how many meals to order, and who needs a
+seat.
 
-### Un week-end
+### A weekend away
 
-L'hébergement est obligatoire, la visite guidée au choix de chacun.
+The overnight stay is required, the guided tour is up to each member.
 
-### Une réunion
+### A meeting
 
-Pour un seul groupe. Les autres ne la voient pas.
+For one group only. The others do not see it.
 
-## Bientôt : vos évènements ouverts à tous
+## Coming next: open your events to everyone
 
-La version 2.4 est en préparation, pour Galette 1.4.
+Version 2.4 is in preparation, for Galette 1.4.
 
-* **Une page publique** Choisissez les évènements à annoncer, les visiteurs les trouvent sans compte. Les réservations n'y sont jamais affichées.
-* **Dans l'agenda du téléphone** On s'abonne une fois, et les évènements s'y affichent avec leurs changements.
-* **Des heures de début et de fin** Pour les évènements qui ne durent pas toute la journée.
+* **A public page** Choose the events to announce, and visitors find them
+  without an account. Bookings are never shown there.
+* **In the calendar of your phone** Subscribe once, and events appear there with
+  their changes.
+* **Start and end times** For the events that do not last all day.
 
-![La future page publique, avec les dates, les lieux et les résumés des prochains évènements](images/home/public-events.png)
+![The future public page, with the dates, places and summaries of the next
+events](images/home/public-events.png)
 
-## Prêt pour le prochain évènement ?
+## Ready for your next event?
 
-Le plugin est libre et gratuit, et maintenu par l'équipe Galette. Téléchargez-le
-avec le bouton en haut de cette page, puis suivez la documentation.
+The plugin is free and open source, and maintained by the Galette team. Download
+it with the button at the top of this page, then follow the documentation.
 
-**[Lire la documentation](documentation.html)** [Poser une question](https://github.com/galette-plugins/plugin-events/issues)
+**[Read the documentation](documentation.html)** [Ask a
+question](https://github.com/galette-plugins/plugin-events/issues)
