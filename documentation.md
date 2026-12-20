@@ -123,11 +123,11 @@ From Events list, you can edit, duplicate or remove entries, access to booking l
 
 #### Event page
 
-Click on the name of an event, in the list or in the calendar, to open its page: dates, place, price, activities, places left, and your own booking.
+Click on the name of an event in the list to open its page: dates, place, price, activities, places left, and your own booking. From the calendar, click on the event, then on **See event**.
 
 ![The page of an event](images/event_page.png)
 
-Those who manage the event also get the number of attendees, the payments, and links to every action.
+Those who manage the event also get the number of attendees and the payments; the menu next to the **Edit** button holds the other actions.
 
 ### Calendar
 
