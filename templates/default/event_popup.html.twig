@@ -4,7 +4,11 @@
  # SPDX-License-Identifier: GPL-3.0-or-later
  #}
 
-{# Short presentation of an event, when hovering it in the calendar #}
+{#
+ # Short presentation of an event, when hovering it in calendars.
+ #
+ # - restricted: true to add what only logged-in members can see: places left, and their booking.
+ #}
 <div class="header">{{ event.getName() }}</div>
 <div class="content">
     <div class="ui list">
@@ -18,12 +22,14 @@
             <div class="content">{{ event.getLocation() }}</div>
         </div>
 {% endif %}
+{% if restricted ?? false %}
         <div class="item">{% include "@PluginGaletteEvents/event_state.html.twig" with {event: event, places_left: places_left} only %}</div>
 {% if booking %}
         <div class="item">
             <i class="check circle green icon" aria-hidden="true"></i>
             <div class="content">{{ _T("You have booked this event", "events") }}</div>
         </div>
+{% endif %}
 {% endif %}
     </div>
 </div>

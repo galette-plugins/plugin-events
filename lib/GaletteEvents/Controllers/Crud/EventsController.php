@@ -425,6 +425,7 @@ class EventsController extends AbstractController
                 'backgroundColor'   => $event->getColor(),
                 'borderColor'       => $event->getColor(),
                 'textColor'         => $event->getForegroundColor(),
+                'popup'             => $this->view->fetch($this->getTemplate('event_popup'), ['event' => $event]),
             ] + $event->getCalendarBounds();
         }
 
@@ -606,11 +607,16 @@ class EventsController extends AbstractController
         //only those who manage the event get figures
         unset($row['attendees'], $row['paid_attendees']);
 
-        $data = ['event' => $event, 'booking' => $booking, 'places_left' => $places_left];
+        $data = [
+            'event'         => $event,
+            'booking'       => $booking,
+            'places_left'   => $places_left,
+            'restricted'    => true
+        ];
         $row['popup'] = $this->view->fetch($this->getTemplate('event_popup'), $data);
         $row['description'] = $this->view->fetch(
             $this->getTemplate('event_details'),
-            $data + ['restricted' => true, 'attendees' => $attendees]
+            $data + ['attendees' => $attendees]
         );
 
         $id = (string)$event->getId();

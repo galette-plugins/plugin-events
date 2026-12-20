@@ -64,6 +64,24 @@ test.describe('Public events', () => {
     await expect(page.locator('#feed_url')).toHaveValue(/\/plugins\/events\/public\/events\.ics$/);
   });
 
+  test('Public calendar presents events when hovering them', async ({ page }) => {
+    await page.goto('/plugins/events/public/events');
+    await page.locator('#events_views [data-view="calendar"]').click();
+    const options = JSON.parse((await page.locator('#calendar_options').textContent()) ?? '{}');
+    const title: string = options.events[0].title;
+    //first event may not be this month: go to it
+    const event = page.locator('#calendar').getByText(title).first();
+    for (let month = 0; month < 12 && !(await event.isVisible()); month++) {
+      await page.locator('#calendar button:has(svg)').last().click();
+    }
+
+    await event.hover();
+    const popup = page.locator('.ui.popup.visible');
+    await expect(popup.locator('.header')).toHaveText(title);
+    await event.click();
+    await expect(page.locator('#public_event > .header')).toHaveText(title);
+  });
+
   test('Anonymous visitors can subscribe to public events', async ({ browser, request }) => {
     await setVisibility(browser, PUBLIC_PAGES_VISIBILITY.PUBLIC);
 

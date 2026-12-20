@@ -921,7 +921,14 @@ class EventsController extends GaletteRoutingTestCase
     {
         $public = $this->insertEvent(
             'Public event',
-            ['is_public' => true, 'begin_date' => '2031-03-14', 'end_date' => '2031-03-14', 'comment' => "First line\nSecond <b>line</b>"]
+            [
+                'is_public'     => true,
+                'begin_date'    => '2031-03-14',
+                'end_date'      => '2031-03-14',
+                'comment'       => "First line\nSecond <b>line</b>",
+                'town'          => '<b>Lille</b>',
+                'capacity'      => 5
+            ]
         );
         $this->insertEvent('Summed up event', ['is_public' => true, 'summary' => 'Short <i>presentation</i>']);
         $members = $this->insertEvent('Members event');
@@ -939,6 +946,14 @@ class EventsController extends GaletteRoutingTestCase
         //list shows the summary, or the beginning of the comment
         $this->assertStringContainsString('<p>Short &lt;i&gt;presentation&lt;/i&gt;</p>', $body);
         $this->assertStringContainsString('<p>First line Second &lt;b&gt;line&lt;/b&gt;</p>', $body);
+        //calendar popup is escaped, and tells visitors nothing about bookings
+        $template = $this->container->get(\Slim\Views\Twig::class)->fetch(
+            '@PluginGaletteEvents/event_popup.html.twig',
+            ['event' => $this->container->make(\GaletteEvents\Event::class, ['args' => $public])]
+        );
+        $this->assertStringContainsString('&lt;b&gt;Lille&lt;/b&gt;', $template);
+        $this->assertStringNotContainsString('places left', $template);
+        $this->assertStringNotContainsString('Event is open', $template);
         //events are grouped by month
         $this->assertStringContainsString('<h2 class="ui small dividing header public-events-month">March 2031</h2>', $body);
         $this->assertStringContainsString(
