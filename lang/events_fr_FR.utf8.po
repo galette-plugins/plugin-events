@@ -43,7 +43,7 @@ msgstr "L'évènement est requis"
 
 #: ../lib/GaletteEvents/Booking.php:123
 msgid "This event cannot be booked."
-msgstr "Cet événement ne peut pas être réservé."
+msgstr "Cet évènement ne peut pas être réservé."
 
 #: ../lib/GaletteEvents/Booking.php:147
 msgid "Amount must be a number."
@@ -60,7 +60,7 @@ msgstr "L'adhérent est requis"
 #: ../lib/GaletteEvents/Booking.php:187
 msgid "You can only book other members on events of groups you manage."
 msgstr ""
-"Vous ne pouvez réserver d'autres membres que sur les événements des groupes "
+"Vous ne pouvez réserver d'autres membres que sur les évènements des groupes "
 "que vous gérez."
 
 #: ../lib/GaletteEvents/Booking.php:197
@@ -383,11 +383,11 @@ msgid_plural ""
 "Group \"%1$s\" is used by %2$s events, it cannot be deleted. Remove the "
 "events or change their group first."
 msgstr[0] ""
-"Le groupe \"%1$s\" est utilisé par %2$s événement, il ne peut pas être "
-"supprimé. Supprimez l'événement ou modifiez son groupe d'abord."
+"Le groupe \"%1$s\" est utilisé par %2$s évènement, il ne peut pas être "
+"supprimé. Supprimez l'évènement ou modifiez son groupe d'abord."
 msgstr[1] ""
-"Le groupe \"%1$s\" est utilisé par %2$s événements, il ne peut pas être "
-"supprimé. Supprimez les événements ou modifiez leur groupe d'abord."
+"Le groupe \"%1$s\" est utilisé par %2$s évènements, il ne peut pas être "
+"supprimé. Supprimez les évènements ou modifiez leur groupe d'abord."
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:76
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:172
