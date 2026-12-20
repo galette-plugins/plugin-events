@@ -84,8 +84,8 @@ Končni čas brez začetnega časa ni dovoljen. **Prikaz kot** med vnašanjem
 prikazuje časovno obdobje tako, kot bo vidno na seznamih, v koledarju in na
 javnih straneh.
 
-> **Note** — Times, summary and the "Who can see it" choice appeared in version
-> 3.0.0.
+> **Opomba** — Časi, povzetek in izbira »Kdo lahko vidi« so se pojavili v
+> različici 3.0.0.
 
 V razdelku **Kdo lahko to vidi** določite, kdo ima dostop do dogodka:
 
@@ -141,7 +141,7 @@ Dogodke lahko dodate v koledarske aplikacije, kot so Thunderbird, Google
 Koledar, Outlook ali koledar na vašem telefonu, z uporabo formata iCalendar
 (datoteke `.ics`).
 
-> **Note** — Added in version 3.0.0.
+> **Opomba** — Dodano v različici 3.0.0.
 
 #### Prenesi dogodek
 
@@ -230,7 +230,7 @@ poštnega mehanizma Galette.
 Dogodke je mogoče prikazati osebam, ki niso prijavljene – na javni strani, prek
 naročnine na koledarske aplikacije, ki ne zahteva uporabniškega računa.
 
-> **Note** — Added in version 3.0.0.
+> **Opomba** — Dodano v različici 3.0.0.
 
 Če želite dogodek objaviti, v obrazcu v razdelku **Kdo ga lahko vidi** izberite
 možnost **Javno**. Javni so lahko le dogodki, ki niso omejeni na določeno
