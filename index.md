@@ -47,15 +47,15 @@ The overnight stay is required, the guided tour is up to each member.
 
 For one group only. The others do not see it.
 
-## Coming next: open your events to everyone
+## Open your events to everyone
 
-Version 3.0 is in preparation, for Galette 1.4.
+New in version 3.0, for Galette 1.4.
 
 * **A public page** Choose the events to announce, and visitors find them without an account. Bookings are never shown there.
 * **In the calendar of your phone** Subscribe once, and events appear there with their changes.
 * **Start and end times** For the events that do not last all day.
 
-![The future public page, with the dates, places and summaries of the next events](images/home/public-events.png)
+![The public page, with the dates, places and summaries of the next events](images/home/public-events.png)
 
 ## Ready for your next event?
 
