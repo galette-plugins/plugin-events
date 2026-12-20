@@ -24,6 +24,14 @@ test.describe('Calendar', () => {
     //no bundle, no calendar: the plugin JavaScript has to be built
     const calendar = page.locator('#calendar');
     await expect(calendar.getByRole('heading')).toBeVisible();
-    await expect(calendar.getByText(events[0].title).first()).toBeVisible();
+    const event = calendar.getByText(events[0].title).first();
+    await expect(event).toBeVisible();
+
+    //a click opens the event window, which leads to its page
+    await event.click();
+    const modal = page.locator('#calendar_event');
+    await expect(modal.locator('> .header')).toHaveText(events[0].title);
+    await modal.locator('[data-action="show"]').click();
+    await expect(page).toHaveURL(/\/plugins\/events\/event\/\d+$/);
   });
 });

@@ -49,8 +49,6 @@ class Events extends AbstractRepository
     public const int FILTER_OPEN = 1;
     public const int FILTER_CLOSED = 2;
 
-    /** Item of the description shown in calendar: label, and value */
-    private const string DESCRIPTION_ITEM = '<li><strong>%1$s</strong> %2$s</li>';
 
     public const int FILTER_ANY_PERIOD = 0;
     public const int FILTER_UPCOMING = 1;
@@ -179,39 +177,8 @@ class Events extends AbstractRepository
 
                     $row['period'] = $event->getPeriod();
 
-                    //extended description
-                    $row['begin_date_fmt'] = $this->formatDate($event->getBeginDate(), $event->getBeginTime());
-                    $row['end_date_fmt'] = $this->formatDate($event->getEndDate(), $event->getEndTime());
-                    $description = $this->describe($event, $row['begin_date_fmt'], $row['end_date_fmt']);
-
-                    $total_attendees = $attendees[$event->getId()]['total'] ?? 0;
-                    $paid_attendees = $attendees[$event->getId()]['paid'] ?? 0;
-
-                    $attendees_str = $total_attendees;
-                    if ($total_attendees) {
-                        //TRANS: %1$s is the number of paid attendees
-                        $attendees_str .= ' (' . sprintf(_T('%1$s paid', 'events'), $paid_attendees) . ')';
-                    }
-
-                    $description .= sprintf(
-                        self::DESCRIPTION_ITEM,
-                        _T("Attendees:", "events"),
-                        $attendees_str
-                    );
-
-                    $description .= '</ul>';
-
-                    $activities = $event->getActivities();
-                    if (count($activities)) {
-                        $description .= '<h4>' . _T('Activities', 'events') . '</h4>';
-                        $description .= '<ul class="ui bulleted list">';
-                        foreach ($activities as $activity) {
-                            $description .= '<li>' . $this->escape($activity['activity']->getName()) . '</li>';
-                        }
-                        $description .= '</ul>';
-                    }
-
-                    $row['description'] = $description;
+                    $row['attendees'] = $attendees[$event->getId()]['total'] ?? 0;
+                    $row['paid_attendees'] = $attendees[$event->getId()]['paid'] ?? 0;
 
                     $events[] = $row;
                 }
@@ -315,30 +282,6 @@ class Events extends AbstractRepository
             ],
             PredicateSet::OP_OR
         );
-    }
-
-    /**
-     * Describe an event, as HTML, for the calendar
-     *
-     * @param Event  $event Event
-     * @param string $begin Formatted begin date
-     * @param string $end   Formatted end date
-     */
-    private function describe(Event $event, string $begin, string $end): string
-    {
-        $description = '<h4>';
-        $description .= _T('Event information', 'events');
-        $description .= '</h4>';
-        $description .= '<ul class="ui bulleted list">';
-        $description .= sprintf(self::DESCRIPTION_ITEM, _T("Start date:", "events"), $begin);
-        $description .= sprintf(self::DESCRIPTION_ITEM, _T("End date:", "events"), $end);
-        if ($event->getLocation() !== '') {
-            $description .= sprintf(self::DESCRIPTION_ITEM, _T("Location:", "events"), $this->escape($event->getLocation()));
-        }
-        if ($comment = $event->getComment()) {
-            $description .= sprintf(self::DESCRIPTION_ITEM, _T("Comment:", "events"), $this->escape($comment));
-        }
-        return $description;
     }
 
     /**
@@ -485,27 +428,6 @@ class Events extends AbstractRepository
             }
         }
         return $attendees;
-    }
-
-    /**
-     * Format a date for the calendar
-     *
-     * @param string $date Date, as Y-m-d
-     */
-    private function formatDate(string $date, ?string $time = null): string
-    {
-        $formatted = (new \DateTime($date))->format(__('Y-m-d'));
-        return $time === null ? $formatted : $formatted . ' ' . $time;
-    }
-
-    /**
-     * Escape a value typed by users for the calendar HTML description
-     *
-     * @param string $value Value to escape
-     */
-    private function escape(string $value): string
-    {
-        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
     /**

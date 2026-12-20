@@ -6,6 +6,7 @@
 - Export payment state, booking date and comment of bookings
 - Mark selected bookings as paid
 - Event page, linked from lists, calendars and news
+- Calendar popup is shorter, and its window shows places left, own booking, and only the actions that are possible
 - Members cancel their bookings, and edit them, as long as event is open and booking is not paid
 - "My bookings" page, from the dashboard
 - Booking form: activities follow the chosen event without reloading the page; members no longer choose booking date

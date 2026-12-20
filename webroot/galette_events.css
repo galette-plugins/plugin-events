@@ -160,16 +160,6 @@
     opacity: 1;
 }
 
-.event-details .content a {
-    text-decoration: underline;
-}
-
-.event-details {
-    margin-bottom: 1em;
-}
-
-/* calendar window: its title links to the event page */
-#calendar_event .header a {
-    color: inherit;
+.event-details td a {
     text-decoration: underline;
 }

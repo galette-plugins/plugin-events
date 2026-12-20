@@ -127,22 +127,10 @@ parameters:
 			path: lib/GaletteEvents/PluginGaletteEvents.php
 
 		-
-			message: '#^Class DateTime is unsafe to use\. Its methods can return FALSE instead of throwing an exception\. Please add ''use Safe\\DateTime;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
-			identifier: theCodingMachineSafe.class
-			count: 1
-			path: lib/GaletteEvents/Repository/Events.php
-
-		-
-			message: '#^Cognitive complexity for "GaletteEvents\\Repository\\Events\:\:getList\(\)" is 36, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteEvents\\Repository\\Events\:\:getList\(\)" is 26, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteEvents/Repository/Events.php
-
-		-
-			message: '#^Function json_decode is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\json_decode;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'
-			identifier: theCodingMachineSafe.function
-			count: 6
-			path: tests/GaletteEvents/Controllers/Crud/tests/units/EventsController.php
 
 		-
 			message: '#^Function preg_match is unsafe to use\. It can return FALSE instead of throwing an exception\. Please add ''use function Safe\\preg_match;'' at the beginning of the file to use the variant provided by the ''thecodingmachine/safe'' library\.$#'

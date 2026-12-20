@@ -1,0 +1,23 @@
+{#
+ # This file is part of Galette Events plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2018-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# Can the event be booked: open or closed, places left, and deadline #}
+{% if not event.isOpen() %}
+<i class="lock red icon" aria-hidden="true"></i>
+<span class="content">{{ _T("Event is closed", "events") }}</span>
+{% elseif places_left is same as(0) %}
+<i class="ban red icon" aria-hidden="true"></i>
+<span class="content">{{ _T("Event is full", "events") }}</span>
+{% else %}
+<i class="lock open green icon" aria-hidden="true"></i>
+<span class="content">
+    {{ places_left is null ? _T("Event is open", "events") : _Tn("%1$s place left out of %2$s", "%1$s places left out of %2$s", places_left, "events")|replace({"%1$s": places_left, "%2$s": event.getCapacity()}) }}
+    {% if event.getBookingDeadline() %}
+    <br/>
+    {{ _T("Bookings are possible until %1$s", "events")|replace({"%1$s": event.getBookingDeadline()|date(_T("Y-m-d"))}) }}
+    {% endif %}
+</span>
+{% endif %}

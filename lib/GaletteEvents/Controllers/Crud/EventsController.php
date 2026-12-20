@@ -556,21 +556,82 @@ class EventsController extends AbstractController
         $events = $this->factory->make(Events::class, ['filters' => $filters]);
         $list = $events->getList(bookable: false, fullcalendar: true);
 
-        //links of the event modal
+        $mine = $this->getOwnBookings();
         foreach ($list as $row) {
-            if (!$row instanceof ArrayObject) {
-                continue;
+            if ($row instanceof ArrayObject) {
+                $this->completeCalendarRow($row, $mine[(int)$row[Event::PK]] ?? null);
             }
-            $id = (string)$row[Event::PK];
-            if ($row['can_edit']) {
-                $row['edit_url'] = $this->routeparser->urlFor('events_event_edit', ['id' => $id]);
-            }
-            $row['show_url'] = $this->routeparser->urlFor('events_event_show', ['id' => $id]);
-            $row['booking_url'] = $this->routeparser->urlFor('events_booking_add') . '?event=' . $id;
-            $row['ics_url'] = $this->routeparser->urlFor('events_event_ics', ['id' => $id]);
         }
 
         return $this->withJson($response, $list);
+    }
+
+    /**
+     * Get bookings of the current member, by event
+     *
+     * @return array<int, Booking>
+     */
+    private function getOwnBookings(): array
+    {
+        $mine = [];
+        if ($this->login->id) {
+            foreach ($this->factory->make(Bookings::class)->getMemberBookings($this->login->id) as $booking) {
+                $mine[(int)$booking->getEventId()] = $booking;
+            }
+        }
+        return $mine;
+    }
+
+    /**
+     * Add what the calendar displays to an event: popup, window, and links current user can use
+     *
+     * @param ArrayObject<string, mixed> $row     Event, as listed for the calendar
+     * @param ?Booking                   $booking Booking of the current member
+     */
+    private function completeCalendarRow(ArrayObject $row, ?Booking $booking): void
+    {
+        $event = $this->factory->make(Event::class, ['args' => (int)$row[Event::PK]]);
+        $manage = $this->accessControl->can('events:bookings', $event);
+        $capacity = $event->getCapacity();
+        $places_left = $capacity === null ? null : max(0, $capacity - $row['attendees']);
+
+        $attendees = null;
+        if ($manage) {
+            $attendees = (string)$row['attendees'];
+            if ($row['attendees'] > 0) {
+                //TRANS: %1$s is the number of paid attendees
+                $attendees .= ' (' . sprintf(_T('%1$s paid', 'events'), $row['paid_attendees']) . ')';
+            }
+        }
+        //only those who manage the event get figures
+        unset($row['attendees'], $row['paid_attendees']);
+
+        $data = ['event' => $event, 'booking' => $booking, 'places_left' => $places_left];
+        $row['popup'] = $this->view->fetch($this->getTemplate('event_popup'), $data);
+        $row['description'] = $this->view->fetch(
+            $this->getTemplate('event_details'),
+            $data + ['restricted' => true, 'attendees' => $attendees]
+        );
+
+        $id = (string)$event->getId();
+        $row['show_url'] = $this->routeparser->urlFor('events_event_show', ['id' => $id]);
+        if ($row['can_edit']) {
+            $row['edit_url'] = $this->routeparser->urlFor('events_event_edit', ['id' => $id]);
+        }
+
+        $add_url = $this->routeparser->urlFor('events_booking_add') . '?event=' . $id;
+        if ($manage) {
+            $row['booking_url'] = $add_url;
+            $row['booking_label'] = _T('New booking', 'events');
+        } elseif ($booking !== null) {
+            if ($booking->canEdit($this->login)) {
+                $row['booking_url'] = $this->routeparser->urlFor('events_booking_edit', ['id' => (string)$booking->getId()]);
+                $row['booking_label'] = _T('Edit my booking', 'events');
+            }
+        } elseif ($places_left !== 0 && $this->factory->make(Booking::class)->canBook($event)) {
+            $row['booking_url'] = $add_url;
+            $row['booking_label'] = _T('Book', 'events');
+        }
     }
 
     /**

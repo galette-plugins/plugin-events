@@ -1,0 +1,29 @@
+{#
+ # This file is part of Galette Events plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2018-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# Short presentation of an event, when hovering it in the calendar #}
+<div class="header">{{ event.getName() }}</div>
+<div class="content">
+    <div class="ui list">
+        <div class="item">
+            <i class="clock outline icon" aria-hidden="true"></i>
+            <div class="content">{{ event.getPeriod() }}</div>
+        </div>
+{% if event.getLocation() is not empty %}
+        <div class="item">
+            <i class="map marker alternate icon" aria-hidden="true"></i>
+            <div class="content">{{ event.getLocation() }}</div>
+        </div>
+{% endif %}
+        <div class="item">{% include "@PluginGaletteEvents/event_state.html.twig" with {event: event, places_left: places_left} only %}</div>
+{% if booking %}
+        <div class="item">
+            <i class="check circle green icon" aria-hidden="true"></i>
+            <div class="content">{{ _T("You have booked this event", "events") }}</div>
+        </div>
+{% endif %}
+    </div>
+</div>
