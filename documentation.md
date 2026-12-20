@@ -135,7 +135,7 @@ The `Calendar` entry of the menu displays the events you can see, by month or as
 
 ![An event in the calendar](images/calendar_event.png)
 
-From there, you can edit the event (if you are allowed to), add a new booking, or download the event.
+From there, you can open the event page, edit the event (if you are allowed to), and book it or edit your booking, as long as it is possible.
 
 ### Calendar applications
 
