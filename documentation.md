@@ -145,7 +145,7 @@ Events can be added to calendar applications, such as Thunderbird, Google Calend
 
 #### Download an event
 
-Use the download icon of the events list, or the **Download** button of the event details in the calendar. You get a `.ics` file to open or import in your calendar application. It contains the dates and times of the event, its location, its comment, the activities it offers, and a link to book it.
+Use the download icon of the events list, or **Add to my calendar** on the event page. You get a `.ics` file to open or import in your calendar application. It contains the dates and times of the event, its location, its comment, the activities it offers, and a link to book it.
 
 A downloaded event is a copy: it will not change in your calendar application if the event is changed in Galette. Download it again, or subscribe instead.
 
