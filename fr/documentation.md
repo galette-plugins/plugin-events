@@ -238,7 +238,7 @@ Vous pouvez filtrer la liste des réservations par évènement, type ou statut d
 paiement. Vous pouvez envoyer des mailings aux membres qui ont réservé, en
 utilisant le mécanisme de mailing de Galette.
 
-### Évènements publics
+### Évènements publics {#public-events}
 
 Les évènements peuvent être montrés aux personnes qui ne sont pas connectées,
 sur une page publique, avec un abonnement pour les applications d'agenda qui ne
