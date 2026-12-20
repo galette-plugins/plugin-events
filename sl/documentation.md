@@ -225,7 +225,7 @@ Seznam rezervacij lahko filtrirate po dogodku, vrsti plačila ali statusu
 plačila. Nato lahko rezerviranim članom pošljete pošto z uporabo standardnega
 poštnega mehanizma Galette.
 
-### Javni dogodki
+### Javni dogodki {#public-events}
 
 Dogodke je mogoče prikazati osebam, ki niso prijavljene – na javni strani, prek
 naročnine na koledarske aplikacije, ki ne zahteva uporabniškega računa.
