@@ -61,7 +61,7 @@ For one group only. The others do not see it.
 
 ## Coming next: open your events to everyone
 
-Version 2.4 is in preparation, for Galette 1.4.
+Version 3.0 is in preparation, for Galette 1.4.
 
 * **A public page** Choose the events to announce, and visitors find them
   without an account. Bookings are never shown there.
