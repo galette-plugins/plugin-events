@@ -66,7 +66,7 @@ The **When** part sets the dates and times of the event. Check **All day** for a
 
 An end time without begin time is refused. **Displayed as** shows, while you type, the period as it will appear in lists, in the calendar and on public pages.
 
-> **Note** — Times, summary and the "Who can see it" choice appeared in version 2.4.0.
+> **Note** — Times, summary and the "Who can see it" choice appeared in version 3.0.0.
 
 The **Who can see it** part sets who has access to the event:
 
@@ -106,7 +106,7 @@ From there, you can edit the event (if you are allowed to), add a new booking, o
 
 Events can be added to calendar applications, such as Thunderbird, Google Calendar, Outlook or the calendar of your phone, using the iCalendar format (`.ics` files).
 
-> **Note** — Added in version 2.4.0.
+> **Note** — Added in version 3.0.0.
 
 #### Download an event
 
@@ -162,7 +162,7 @@ You can filter bookings list per event, payment type or payment status. You can 
 
 Events can be shown to people who are not logged in, on a public page, with a subscription for calendar applications that requires no account.
 
-> **Note** — Added in version 2.4.0.
+> **Note** — Added in version 3.0.0.
 
 To publish an event, choose **Public** in the **Who can see it** part of its form. Only events that are not restricted to a group can be public: an event limited to some members cannot be shown to anyone. Group managers, who must choose one of their groups, cannot publish events.
 
