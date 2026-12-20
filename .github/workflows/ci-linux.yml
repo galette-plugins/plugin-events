@@ -20,6 +20,10 @@ concurrency:
 
 jobs:
   lint:
+    # Copies opened for automated reviews only: CI already ran on the original pull request
+    if: >-
+      !(startsWith(github.head_ref, 'review/')
+      && github.event.pull_request.head.repo.full_name == github.repository)
     permissions:
       contents: read
     uses: galette/.github/.github/workflows/plugin-lint.yml@main
@@ -28,6 +32,10 @@ jobs:
       start-year: '2018'
 
   tests:
+    # Copies opened for automated reviews only: CI already ran on the original pull request
+    if: >-
+      !(startsWith(github.head_ref, 'review/')
+      && github.event.pull_request.head.repo.full_name == github.repository)
     permissions:
       contents: read
     uses: galette/.github/.github/workflows/plugin-tests.yml@main
@@ -37,6 +45,10 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   e2e-tests:
+    # Copies opened for automated reviews only: CI already ran on the original pull request
+    if: >-
+      !(startsWith(github.head_ref, 'review/')
+      && github.event.pull_request.head.repo.full_name == github.repository)
     name: E2E Playwright
     permissions:
       contents: read
