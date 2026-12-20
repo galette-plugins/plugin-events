@@ -20,11 +20,19 @@ use GaletteEvents\Repository\Events;
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  *
+ * @property-read  ?string $name_filter
+ * @property-read  ?int    $group_filter
+ * @property-read  int     $open_filter
+ * @property-read  int     $period_filter
  * @property-read  bool    $calendar_filter
  * @property-read  ?string $start_date_filter
  * @property-read  ?string $raw_start_date_filter
  * @property-read  ?string $end_date_filter
  * @property-read  ?string $raw_end_date_filter
+ * @property-write mixed   $name_filter
+ * @property-write mixed   $group_filter
+ * @property-write mixed   $open_filter
+ * @property-write mixed   $period_filter
  * @property-write mixed   $calendar_filter
  * @property-write mixed   $start_date_filter
  * @property-write mixed   $end_date_filter
@@ -35,6 +43,10 @@ class EventsList extends Pagination
     use FiltersTrait;
 
     //filters
+    private ?string $name_filter = null;
+    private ?int $group_filter = null;
+    private int $open_filter = Events::FILTER_DC_OPEN;
+    private int $period_filter = Events::FILTER_ANY_PERIOD;
     private ?string $start_date_filter = null;
     private ?string $end_date_filter = null;
     private bool $calendar_filter = false;
@@ -63,6 +75,10 @@ class EventsList extends Pagination
     public function reinit(): void
     {
         parent::reinit();
+        $this->name_filter = null;
+        $this->group_filter = null;
+        $this->open_filter = Events::FILTER_DC_OPEN;
+        $this->period_filter = Events::FILTER_ANY_PERIOD;
         $this->start_date_filter = null;
         $this->end_date_filter = null;
         $this->calendar_filter = false;
@@ -76,6 +92,10 @@ class EventsList extends Pagination
     protected function getFilterNames(): array
     {
         return [
+            'name_filter',
+            'group_filter',
+            'open_filter',
+            'period_filter',
             'start_date_filter',
             'raw_start_date_filter',
             'end_date_filter',
@@ -116,6 +136,30 @@ class EventsList extends Pagination
     protected function setFilter(string $name, mixed $value): bool
     {
         switch ($name) {
+            case 'name_filter':
+                $value = trim((string)$value);
+                $this->name_filter = $value === '' ? null : $value;
+                return true;
+            case 'group_filter':
+                $id = $this->toId($name, $value);
+                if ($id !== false) {
+                    $this->group_filter = $id;
+                }
+                return true;
+            case 'open_filter':
+                $this->open_filter = $this->toChoice(
+                    $name,
+                    $value,
+                    [Events::FILTER_DC_OPEN, Events::FILTER_OPEN, Events::FILTER_CLOSED]
+                ) ?? $this->open_filter;
+                return true;
+            case 'period_filter':
+                $this->period_filter = $this->toChoice(
+                    $name,
+                    $value,
+                    [Events::FILTER_ANY_PERIOD, Events::FILTER_UPCOMING, Events::FILTER_PAST]
+                ) ?? $this->period_filter;
+                return true;
             case 'start_date_filter':
             case 'end_date_filter':
                 $this->$name = $value === '' || $value === null

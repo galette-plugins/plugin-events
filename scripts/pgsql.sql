@@ -23,6 +23,9 @@ CREATE TABLE galette_events_events (
   summary character varying(255) default NULL,
   comment text,
   color character varying(7),
+  capacity integer default NULL,
+  booking_deadline date default NULL,
+  price numeric(15,2) default NULL,
   PRIMARY KEY (id_event)
 );
 
@@ -44,6 +47,7 @@ CREATE TABLE galette_events_bookings (
   number_people smallint default NULL,
   creation_date date NOT NULL,
   comment text,
+  reminder_date date default NULL,
   PRIMARY KEY (id_booking),
   UNIQUE (id_event, id_adh)
 );
@@ -67,6 +71,7 @@ CREATE TABLE galette_events_activitiesevents (
   id_event integer REFERENCES galette_events_events (id_event) ON DELETE CASCADE ON UPDATE CASCADE,
   id_activity integer REFERENCES galette_events_activities (id_activity) ON DELETE CASCADE ON UPDATE CASCADE,
   status smallint NOT NULL,
+  price numeric(15,2) default NULL,
   PRIMARY KEY(id_event,id_activity)
 );
 

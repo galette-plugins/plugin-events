@@ -17,6 +17,7 @@ use GaletteEvents\Booking;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate;
 use Laminas\Db\Sql\Predicate\PredicateSet;
+use Laminas\Db\Sql\Select;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
 use Galette\Core\Db;
@@ -43,6 +44,15 @@ class Events extends AbstractRepository
     public const int ORDERBY_DATE = 0;
     public const int ORDERBY_NAME = 1;
     public const int ORDERBY_TOWN = 2;
+
+    public const int FILTER_DC_OPEN = 0;
+    public const int FILTER_OPEN = 1;
+    public const int FILTER_CLOSED = 2;
+
+
+    public const int FILTER_ANY_PERIOD = 0;
+    public const int FILTER_UPCOMING = 1;
+    public const int FILTER_PAST = 2;
 
     /**
      * Constructor
@@ -120,28 +130,16 @@ class Events extends AbstractRepository
                             $set[] = new Predicate\In('e.' . Group::PK, $managed);
                         }
                         $set[] = $booked;
+                    } else {
+                        $select->where($this->getDeadlinePredicate(date('Y-m-d')));
                     }
                 }
 
                 $select->where(new PredicateSet($set, PredicateSet::OP_OR));
             }
 
-            if ($this->filters->raw_start_date_filter !== null) {
-                if ($this->filters->calendar_filter) {
-                    //events overlapping requested dates
-                    $select->where->greaterThanOrEqualTo('e.end_date', $this->filters->raw_start_date_filter);
-                } else {
-                    $select->where->greaterThanOrEqualTo('e.begin_date', $this->filters->raw_start_date_filter);
-                }
-            }
-            if ($this->filters->raw_end_date_filter !== null) {
-                if ($this->filters->calendar_filter) {
-                    //FullCalendar end date is exclusive
-                    $select->where->lessThan('e.begin_date', $this->filters->raw_end_date_filter);
-                } else {
-                    $select->where->lessThanOrEqualTo('e.begin_date', $this->filters->raw_end_date_filter);
-                }
-            }
+            $this->filterDates($select);
+            $this->filterSelect($select);
 
             $select->group(['e.' . Event::PK]);
             $select->order($this->buildOrderClause());
@@ -180,49 +178,8 @@ class Events extends AbstractRepository
 
                     $row['period'] = $event->getPeriod();
 
-                    //extended description
-                    $row['begin_date_fmt'] = $this->formatDate($event->getBeginDate(), $event->getBeginTime());
-                    $row['end_date_fmt'] = $this->formatDate($event->getEndDate(), $event->getEndTime());
-                    $description = '<h4>';
-                    $description .= _T('Event information', 'events');
-                    $description .= '</h4>';
-                    $description .= '<ul class="ui bulleted list">';
-                    $pattern = '<li><strong>%1$s</strong> %2$s</li>';
-                    $description .= sprintf($pattern, _T("Start date:", "events"), $row['begin_date_fmt']);
-                    $description .= sprintf($pattern, _T("End date:", "events"), $row['end_date_fmt']);
-                    $description .= sprintf($pattern, _T("Location:", "events"), $this->escape($event->getTown()));
-                    if ($comment = $event->getComment()) {
-                        $description .= sprintf($pattern, _T("Comment:", "events"), $this->escape($comment));
-                    }
-
-                    $total_attendees = $attendees[$event->getId()]['total'] ?? 0;
-                    $paid_attendees = $attendees[$event->getId()]['paid'] ?? 0;
-
-                    $attendees_str = $total_attendees;
-                    if ($total_attendees) {
-                        //TRANS: %1$s is the number of paid attendees
-                        $attendees_str .= ' (' . sprintf(_T('%1$s paid', 'events'), $paid_attendees) . ')';
-                    }
-
-                    $description .= sprintf(
-                        $pattern,
-                        _T("Attendees:", "events"),
-                        $attendees_str
-                    );
-
-                    $description .= '</ul>';
-
-                    $activities = $event->getActivities();
-                    if (count($activities)) {
-                        $description .= '<h4>' . _T('Activities', 'events') . '</h4>';
-                        $description .= '<ul class="ui bulleted list">';
-                        foreach ($activities as $activity) {
-                            $description .= '<li>' . $this->escape($activity['activity']->getName()) . '</li>';
-                        }
-                        $description .= '</ul>';
-                    }
-
-                    $row['description'] = $description;
+                    $row['attendees'] = $attendees[$event->getId()]['total'] ?? 0;
+                    $row['paid_attendees'] = $attendees[$event->getId()]['paid'] ?? 0;
 
                     $events[] = $row;
                 }
@@ -236,6 +193,96 @@ class Events extends AbstractRepository
             );
             throw $e;
         }
+    }
+
+    /**
+     * Apply name, group, state and period filters
+     *
+     * @param Select $select Select to filter
+     */
+    private function filterSelect(Select $select): void
+    {
+        $today = date('Y-m-d');
+
+        if ($this->filters->name_filter !== null) {
+            $token = '%' . addcslashes(mb_strtolower($this->filters->name_filter), '%_\\') . '%';
+            $select->where(new PredicateSet(
+                [
+                    new Predicate\Expression('LOWER(e.name) LIKE ?', [$token]),
+                    new Predicate\Expression('LOWER(e.town) LIKE ?', [$token])
+                ],
+                PredicateSet::OP_OR
+            ));
+        }
+
+        if ($this->filters->group_filter !== null) {
+            $select->where(['e.' . Group::PK => $this->filters->group_filter]);
+        }
+
+        //same rule as Event::isOpen()
+        if ($this->filters->open_filter === self::FILTER_OPEN) {
+            $select->where(['e.is_open' => 1]);
+            $select->where->greaterThanOrEqualTo('e.begin_date', $today);
+            $select->where($this->getDeadlinePredicate($today));
+        } elseif ($this->filters->open_filter === self::FILTER_CLOSED) {
+            $select->where(new PredicateSet(
+                [
+                    new Predicate\Operator('e.is_open', '=', 0),
+                    new Predicate\Operator('e.begin_date', '<', $today),
+                    //no row when there is no deadline
+                    new Predicate\Operator('e.booking_deadline', '<', $today)
+                ],
+                PredicateSet::OP_OR
+            ));
+        }
+
+        //an event is past once it has ended
+        if ($this->filters->period_filter === self::FILTER_UPCOMING) {
+            $select->where->greaterThanOrEqualTo('e.end_date', $today);
+        } elseif ($this->filters->period_filter === self::FILTER_PAST) {
+            $select->where->lessThan('e.end_date', $today);
+        }
+    }
+
+    /**
+     * Apply dates filters
+     *
+     * @param Select $select Select instance
+     */
+    private function filterDates(Select $select): void
+    {
+        if ($this->filters->raw_start_date_filter !== null) {
+            if ($this->filters->calendar_filter) {
+                //events overlapping requested dates
+                $select->where->greaterThanOrEqualTo('e.end_date', $this->filters->raw_start_date_filter);
+            } else {
+                $select->where->greaterThanOrEqualTo('e.begin_date', $this->filters->raw_start_date_filter);
+            }
+        }
+        if ($this->filters->raw_end_date_filter !== null) {
+            if ($this->filters->calendar_filter) {
+                //FullCalendar end date is exclusive
+                $select->where->lessThan('e.begin_date', $this->filters->raw_end_date_filter);
+            } else {
+                $select->where->lessThanOrEqualTo('e.begin_date', $this->filters->raw_end_date_filter);
+            }
+        }
+    }
+
+    /**
+     * Events without booking deadline, or whose deadline is not over
+     *
+     * @param string $today Current date, as Y-m-d
+     */
+    private function getDeadlinePredicate(string $today): PredicateSet
+    {
+        return new PredicateSet(
+            [
+                new Predicate\IsNull('e.booking_deadline'),
+                new Predicate\Operator('e.booking_deadline', '>=', $today)
+            ],
+            PredicateSet::OP_OR
+        );
     }
 
     /**
@@ -382,27 +429,6 @@ class Events extends AbstractRepository
             }
         }
         return $attendees;
-    }
-
-    /**
-     * Format a date for the calendar
-     *
-     * @param string $date Date, as Y-m-d
-     */
-    private function formatDate(string $date, ?string $time = null): string
-    {
-        $formatted = (new \DateTime($date))->format(__('Y-m-d'));
-        return $time === null ? $formatted : $formatted . ' ' . $time;
-    }
-
-    /**
-     * Escape a value typed by users for the calendar HTML description
-     *
-     * @param string $value Value to escape
-     */
-    private function escape(string $value): string
-    {
-        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
     /**

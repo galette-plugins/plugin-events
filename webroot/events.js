@@ -6,9 +6,9 @@
 
 /* Event form: activities are attached or detached once one has been chosen */
 var _eventsActivities = function() {
-    $('#add_activity, #remove_activity').on('click', function(e) {
+    $('#add_activity, #remove_activity, #create_activity').on('click', function(e) {
         var $button = $(this);
-        if ($('#' + $button.attr('aria-controls')).val() !== '') {
+        if ($.trim($('#' + $button.attr('aria-controls')).val()) !== '') {
             return;
         }
         e.preventDefault();
@@ -147,11 +147,88 @@ var _eventsPublicDetails = function() {
     });
 };
 
-/* Booking form: choosing another event reloads the form with its activities */
+/* Booking form: choosing another event loads its activities, the rest of the form is left as is */
 var _eventsBookingEvent = function() {
+    var $activities = $('#booking_activities');
+    if (!$activities.length) {
+        return;
+    }
+    var request = 0;
     $('#modifform #event').on('change', function() {
-        $(this).closest('form').trigger('submit');
+        var $event = $(this);
+        var id = parseInt($event.val(), 10);
+        //answers may come in another order
+        var current = ++request;
+        if (!(id > 0)) {
+            $activities.empty();
+            $('#booking_amount').empty();
+            return;
+        }
+        var checked = $activities.find('input:checked').map(function() {
+            return this.value;
+        }).get();
+        $activities.attr('aria-busy', 'true');
+        $.get($activities.data('url').replace(/0$/, id))
+            .done(function(html) {
+                if (current !== request) {
+                    return;
+                }
+                $activities.html(html).removeAttr('aria-busy');
+                //activities both events have stay checked
+                $activities.find('input[type="checkbox"]:enabled').each(function() {
+                    this.checked = this.checked || checked.indexOf(this.value) !== -1;
+                });
+                $activities.trigger('galette-events:loaded');
+            })
+            .fail(function() {
+                if (current === request) {
+                    //whole form is reloaded instead, as without script
+                    $event.closest('form')[0].submit();
+                }
+            });
     });
+};
+
+/* Booking form: amount follows attendees and activities, unless another one has been entered */
+var _eventsBookingAmount = function() {
+    var $amount = $('#booking_amount');
+    if (!$amount.length) {
+        return;
+    }
+    var $form = $amount.closest('form');
+    var $field = $form.find('#amount');
+    var getProposed = function() {
+        return String($amount.find('[data-amount]').attr('data-amount') || '');
+    };
+    var proposed = getProposed();
+    var request = 0;
+    var update = function() {
+        var id = parseInt($form.find('[name="event"]').val(), 10);
+        var current = ++request;
+        if (!(id > 0)) {
+            return;
+        }
+        $.get($amount.data('url').replace(/0$/, id), {
+            booking: $amount.data('booking'),
+            people: $form.find('#number_people').val(),
+            activities: $form.find('#booking_activities input:checked').map(function() {
+                return this.value;
+            }).get()
+        }).done(function(html) {
+            //answers may come in another order
+            if (current !== request) {
+                return;
+            }
+            $amount.html(html);
+            var entered = $.trim($field.val()).replace(',', '.');
+            if (!$form.find('#paid').is(':checked') && (entered === '' || Number(entered) === Number(proposed || NaN))) {
+                $field.val(getProposed());
+            }
+            proposed = getProposed();
+        });
+    };
+    $form.on('change', '#number_people, #booking_activities input', update);
+    $form.on('galette-events:loaded', update);
 };
 
 /* Bookings list: mailing to the members of selected bookings */
@@ -163,9 +240,17 @@ var _sendmail = function() {
         .trigger('submit');
 };
 
+/* Bookings list: payment type of selected bookings is chosen on next page */
+var _eventsPayment = function() {
+    $('#listform')
+        .append('<input type="hidden" name="payment" value="true"/>')
+        .trigger('submit');
+};
+
 $(function() {
     _eventsActivities();
     _eventsBookingEvent();
+    _eventsBookingAmount();
     _eventsWhen();
     _eventsVisibility();
     _eventsSubscription();

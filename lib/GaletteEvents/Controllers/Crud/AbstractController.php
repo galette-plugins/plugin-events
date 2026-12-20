@@ -17,6 +17,8 @@ use Galette\Core\Pagination;
 use GaletteEvents\Activity;
 use GaletteEvents\Booking;
 use GaletteEvents\Event;
+use GaletteEvents\FullEventException;
+use GaletteEvents\Notifier;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 
@@ -34,6 +36,9 @@ abstract class AbstractController extends AbstractPluginController
      */
     #[Inject("Plugin Galette Events")]
     protected array $module_info;
+
+    #[Inject]
+    protected Notifier $notifier;
 
     /**
      * Entity name, for session keys and logs: event, booking or activity
@@ -198,6 +203,8 @@ abstract class AbstractController extends AbstractPluginController
         try {
             $entity->store();
             $successes[] = $new ? $added : $modified;
+        } catch (FullEventException $e) {
+            $errors[] = $e->getMessage();
         } catch (\Throwable $e) {
             Analog::log(
                 sprintf(

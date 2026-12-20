@@ -11,10 +11,14 @@ declare(strict_types=1);
 namespace GaletteEvents\Controllers\Crud\tests\units;
 
 use Analog\Analog;
+use Galette\Entity\PaymentType;
 use Galette\Tests\GaletteRoutingTestCase;
+use GaletteEvents\Booking;
 use GaletteEvents\Repository\Bookings;
 use GaletteEvents\tests\EventsFixtures;
 use PHPUnit\Framework\Attributes\DataProvider;
+
+use function Safe\strtotime;
 
 /**
  * Bookings controller tests
@@ -55,7 +59,7 @@ class BookingsController extends GaletteRoutingTestCase
      * Post a booking
      *
      * @param ?int                 $id   Booking ID, null to add a new one
-     * @param array<string,string> $data Posted data
+     * @param array<string, mixed> $data Posted data
      */
     private function postBooking(?int $id, array $data): \Psr\Http\Message\ResponseInterface
     {
@@ -122,11 +126,16 @@ class BookingsController extends GaletteRoutingTestCase
      *
      * @param \Psr\Http\Message\ResponseInterface $test_response Response
      * @param string                              $error         Expected error message
+     * @param ?int                                $id            Booking ID, if it is not a new one
      */
-    private function expectBookingInvalid(\Psr\Http\Message\ResponseInterface $test_response, string $error): void
+    private function expectBookingInvalid(\Psr\Http\Message\ResponseInterface $test_response, string $error, ?int $id = null): void
     {
         $this->assertSame(
-            ['Location' => [$this->routeparser->urlFor('events_booking_add')]],
+            ['Location' => [
+                $id === null
+                    ? $this->routeparser->urlFor('events_booking_add')
+                    : $this->routeparser->urlFor('events_booking_edit', ['id' => (string)$id])
+            ]],
             $test_response->getHeaders()
         );
         $this->expectFlashData(['error_detected' => [$error]]);
@@ -385,9 +394,9 @@ class BookingsController extends GaletteRoutingTestCase
     }
 
     /**
-     * Members still change their bookings once the event has been closed
+     * Members do not change their bookings anymore once the event has been closed
      */
-    public function testMemberEditsBookingOfClosedEvent(): void
+    public function testMemberKeepsBookingOfClosedEvent(): void
     {
         $member_one = $this->getMemberOne();
         $event = $this->insertEvent('Closed event', ['is_open' => false]);
@@ -395,8 +404,9 @@ class BookingsController extends GaletteRoutingTestCase
 
         $this->logMember($this->dataAdherentOne());
         $this->postBooking($booking, ['event' => (string)$event, 'comment' => 'Changed']);
-        $this->expectFlashData(['success_detected' => ['Booking has been modified.']]);
-        $this->assertSame('Changed', $this->getBookingRow($booking)['comment']);
+        $this->expectFlashData(['error_detected' => [_T('You do not have permission for requested URL.')]]);
+        $this->expectLogEntry(Analog::WARNING, 'has tried to edit booking #' . $booking);
+        $this->assertSame('', (string)$this->getBookingRow($booking)['comment']);
     }
 
     /**
@@ -447,7 +457,7 @@ class BookingsController extends GaletteRoutingTestCase
 
         $test_response = $batch([$other_booking]);
         $this->assertSame(
-            ['Location' => [$this->routeparser->urlFor('events_events')]],
+            ['Location' => [$this->routeparser->urlFor('events_bookings', ['event' => 'guess'])]],
             $test_response->getHeaders()
         );
         $this->expectFlashData(['error_detected' => [_T('No booking was selected, please check at least one.', 'events')]]);
@@ -550,7 +560,7 @@ class BookingsController extends GaletteRoutingTestCase
         $member_one = $this->getMemberOne();
         $member_two = $this->getMemberTwo();
         $event = $this->insertEvent('Public event');
-        $this->insertBooking($event, $member_one->id);
+        $booking = $this->insertBooking($event, $member_one->id);
         $this->insertBooking($event, $member_two->id);
 
         $this->logMember($this->dataAdherentOne());
@@ -559,9 +569,21 @@ class BookingsController extends GaletteRoutingTestCase
         $body = (string)$test_response->getBody();
         $this->assertStringContainsString($member_one->sfullname, $body);
         $this->assertStringNotContainsString($member_two->sfullname, $body);
-        //members have no action on bookings, not even a column header
-        $this->assertStringNotContainsString('actions_row', $body);
+        //members edit their own bookings, but do not remove them
+        $this->assertStringContainsString(
+            'href="' . $this->routeparser->urlFor('events_booking_edit', ['id' => (string)$booking]) . '"',
+            $body
+        );
+        $this->assertStringNotContainsString('/booking/remove/', $body);
         $this->expectNoLogEntry();
+
+        //without any booking, there is no actions column
+        $this->cleanEvents();
+        $body = (string)$this->app->handle($this->createRequest('events_bookings', ['event' => 'all']))->getBody();
+        $this->assertStringNotContainsString('actions_row', $body);
+        $event = $this->insertEvent('Public event');
+        $this->insertBooking($event, $member_one->id);
+        $this->insertBooking($event, $member_two->id);
         $this->login->logout();
 
         $this->logSuperAdmin();
@@ -785,5 +807,514 @@ class BookingsController extends GaletteRoutingTestCase
         $this->assertStringContainsString('name="amount" id="amount" value="7" aria-describedby="amount-currency"', $body);
         $this->assertStringContainsString('id="amount-currency">€</div>', $body);
         $this->expectNoLogEntry();
+    }
+
+    /**
+     * Bookings list shows checked activities, attendees total, and events with their dates
+     */
+    public function testListDetails(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $event = $this->insertEvent(
+            'Yearly event',
+            ['begin_date' => '2030-06-01', 'end_date' => '2030-06-01']
+        );
+        $dinner = $this->insertActivity('Dinner');
+        $hiking = $this->insertActivity('Hiking');
+        $this->linkActivity($event, $dinner);
+        $this->linkActivity($event, $hiking);
+        $booking = $this->insertBooking($event, $member_one->id, ['number_people' => 3]);
+        $this->insertBooking($event, $member_two->id, ['number_people' => 2]);
+        foreach ([$dinner => 1, $hiking => 0] as $activity => $checked) {
+            $insert = $this->zdb->insert(EVENTS_PREFIX . 'activitiesbookings');
+            $insert->values([
+                \GaletteEvents\Booking::PK  => $booking,
+                \GaletteEvents\Activity::PK => $activity,
+                'checked'                   => $checked
+            ]);
+            $this->zdb->execute($insert);
+        }
+
+        $this->logSuperAdmin();
+        $body = (string)$this->app->handle($this->createRequest('events_bookings', ['event' => 'all']))->getBody();
+        $this->assertStringContainsString('>Yearly event (2030-06-01)</option>', $body);
+        $this->assertMatchesRegularExpression('/data-col-label="Activities">\s*Dinner\s*<\/td>/', $body);
+        $this->assertStringNotContainsString('Hiking', $body);
+        $this->assertMatchesRegularExpression('/Attendees: 5\s/', $body);
+        $this->expectNoLogEntry();
+    }
+
+    /**
+     * Select bookings to be marked as paid, as the bookings list does
+     *
+     * @param array<int> $selected Bookings IDs
+     */
+    private function selectForPayment(array $selected): \Psr\Http\Message\ResponseInterface
+    {
+        return $this->app->handle(
+            $this->createRequest('batch-eventslist', [], 'POST')->withParsedBody([
+                'entries_sel'   => array_map(strval(...), $selected),
+                'payment'       => 'true',
+            ])
+        );
+    }
+
+    /**
+     * Send the payment page
+     *
+     * @param int $method Payment type ID
+     */
+    private function postPayment(int $method): \Psr\Http\Message\ResponseInterface
+    {
+        return $this->app->handle(
+            $this->createRequest('events_do_bookings_payment', [], 'POST')->withParsedBody(['payment_method' => (string)$method])
+        );
+    }
+
+    /**
+     * Selected bookings are marked as paid; the ones without amount, or already paid, are left as is
+     */
+    public function testBatchPayment(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $event = $this->insertEvent('Event');
+        $other = $this->insertEvent('Other event');
+        $due = $this->insertBooking($event, $member_one->id, ['payment_amount' => 12.5]);
+        $free = $this->insertBooking($other, $member_one->id, ['payment_amount' => 0]);
+        $no_amount = $this->insertBooking($event, $member_two->id, ['payment_amount' => null]);
+        $paid = $this->insertBooking($other, $member_two->id, [
+            'payment_amount'    => 8,
+            'is_paid'           => $this->zdb->isPostgres() ? 'true' : 1,
+            'payment_method'    => PaymentType::CASH
+        ]);
+
+        $this->logSuperAdmin();
+        $test_response = $this->selectForPayment([$due, $free, $no_amount, $paid]);
+        $this->assertSame(303, $test_response->getStatusCode());
+        $this->assertSame([$this->routeparser->urlFor('events_bookings_payment')], $test_response->getHeader('Location'));
+
+        $test_response = $this->app->handle($this->createRequest('events_bookings_payment'));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('These bookings will be skipped', $body);
+        $this->assertStringContainsString('12.5', $body);
+
+        //payment type must exist
+        $test_response = $this->postPayment(999999);
+        $this->assertSame([$this->routeparser->urlFor('events_bookings_payment')], $test_response->getHeader('Location'));
+        $this->expectFlashData(['error_detected' => ['Please select a payment type.']]);
+        $this->assertFalse((bool)$this->getBookingRow($due)['is_paid']);
+
+        $test_response = $this->postPayment(PaymentType::TRANSFER);
+        $this->assertSame(
+            [$this->routeparser->urlFor('events_bookings', ['event' => 'guess'])],
+            $test_response->getHeader('Location')
+        );
+        $this->expectFlashData([
+            'success_detected' => ['2 bookings have been marked as paid.'],
+            'warning_detected' => ['2 bookings have been skipped: already paid, or without amount.']
+        ]);
+        foreach ([$due, $free] as $id) {
+            $row = $this->getBookingRow($id);
+            $this->assertTrue((bool)$row['is_paid']);
+            $this->assertSame(PaymentType::TRANSFER, (int)$row['payment_method']);
+        }
+        $this->assertFalse((bool)$this->getBookingRow($no_amount)['is_paid']);
+        $this->assertSame(PaymentType::CASH, (int)$this->getBookingRow($paid)['payment_method']);
+
+        //selection is used once
+        $this->postPayment(PaymentType::TRANSFER);
+        $this->expectFlashData(['error_detected' => ['No booking was selected, please check at least one.']]);
+
+        //nothing left to pay
+        $this->selectForPayment([$due, $no_amount]);
+        $this->app->handle($this->createRequest('events_bookings_payment'));
+        $this->expectFlashData(['error_detected' => ['Selected bookings are already paid, or have no amount.']]);
+        $this->expectNoLogEntry();
+    }
+
+    /**
+     * Bookings are marked as paid by those who manage payments only
+     */
+    public function testBatchPaymentRequiresPermission(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $booking = $this->insertBooking(
+            $this->insertEvent('Managed event', ['id_group' => $managed->getId()]),
+            $member_one->id,
+            ['payment_amount' => 10]
+        );
+
+        //member language is known once logged in
+        $refused = fn(): array => ['error_detected' => [_T('You do not have permission for requested URL.')]];
+        $this->logMember($this->dataAdherentTwo());
+        $this->selectForPayment([$booking]);
+        $this->expectFlashData($refused());
+        $this->expectLogEntry(Analog::WARNING, 'has tried to run "payment" batch action');
+        $this->app->handle($this->createRequest('events_bookings_payment'));
+        $this->expectFlashData($refused());
+        $this->postPayment(PaymentType::CASH);
+        $this->expectFlashData($refused());
+        $this->assertFalse((bool)$this->getBookingRow($booking)['is_paid']);
+    }
+
+    /**
+     * Selected bookings are all marked as paid, or none of them
+     */
+    public function testBatchPaymentIsAtomic(): void
+    {
+        $event = $this->insertEvent('Event');
+        $first = $this->insertBooking($event, $this->getMemberOne()->id, ['payment_amount' => 10]);
+        $second = $this->insertBooking($event, $this->getMemberTwo()->id, ['payment_amount' => null]);
+        $this->logSuperAdmin();
+
+        $load = fn(int $id): Booking => $this->container->make(Booking::class, ['args' => $id]);
+        try {
+            $this->container->make(\GaletteEvents\Repository\Bookings::class)
+                ->markPaid([$load($first), $load($second)], PaymentType::CASH);
+            $this->fail('Booking without amount should not be marked as paid');
+        } catch (\LogicException $e) {
+            $this->assertSame('Booking #' . $second . ' cannot be marked as paid.', $e->getMessage());
+        }
+        $this->assertFalse((bool)$this->getBookingRow($first)['is_paid']);
+    }
+
+    /**
+     * Ask to cancel a booking, then confirm
+     *
+     * @param int    $id     Booking ID
+     * @param string $method GET or POST
+     */
+    private function cancelBooking(int $id, string $method = 'POST'): \Psr\Http\Message\ResponseInterface
+    {
+        return $this->app->handle($this->createRequest(
+            $method === 'POST' ? 'events_do_cancel_booking' : 'events_cancel_booking',
+            ['id' => (string)$id],
+            $method
+        ));
+    }
+
+    /**
+     * Members cancel their own bookings, while they can be changed
+     */
+    public function testCancel(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $true = $this->zdb->isPostgres() ? 'true' : 1;
+        $event = $this->insertEvent('Event');
+        $closed = $this->insertEvent('Closed event', ['is_open' => false]);
+        $past = $this->insertEvent('Past event', [
+            'begin_date'    => date('Y-m-d', strtotime('-2 days')),
+            'end_date'      => date('Y-m-d', strtotime('-1 day'))
+        ]);
+        $paid_event = $this->insertEvent('Paid event');
+
+        $own = $this->insertBooking($event, $member_one->id);
+        $refused = [
+            'other member'  => $this->insertBooking($event, $member_two->id),
+            'closed'        => $this->insertBooking($closed, $member_one->id),
+            'past'          => $this->insertBooking($past, $member_one->id),
+            'paid'          => $this->insertBooking($paid_event, $member_one->id, ['is_paid' => $true, 'payment_amount' => 10]),
+        ];
+        $refused['missing'] = max($refused) + 100;
+
+        $this->logMember($this->dataAdherentOne());
+        $error = ['error_detected' => ['This booking cannot be cancelled: it is not yours, it has been paid, or event is closed.']];
+        foreach ($refused as $reason => $id) {
+            foreach (['GET', 'POST'] as $method) {
+                $test_response = $this->cancelBooking($id, $method);
+                $this->assertSame(
+                    [$this->routeparser->urlFor('events_my_bookings')],
+                    $test_response->getHeader('Location'),
+                    $reason
+                );
+                $this->expectFlashData($error);
+            }
+        }
+        foreach ([[$event, 2], [$closed, 1], [$past, 1], [$paid_event, 1]] as [$id, $count]) {
+            $this->assertSame($count, $this->countBookings($id));
+        }
+
+        $test_response = $this->cancelBooking($own, 'GET');
+        $this->assertSame(200, $test_response->getStatusCode());
+        $this->assertStringContainsString('Cancel my booking on Event', (string)$test_response->getBody());
+        $this->assertSame(2, $this->countBookings($event));
+
+        $this->cancelBooking($own);
+        $this->expectFlashData(['success_detected' => ['Your booking has been cancelled.']]);
+        $this->assertSame(1, $this->countBookings($event));
+        $this->expectNoLogEntry();
+
+        $select = $this->zdb->select(\Galette\Core\History::TABLE);
+        $select->where(['action_log' => 'Booking cancelled']);
+        $this->assertCount(1, $this->zdb->execute($select));
+    }
+
+    /**
+     * A booking that is paid while its member cancels it is kept
+     */
+    public function testCancelPaidMeanwhile(): void
+    {
+        $member_one = $this->getMemberOne();
+        $event = $this->insertEvent('Event');
+        $id = $this->insertBooking($event, $member_one->id, ['payment_amount' => 10]);
+        $this->logMember($this->dataAdherentOne());
+
+        $booking = $this->container->make(Booking::class, ['args' => $id]);
+        $this->assertTrue($booking->canCancel($this->login));
+        $this->container->make(Booking::class, ['args' => $id])->markPaid(PaymentType::CASH)->store();
+        $this->assertFalse($booking->cancel());
+        $this->assertSame(1, $this->countBookings($event));
+    }
+
+    /**
+     * Members edit their bookings as long as event is open and booking is not paid; managers are not restricted
+     */
+    public function testOwnerEditsWhileChangeable(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $open = $this->insertEvent('Open event', ['id_group' => $managed->getId()]);
+        $closed = $this->insertEvent('Closed event', ['id_group' => $managed->getId(), 'is_open' => false]);
+        $changeable = $this->insertBooking($open, $member_one->id, ['booking_date' => '2026-01-02']);
+        $frozen = $this->insertBooking($closed, $member_one->id);
+
+        $this->logMember($this->dataAdherentOne());
+        $edit = fn(int $id) => $this->app->handle($this->createRequest('events_booking_edit', ['id' => (string)$id]));
+        $this->assertSame(200, $edit($changeable)->getStatusCode());
+
+        //posted date is ignored
+        $this->app->handle(
+            $this->createRequest('events_storebooking_edit', ['id' => (string)$changeable], 'POST')->withParsedBody([
+                'id'            => (string)$changeable,
+                'event'         => (string)$open,
+                'booking_date'  => '2020-12-25',
+                'number_people' => '4',
+                'save'          => '1'
+            ])
+        );
+        $this->expectFlashData(['success_detected' => ['Booking has been modified.']]);
+        $row = $this->getBookingRow($changeable);
+        $this->assertSame('2026-01-02', $row['booking_date']);
+        $this->assertSame(4, (int)$row['number_people']);
+
+        $this->assertNotSame(200, $edit($frozen)->getStatusCode());
+        $this->expectFlashData(['error_detected' => [_T('You do not have permission for requested URL.')]]);
+        $this->expectLogEntry(Analog::WARNING, 'has tried to edit booking #' . $frozen);
+
+        $body = (string)$this->app->handle($this->createRequest('events_my_bookings'))->getBody();
+        $url = fn(string $route, int $id): string => $this->routeparser->urlFor($route, ['id' => (string)$id]);
+        $this->assertStringContainsString($url('events_booking_edit', $changeable), $body);
+        $this->assertStringContainsString($url('events_cancel_booking', $changeable), $body);
+        $this->assertStringContainsString('Closed event', $body);
+        $this->assertStringNotContainsString($url('events_booking_edit', $frozen), $body);
+        $this->assertStringNotContainsString($url('events_cancel_booking', $frozen), $body);
+        $this->login->logout();
+
+        $this->logMember($this->dataAdherentTwo());
+        $this->assertSame(200, $edit($frozen)->getStatusCode());
+        $this->assertStringNotContainsString(
+            'Closed event',
+            (string)$this->app->handle($this->createRequest('events_my_bookings'))->getBody()
+        );
+    }
+
+    /**
+     * Activities of an event are given to those who can see it
+     */
+    public function testActivitiesOfEvent(): void
+    {
+        $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $event = $this->insertEvent('Event');
+        $dinner = $this->insertActivity('Dinner');
+        $this->linkActivity($event, $dinner);
+        $hidden = $this->insertEvent(
+            'Other group event',
+            ['id_group' => $this->createGroup('Other group', [], [$member_two])->getId()]
+        );
+
+        $this->logMember($this->dataAdherentOne());
+        $get = fn(int $id) => $this->app->handle($this->createRequest('ajax-events_booking_activities', ['id' => (string)$id]));
+        $test_response = $get($event);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('id="activity_' . $dinner . '"', $body);
+        $this->assertStringNotContainsString('<html', $body);
+        $this->assertSame(404, $get($hidden)->getStatusCode());
+        $this->assertSame(404, $get($hidden + 100)->getStatusCode());
+    }
+
+    /**
+     * Members book the places that are left, those who manage bookings can exceed them
+     */
+    public function testCapacity(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $event = $this->insertEvent('Event', ['id_group' => $managed->getId(), 'capacity' => 4]);
+        $over = $this->insertEvent('Deadline is over', [
+            'id_group'          => $managed->getId(),
+            'booking_deadline'  => date('Y-m-d', strtotime('-1 day'))
+        ]);
+        $post = fn(?int $id, int $people, array $data = []) => $this->postBooking(
+            id: $id,
+            data: $data + ['event' => (string)$event, 'number_people' => (string)$people]
+        );
+
+        $this->logMember($this->dataAdherentOne());
+        $this->expectBookingInvalid($post(null, 5), 'There are only 4 places left on this event.');
+        $this->expectBookingInvalid($post(null, 1, ['event' => (string)$over]), 'This event cannot be booked.');
+        $post(null, 3);
+        $this->expectFlashData(['success_detected' => ['New booking has been successfully added.']]);
+        $booking = $this->container->make(Bookings::class)->getMemberBookings($member_one->id)[0];
+        //places already booked are not counted twice
+        $post($booking->getId(), 4);
+        $this->expectFlashData(['success_detected' => ['Booking has been modified.']]);
+        $this->expectBookingInvalid($post($booking->getId(), 5), 'There are only 4 places left on this event.', $booking->getId());
+        $this->login->logout();
+
+        $this->logMember($this->dataAdherentTwo());
+        $post(null, 2, ['member' => (string)$member_two->id]);
+        $this->expectFlashData([
+            'success_detected' => [_T('New booking has been successfully added.', 'events')],
+            'warning_detected' => [_T('There are more attendees than the event allows.', 'events')]
+        ]);
+        $this->assertSame(2, $this->countBookings($event));
+        $this->login->logout();
+
+        //event is over its capacity: booking can still be changed, without taking more places
+        $this->logMember($this->dataAdherentOne());
+        $post($booking->getId(), 4, ['comment' => 'Changed']);
+        $this->assertSame('Changed', $this->getBookingRow((int)$booking->getId())['comment']);
+        $this->flash_data = [];
+        $this->expectBookingInvalid($post($booking->getId(), 5), 'There are only 4 places left on this event.', $booking->getId());
+    }
+
+    /**
+     * Places are counted again when the booking is stored
+     */
+    public function testPlacesTakenMeanwhile(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $event = $this->insertEvent('Event', ['capacity' => 1]);
+        $this->logMember($this->dataAdherentOne());
+
+        $booking = $this->container->make(Booking::class);
+        $this->assertTrue($booking->check(['event' => (string)$event, 'number_people' => '1']), implode(', ', $booking->getErrors()));
+        $this->insertBooking($event, $member_two->id);
+        try {
+            $booking->store();
+            $this->fail('Booking should not be stored');
+        } catch (\GaletteEvents\FullEventException $e) {
+            $this->assertSame('Event is full, it cannot be booked anymore.', $e->getMessage());
+        }
+        $this->assertNull($booking->getId());
+        $this->assertSame(1, $this->countBookings($event));
+        $this->assertSame([], $this->container->make(Bookings::class)->getMemberBookings($member_one->id));
+    }
+
+    /**
+     * Set prices per person
+     *
+     * @param int    $event    Event ID
+     * @param int    $price    Event price
+     * @param int    $activity Activity ID
+     * @param ?float $extra    Activity price
+     */
+    private function setPrices(int $event, int $price, int $activity, ?float $extra): void
+    {
+        $update = $this->zdb->update(EVENTS_PREFIX . \GaletteEvents\Event::TABLE);
+        $update->set(['price' => $price])->where([\GaletteEvents\Event::PK => $event]);
+        $this->zdb->execute($update);
+        $update = $this->zdb->update(EVENTS_PREFIX . 'activitiesevents');
+        $update->set(['price' => $extra])->where([\GaletteEvents\Activity::PK => $activity]);
+        $this->zdb->execute($update);
+    }
+
+    /**
+     * Amount of members bookings comes from prices, whatever they post
+     */
+    public function testMemberAmount(): void
+    {
+        $member_one = $this->getMemberOne();
+        $meal = $this->insertActivity('Meal');
+        $event = $this->insertEvent('Event');
+        $this->linkActivity($event, $meal);
+        $this->setPrices(event: $event, price: 20, activity: $meal, extra: 5.5);
+        $amount = fn(int $id): float => (float)$this->getBookingRow($id)['payment_amount'];
+        $forged = ['event' => (string)$event, 'amount' => '1', 'paid' => '1'];
+
+        $this->logMember($this->dataAdherentOne());
+        $this->postBooking(id: null, data: $forged + ['number_people' => '2', 'activities' => [(string)$meal]]);
+        $this->expectFlashData(['success_detected' => ['New booking has been successfully added.']]);
+        $id = (int)$this->container->make(Bookings::class)->getMemberBookings($member_one->id)[0]->getId();
+        $this->assertSame(51.0, $amount($id));
+        $this->assertFalse((bool)$this->getBookingRow($id)['is_paid']);
+
+        //prices changes do not apply until the booking itself is changed
+        $this->setPrices(event: $event, price: 30, activity: $meal, extra: 5.5);
+        $this->postBooking(id: $id, data: $forged + ['number_people' => '2', 'activities' => [(string)$meal], 'comment' => 'Late']);
+        $this->assertSame('Late', $this->getBookingRow($id)['comment']);
+        $this->assertSame(51.0, $amount($id));
+        $this->postBooking(id: $id, data: $forged + ['number_people' => '3']);
+        $this->assertSame(90.0, $amount($id));
+        $this->flash_data = [];
+
+        $body = (string)$this->app->handle($this->createRequest('events_booking_edit', ['id' => (string)$id]))->getBody();
+        $this->assertStringContainsString('Amount to pay:', $body);
+        $this->assertStringContainsString('data-amount="90"', $body);
+        $this->assertStringNotContainsString('name="amount"', $body);
+    }
+
+    /**
+     * Those who manage payments get the calculated amount, and can set another one
+     */
+    public function testProposedAmount(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $meal = $this->insertActivity('Meal');
+        $event = $this->insertEvent('Event');
+        $this->linkActivity($event, $meal);
+        $this->setPrices(event: $event, price: 20, activity: $meal, extra: 5);
+        $hidden = $this->insertEvent('Hidden', ['id_group' => $this->createGroup('Group', [$member_two])->getId()]);
+
+        $this->logSuperAdmin();
+        $form = $this->createRequest('events_booking_add')->withQueryParams(['event' => (string)$event]);
+        $this->assertStringContainsString('id="amount" value="20"', (string)$this->app->handle($form)->getBody());
+
+        $data = ['event' => (string)$event, 'member' => (string)$member_one->id, 'number_people' => '2'];
+        $this->postBooking(id: null, data: $data + ['amount' => '']);
+        $id = (int)$this->container->make(Bookings::class)->getMemberBookings($member_one->id)[0]->getId();
+        $this->assertEquals(40, $this->getBookingRow($id)['payment_amount']);
+        $this->postBooking(id: $id, data: ['number_people' => '3'] + $data + ['amount' => '10']);
+        $this->assertEquals(10, $this->getBookingRow($id)['payment_amount']);
+        //nothing the amount depends on has changed
+        $this->postBooking(id: $id, data: ['number_people' => '3'] + $data + ['amount' => '']);
+        $this->assertNull($this->getBookingRow($id)['payment_amount']);
+        $this->flash_data = [];
+        $this->login->logout();
+
+        $get = fn(int $event, array $query) => $this->app->handle(
+            $this->createRequest('ajax-events_booking_amount', ['id' => (string)$event])->withQueryParams($query)
+        );
+        $this->logMember($this->dataAdherentOne());
+        $test_response = $get($event, ['people' => '4', 'activities' => [(string)$meal]]);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $this->assertStringContainsString('data-amount="100"', (string)$test_response->getBody());
+        $this->assertSame(404, $get($hidden, [])->getStatusCode());
+        $this->assertSame(404, $get($event + $hidden, [])->getStatusCode());
+        $other = $this->insertBooking($event, $member_two->id);
+        $this->assertSame(404, $get($event, ['booking' => (string)$other])->getStatusCode());
+        $this->assertSame(200, $get($event, ['booking' => (string)$id])->getStatusCode());
     }
 }

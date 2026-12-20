@@ -20,6 +20,7 @@ use Galette\Entity\Adherent;
 use Galette\Entity\Group;
 use Galette\Features\AccessControlled;
 use Galette\Interfaces\AccessSubjectInterface;
+use Galette\Util\Currency;
 use GaletteEvents\Repository\Events;
 use Analog\Analog;
 use Laminas\Db\Sql\Expression;
@@ -56,7 +57,13 @@ class Event implements AccessSubjectInterface
     private string $summary = '';
     private string $comment = '';
     private ?string $color = null;
+    private ?int $capacity = null;
+    private ?string $booking_deadline = null;
+    private ?float $price = null;
+    private ?string $stored_begin_date = null;
 
+    /** Greatest number of attendees that can be set */
+    private const int MAX_CAPACITY = 1000000;
     /** Maximum length of the summary, as stored */
     public const int SUMMARY_LENGTH = 255;
     /** Length of the excerpt of the comment, shown when there is no summary */
@@ -73,6 +80,7 @@ class Event implements AccessSubjectInterface
      * @param History                             $history       History instance
      * @param ObjectFactory                       $factory       Object factory
      * @param AccessControl                       $accessControl Access control
+     * @param Currency                            $currency      Currency of the instance
      * @param null|int|ArrayObject<string, mixed> $args          Either a ResultSet row or its id for to load
      *                                                           a specific event, or null to just
      *                                                           instanciate object
@@ -83,6 +91,7 @@ class Event implements AccessSubjectInterface
         private readonly History $history,
         private readonly ObjectFactory $factory,
         private readonly AccessControl $accessControl,
+        private readonly Currency $currency,
         int|ArrayObject|null $args = null
     ) {
         if (is_int($args)) {
@@ -110,6 +119,7 @@ class Event implements AccessSubjectInterface
         $this->town = $r['town'];
         $this->country = $r['country'];
         $this->begin_date = $r['begin_date'];
+        $this->stored_begin_date = $this->begin_date;
         $this->end_date = $r['end_date'];
         $this->begin_time = $this->loadTime($r['begin_time']);
         $this->end_time = $this->loadTime($r['end_time']);
@@ -120,6 +130,9 @@ class Event implements AccessSubjectInterface
         $this->summary = $r['summary'] ?? '';
         $this->comment = $r['comment'] ?? '';
         $this->color = $r['color'];
+        $this->capacity = $r['capacity'] === null ? null : (int)$r['capacity'];
+        $this->booking_deadline = $r['booking_deadline'];
+        $this->price = $r['price'] === null ? null : (float)$r['price'];
         $this->loadActivities();
     }
 
@@ -176,6 +189,10 @@ class Event implements AccessSubjectInterface
         }
 
         $this->checkTimes($values);
+        $this->checkLimits($values);
+        if (isset($values['price'])) {
+            $this->price = $this->checkPrice((string)$values['price'], $this->price);
+        }
 
         if (empty($values['name'])) {
             $this->errors[] = _T('Name is mandatory', 'events');
@@ -202,15 +219,10 @@ class Event implements AccessSubjectInterface
             }
         }
 
-        if (empty($values['town'])) {
-            $this->errors[] = _T('Town is mandatory', 'events');
-        } else {
-            $this->town = $values['town'];
-        }
-
         $otherfields = [
             'address',
             'zip',
+            'town',
             'country',
             'comment',
             'color'
@@ -232,52 +244,7 @@ class Event implements AccessSubjectInterface
             }
         }
 
-        //the form posts every linked activity: posted list replaces the current one
-        $detached = null;
-        if (
-            isset($values['remove_activity'])
-            && !empty($values['detach_activity'])
-        ) {
-            $detached = (int)$values['detach_activity'];
-        }
-
-        $activities = [];
-        foreach ($values['activities_ids'] ?? [] as $row => $activity_id) {
-            $activity_id = (int)$activity_id;
-            $status = (int)($values['activities_status'][$row] ?? Activity::YES);
-            if (
-                $activity_id === $detached || !in_array(
-                    $status,
-                    [Activity::NO, Activity::YES, Activity::REQUIRED],
-                    strict: true
-                )
-            ) {
-                continue;
-            }
-            //already linked activities stay, even if they have been deactivated since
-            $activity = $this->activities[$activity_id]['activity'] ?? $this->getActiveActivity($activity_id);
-            if ($activity !== null) {
-                $activities[$activity_id] = [
-                    'activity'  => $activity,
-                    'status'    => $status
-                ];
-            }
-        }
-
-        if (
-            isset($values['add_activity'])
-            && !empty($values['attach_activity'])
-            && !isset($activities[(int)$values['attach_activity']])
-        ) {
-            $activity = $this->getActiveActivity((int)$values['attach_activity']);
-            if ($activity !== null) {
-                $activities[(int)$values['attach_activity']] = [
-                    'activity'  => $activity,
-                    'status'    => Activity::YES
-                ];
-            }
-        }
-        $this->activities = $activities;
+        $this->checkActivities($values);
 
         if (isset($values['open'])) {
             $this->open = true;
@@ -361,6 +328,198 @@ class Event implements AccessSubjectInterface
     }
 
     /**
+     * Check posted limits: maximum number of attendees, and last day to book
+     *
+     * @param array<string, mixed> $values Posted values
+     */
+    private function checkLimits(array $values): void
+    {
+        if (isset($values['capacity'])) {
+            $capacity = trim((string)$values['capacity']);
+            if ($capacity === '') {
+                $this->capacity = null;
+            } elseif (ctype_digit($capacity) && (int)$capacity > 0 && (int)$capacity <= self::MAX_CAPACITY) {
+                $this->capacity = (int)$capacity;
+            } else {
+                $this->errors[] = _T('Maximum number of attendees must be a positive number', 'events');
+            }
+        }
+
+        if (isset($values['booking_deadline'])) {
+            $deadline = trim((string)$values['booking_deadline']);
+            $this->booking_deadline = $deadline === ''
+                ? null
+                : $this->parseDate($deadline, _T('Booking deadline', 'events'));
+        }
+        if ($this->booking_deadline !== null && $this->booking_deadline > $this->begin_date) {
+            $this->errors[] = _T('Booking deadline must be earlier or equal to begin date', 'events');
+        }
+    }
+
+    /**
+     * Check posted activities
+     *
+     * @param array<string, mixed> $values Posted values
+     */
+    private function checkActivities(array $values): void
+    {
+        //the form posts every linked activity: posted list replaces the current one
+        $detached = null;
+        if (
+            isset($values['remove_activity'])
+            && !empty($values['detach_activity'])
+        ) {
+            $detached = (int)$values['detach_activity'];
+        }
+
+        $activities = [];
+        foreach ($values['activities_ids'] ?? [] as $row => $activity_id) {
+            $activity_id = (int)$activity_id;
+            $status = (int)($values['activities_status'][$row] ?? Activity::YES);
+            if (
+                $activity_id === $detached || !in_array(
+                    $status,
+                    [Activity::NO, Activity::YES, Activity::REQUIRED],
+                    strict: true
+                )
+            ) {
+                continue;
+            }
+            //already linked activities stay, even if they have been deactivated since
+            $activity = $this->activities[$activity_id]['activity'] ?? $this->getActiveActivity($activity_id);
+            if ($activity !== null) {
+                $price = $this->activities[$activity_id]['price'] ?? null;
+                $activities[$activity_id] = [
+                    'activity'  => $activity,
+                    'status'    => $status,
+                    'price'     => isset($values['activities_prices'][$row])
+                        ? $this->checkPrice((string)$values['activities_prices'][$row], $price)
+                        : $price
+                ];
+            }
+        }
+
+        if (
+            isset($values['add_activity'])
+            && !empty($values['attach_activity'])
+            && !isset($activities[(int)$values['attach_activity']])
+        ) {
+            $activity = $this->getActiveActivity((int)$values['attach_activity']);
+            if ($activity !== null) {
+                $activities[(int)$values['attach_activity']] = [
+                    'activity'  => $activity,
+                    'status'    => Activity::YES,
+                    'price'     => null
+                ];
+            }
+        }
+        $this->activities = $activities;
+    }
+
+    /**
+     * Check a posted price
+     *
+     * @param string $value   Posted price, empty when there is none
+     * @param ?float $current Current price, accepted whatever its decimals are
+     */
+    private function checkPrice(string $value, ?float $current): ?float
+    {
+        //accept comma as decimal separator
+        $value = strtr(trim($value), ',', '.');
+        if ($value === '') {
+            return null;
+        }
+        if (!is_numeric($value) || (float)$value < 0) {
+            $this->errors[] = _T('Prices must be positive numbers', 'events');
+            return $current;
+        }
+        $error = $this->currency->checkDecimals((float)$value, $current);
+        if ($error !== null) {
+            $this->errors[] = $error;
+        }
+        return (float)$value;
+    }
+
+    /**
+     * Get price per person, without activities: null when it is not set, 0 when event is free
+     */
+    public function getPrice(): ?float
+    {
+        return $this->price;
+    }
+
+    /**
+     * Calculate the amount of a booking from prices
+     *
+     * @param int       $people     Number of persons
+     * @param list<int> $activities Chosen activities
+     *
+     * @return ?float null when none of the prices is set
+     */
+    public function getAmount(int $people, array $activities): ?float
+    {
+        $prices = [$this->price];
+        foreach ($this->getOfferedActivities() as $aid => $entry) {
+            if (in_array((int)$aid, $activities, strict: true)) {
+                $prices[] = $entry['price'];
+            }
+        }
+        $prices = array_filter($prices, fn(?float $price): bool => $price !== null);
+        return $prices === [] ? null : round($people * array_sum($prices), 2);
+    }
+
+    /**
+     * Get maximum number of attendees, null when there is none
+     */
+    public function getCapacity(): ?int
+    {
+        return $this->capacity;
+    }
+
+    /**
+     * Get last day to book, as Y-m-d, null when there is none
+     */
+    public function getBookingDeadline(): ?string
+    {
+        return $this->booking_deadline;
+    }
+
+    /**
+     * Get number of booked places
+     */
+    public function countPeople(): int
+    {
+        $select = $this->zdb->select(EVENTS_PREFIX . Booking::TABLE);
+        $select->columns(['people' => new Expression('SUM(COALESCE(number_people, 1))')]);
+        $select->where([self::PK => $this->id]);
+        return (int)($this->zdb->execute($select)->current()['people'] ?? 0);
+    }
+
+    /**
+     * Get number of places left, null when they are not limited
+     */
+    public function getPlacesLeft(): ?int
+    {
+        return $this->capacity === null ? null : max(0, $this->capacity - $this->countPeople());
+    }
+
+    /**
+     * Are all the places booked?
+     */
+    public function isFull(): bool
+    {
+        return $this->getPlacesLeft() === 0;
+    }
+
+    /**
+     * Are there more attendees than the event allows?
+     */
+    public function isOverbooked(): bool
+    {
+        return $this->capacity !== null && $this->countPeople() > $this->capacity;
+    }
+
+    /**
      * Time as stored in the database, without seconds
      *
      * @param ?string $value Stored time
@@ -391,7 +550,10 @@ class Event implements AccessSubjectInterface
                 Group::PK               => ($this->group ?: new Expression('NULL')),
                 'summary'               => ($this->summary !== '' ? $this->summary : new Expression('NULL')),
                 'comment'               => $this->comment,
-                'color'                 => $this->color
+                'color'                 => $this->color,
+                'capacity'              => ($this->capacity ?? new Expression('NULL')),
+                'booking_deadline'      => ($this->booking_deadline ?? new Expression('NULL')),
+                'price'                 => ($this->price ?? new Expression('NULL'))
             ];
 
             if ($this->id === null) {
@@ -434,8 +596,67 @@ class Event implements AccessSubjectInterface
                 }
             }
 
+            $this->resetReminders();
             $this->storeActivities();
         });
+        $this->stored_begin_date = $this->begin_date;
+    }
+
+    /**
+     * Attendees are reminded again once the event has been moved to another day
+     */
+    private function resetReminders(): void
+    {
+        if ($this->stored_begin_date === null || $this->stored_begin_date === $this->begin_date) {
+            return;
+        }
+        $update = $this->zdb->update(EVENTS_PREFIX . Booking::TABLE);
+        $update->set(['reminder_date' => new Expression('NULL')])->where([self::PK => $this->id]);
+        $this->zdb->execute($update);
+    }
+
+    /**
+     * Get what attendees are told about when it changes: when and where event takes place
+     *
+     * @return array{string, string}
+     */
+    public function getAnnounced(): array
+    {
+        return [$this->getPeriod(), $this->getLocation()];
+    }
+
+    /**
+     * Turn the event into a new one, with the same information and activities, but without bookings
+     */
+    public function duplicate(): self
+    {
+        $this->id = null;
+        $this->creation_date = null;
+        $this->stored_begin_date = null;
+        //event is duplicated to take place on other dates
+        $this->booking_deadline = null;
+        //deactivated activities cannot be attached to a new event
+        $this->activities = array_filter(
+            $this->activities,
+            fn(array $entry): bool => $entry['activity']->isActive()
+        );
+        return $this;
+    }
+
+    /**
+     * Attach an activity to the event; it has to be stored
+     *
+     * @param Activity $activity Activity
+     * @param int      $status   One of Activity::NO, Activity::YES or Activity::REQUIRED
+     */
+    public function attachActivity(Activity $activity, int $status = Activity::YES): self
+    {
+        $this->activities[(int)$activity->getId()] = [
+            'activity'  => $activity,
+            'status'    => $status,
+            'price'     => null
+        ];
+        return $this;
     }
 
     /**
@@ -464,24 +685,27 @@ class Event implements AccessSubjectInterface
         $select = $this->zdb->select($table);
         $select->where([self::PK => $this->id]);
         foreach ($this->zdb->execute($select) as $row) {
-            $stored[(int)$row[Activity::PK]] = (int)$row['status'];
+            $stored[(int)$row[Activity::PK]] = [
+                'status'    => (int)$row['status'],
+                'price'     => $row['price'] === null ? null : (float)$row['price']
+            ];
         }
 
         $counts = ['added' => 0, 'updated' => 0, 'removed' => 0];
         foreach ($this->activities as $aid => $data) {
-            $status = (int)$data['status'];
+            $link = ['status' => (int)$data['status'], 'price' => $data['price']];
+            $values = ['price' => $link['price'] ?? new Expression('NULL')] + $link;
             if (!isset($stored[$aid])) {
                 $insert = $this->zdb->insert($table);
-                $insert->values([
+                $insert->values($values + [
                     self::PK        => $this->id,
-                    Activity::PK    => $aid,
-                    'status'        => $status
+                    Activity::PK    => $aid
                 ]);
                 $this->zdb->execute($insert);
                 ++$counts['added'];
-            } elseif ($stored[$aid] !== $status) {
+            } elseif ($stored[$aid] !== $link) {
                 $update = $this->zdb->update($table);
-                $update->set(['status' => $status])->where([
+                $update->set($values)->where([
                     self::PK        => $this->id,
                     Activity::PK    => $aid
                 ]);
@@ -728,7 +952,7 @@ class Event implements AccessSubjectInterface
      */
     public function isOpen(): bool
     {
-        if ($this->open) {
+        if ($this->open && ($this->booking_deadline === null || $this->booking_deadline >= date('Y-m-d'))) {
             try {
                 $date = new \DateTime($this->begin_date);
                 $now  = new \DateTime();
@@ -781,7 +1005,8 @@ class Event implements AccessSubjectInterface
         foreach ($results as $result) {
             $this->activities[$result[Activity::PK]] = [
                 'activity'  => $this->factory->make(Activity::class, ['args' => $result]),
-                'status'    => $result['status']
+                'status'    => $result['status'],
+                'price'     => $result['price'] === null ? null : (float)$result['price']
             ];
         }
     }
@@ -795,6 +1020,31 @@ class Event implements AccessSubjectInterface
     public function getActivities(): array
     {
         return $this->activities;
+    }
+
+    /**
+     * Get activities that are offered: others are linked to the event as well
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getOfferedActivities(): array
+    {
+        return array_filter(
+            $this->getActivities(),
+            fn(array $activity): bool => (int)$activity['status'] !== Activity::NO
+        );
+    }
+
+    /**
+     * Get location, from non empty address parts
+     */
+    public function getLocation(): string
+    {
+        $town = trim($this->getZip() . ' ' . $this->getTown());
+        return implode(', ', array_filter(
+            [trim($this->getAddress()), $town, trim($this->getCountry() ?? '')],
+            fn(string $part): bool => $part !== ''
+        ));
     }
 
     /**

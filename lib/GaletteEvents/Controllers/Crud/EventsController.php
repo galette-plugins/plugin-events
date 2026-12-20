@@ -19,11 +19,17 @@ use Galette\Core\Pagination;
 use GaletteEvents\Filters\EventsList;
 use Galette\Entity\Adherent;
 use GaletteEvents\CalendarBundle;
+use GaletteEvents\Booking;
+use GaletteEvents\Filters\BookingsList;
+use GaletteEvents\Repository\Bookings;
+use GaletteEvents\Activity;
+use GaletteEvents\Repository\Activities;
 use GaletteEvents\Event;
 use GaletteEvents\Feeds;
 use GaletteEvents\Ics;
 use GaletteEvents\Viewer;
 use GaletteEvents\NotFoundException;
+use GaletteEvents\Notifier;
 use GaletteEvents\Repository\Events;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
@@ -102,6 +108,32 @@ class EventsController extends AbstractController
         );
     }
 
+    /**
+     * Apply posted events filters
+     *
+     * @param EventsList          $filters Filters
+     * @param array<string,mixed> $post    Posted values
+     */
+    protected function applyPostedFilters(Pagination $filters, array $post): void
+    {
+        foreach (['name_filter', 'group_filter', 'open_filter', 'period_filter'] as $name) {
+            if (isset($post[$name])) {
+                $filters->$name = $post[$name];
+            }
+        }
+
+        foreach (['start_date_filter', 'end_date_filter'] as $name) {
+            if (isset($post[$name])) {
+                try {
+                    $filters->$name = $post[$name];
+                } catch (\RuntimeException $e) {
+                    // no log: filters have already logged the wrong date
+                    $this->flash->addMessage('error_detected', $e->getMessage());
+                }
+            }
+        }
+    }
+
     // CRUD - Create
 
     /**
@@ -155,6 +187,8 @@ class EventsController extends AbstractController
                 'page_title'            => _T("Events management", "events"),
                 'events'                => $events->getList(),
                 'nb_events'             => $events->getCount(),
+                'groups'                => $this->factory->make(Groups::class)->getList(),
+                'require_calendar'      => true,
             ]
         );
     }
@@ -391,6 +425,7 @@ class EventsController extends AbstractController
                 'backgroundColor'   => $event->getColor(),
                 'borderColor'       => $event->getColor(),
                 'textColor'         => $event->getForegroundColor(),
+                'popup'             => $this->view->fetch($this->getTemplate('event_popup'), ['event' => $event]),
             ] + $event->getCalendarBounds();
         }
 
@@ -522,20 +557,128 @@ class EventsController extends AbstractController
         $events = $this->factory->make(Events::class, ['filters' => $filters]);
         $list = $events->getList(bookable: false, fullcalendar: true);
 
-        //links of the event modal
+        $mine = $this->getOwnBookings();
         foreach ($list as $row) {
-            if (!$row instanceof ArrayObject) {
-                continue;
+            if ($row instanceof ArrayObject) {
+                $this->completeCalendarRow($row, $mine[(int)$row[Event::PK]] ?? null);
             }
-            $id = (string)$row[Event::PK];
-            if ($row['can_edit']) {
-                $row['edit_url'] = $this->routeparser->urlFor('events_event_edit', ['id' => $id]);
-            }
-            $row['booking_url'] = $this->routeparser->urlFor('events_booking_add') . '?event=' . $id;
-            $row['ics_url'] = $this->routeparser->urlFor('events_event_ics', ['id' => $id]);
         }
 
         return $this->withJson($response, $list);
+    }
+
+    /**
+     * Get bookings of the current member, by event
+     *
+     * @return array<int, Booking>
+     */
+    private function getOwnBookings(): array
+    {
+        $mine = [];
+        if ($this->login->id) {
+            foreach ($this->factory->make(Bookings::class)->getMemberBookings($this->login->id) as $booking) {
+                $mine[(int)$booking->getEventId()] = $booking;
+            }
+        }
+        return $mine;
+    }
+
+    /**
+     * Add what the calendar displays to an event: popup, window, and links current user can use
+     *
+     * @param ArrayObject<string, mixed> $row     Event, as listed for the calendar
+     * @param ?Booking                   $booking Booking of the current member
+     */
+    private function completeCalendarRow(ArrayObject $row, ?Booking $booking): void
+    {
+        $event = $this->factory->make(Event::class, ['args' => (int)$row[Event::PK]]);
+        $manage = $this->accessControl->can('events:bookings', $event);
+        $capacity = $event->getCapacity();
+        $places_left = $capacity === null ? null : max(0, $capacity - $row['attendees']);
+
+        $attendees = null;
+        if ($manage) {
+            $attendees = (string)$row['attendees'];
+            if ($row['attendees'] > 0) {
+                //TRANS: %1$s is the number of paid attendees
+                $attendees .= ' (' . sprintf(_T('%1$s paid', 'events'), $row['paid_attendees']) . ')';
+            }
+        }
+        //only those who manage the event get figures
+        unset($row['attendees'], $row['paid_attendees']);
+
+        $data = [
+            'event'         => $event,
+            'booking'       => $booking,
+            'places_left'   => $places_left,
+            'restricted'    => true
+        ];
+        $row['popup'] = $this->view->fetch($this->getTemplate('event_popup'), $data);
+        $row['description'] = $this->view->fetch(
+            $this->getTemplate('event_details'),
+            $data + ['attendees' => $attendees]
+        );
+
+        $id = (string)$event->getId();
+        $row['show_url'] = $this->routeparser->urlFor('events_event_show', ['id' => $id]);
+        if ($row['can_edit']) {
+            $row['edit_url'] = $this->routeparser->urlFor('events_event_edit', ['id' => $id]);
+        }
+
+        $add_url = $this->routeparser->urlFor('events_booking_add') . '?event=' . $id;
+        if ($manage) {
+            $row['booking_url'] = $add_url;
+            $row['booking_label'] = _T('New booking', 'events');
+        } elseif ($booking !== null) {
+            if ($booking->canEdit($this->login)) {
+                $row['booking_url'] = $this->routeparser->urlFor('events_booking_edit', ['id' => (string)$booking->getId()]);
+                $row['booking_label'] = _T('Edit my booking', 'events');
+            }
+        } elseif ($places_left !== 0 && $this->factory->make(Booking::class)->canBook($event)) {
+            $row['booking_url'] = $add_url;
+            $row['booking_label'] = _T('Book', 'events');
+        }
+    }
+
+    /**
+     * Event page
+     *
+     * @param int $id Event id
+     */
+    #[Route(
+        name: 'events_event_show',
+        pattern: '/event/{id:\d+}'
+    )]
+    public function show(Request $request, Response $response, int $id): Response
+    {
+        try {
+            $event = $this->factory->make(Event::class, ['args' => $id]);
+        } catch (NotFoundException) {
+            return $this->redirectNotFound($response, $id);
+        }
+
+        //same answer as a missing event, not to disclose it exists
+        if (!$event->canShow($this->login)) {
+            return $this->redirectNotFound($response, $id);
+        }
+
+        $filters = new BookingsList($this->preferences);
+        $filters->event_filter = $id;
+        $bookings = $this->factory->make(Bookings::class, ['filters' => $filters]);
+
+        $this->view->render(
+            $response,
+            $this->getTemplate('event_show'),
+            [
+                'page_title'    => $event->getName(),
+                'event'         => $event,
+                'booking'       => $this->login->id ? $bookings->getMemberBooking($event, $this->login->id) : null,
+                'places_left'   => $event->getPlacesLeft(),
+                'can_book'      => $this->factory->make(Booking::class)->canBook($event),
+                'summary'       => $this->accessControl->can('events:bookings', $event) ? $bookings->getSummary() : null,
+            ]
+        );
+        return $response;
     }
 
     /**
@@ -605,11 +748,54 @@ class EventsController extends AbstractController
             $event->check($values);
         }
 
-        // template variable declaration
-        $title = $event->getId() !== null
-            ? sprintf('%1$s - %2$s', _T("Event", "events"), $event->getName())
-            : _T("New event", "events");
+        return $this->renderForm(
+            $response,
+            $event,
+            $event->getId() !== null
+                ? sprintf('%1$s - %2$s', _T("Event", "events"), $event->getName())
+                : _T("New event", "events")
+        );
+    }
 
+    /**
+     * Form of a new event, filled from an existing one
+     *
+     * @param int $id Event to duplicate
+     */
+    #[Route(
+        name: 'events_event_duplicate',
+        pattern: '/event/duplicate/{id:\d+}'
+    )]
+    public function duplicate(Request $request, Response $response, int $id): Response
+    {
+        try {
+            $event = $this->factory->make(Event::class, ['args' => $id]);
+        } catch (NotFoundException) {
+            return $this->redirectNotFound($response, $id);
+        }
+        if (!$event->canEdit($this->login) || !$event->canCreate($this->login)) {
+            return $this->redirectForbidden($response, $id);
+        }
+
+        return $this->renderForm(
+            $response,
+            $event->duplicate(),
+            sprintf(
+                //TRANS: %1$s is the name of the event that is duplicated
+                _T('New event, from %1$s', 'events'),
+                $event->getName()
+            )
+        );
+    }
+
+    /**
+     * Render event form
+     *
+     * @param Event  $event Event
+     * @param string $title Page title
+     */
+    private function renderForm(Response $response, Event $event, string $title): Response
+    {
         //Groups
         $groups = $this->factory->make(Groups::class);
         $groups_list = $groups->getList();
@@ -665,6 +851,11 @@ class EventsController extends AbstractController
         $error_detected = [];
         $goto_list = true;
 
+        if (isset($post['create_activity'])) {
+            $post = $this->createActivity($post);
+        }
+
+        $known = $event->getAnnounced();
         // Validation
         $valid = $event->check($post);
 
@@ -693,6 +884,7 @@ class EventsController extends AbstractController
                 successes: $success_detected,
                 errors: $error_detected
             );
+            $success_detected = $this->notifyAttendees($event, $known, $success_detected);
         } else {
             $goto_list = false;
         }
@@ -717,6 +909,70 @@ class EventsController extends AbstractController
 
     // /CRUD - Update
     // CRUD - Delete
+
+    /**
+     * Tell attendees when dates or place of a stored event have changed
+     *
+     * @param Event                 $event     Event
+     * @param array{string, string} $known     What attendees know
+     * @param list<string>          $successes Success messages, none if event has not been stored
+     *
+     * @return list<string> Success messages
+     */
+    private function notifyAttendees(Event $event, array $known, array $successes): array
+    {
+        if ($successes === [] || $known === $event->getAnnounced()) {
+            return $successes;
+        }
+        $sent = $this->notifier->notifyAll(
+            Notifier::TEXT_EVENT_CHANGED,
+            $this->factory->make(Bookings::class)->getEventBookings($event)
+        );
+        if ($sent > 0) {
+            $successes[] = str_replace(
+                '%1$s',
+                (string)$sent,
+                _Tn(
+                    singular: '%1$s member has been told by email about the new dates or place.',
+                    plural: '%1$s members have been told by email about the new dates or place.',
+                    count: $sent,
+                    domain: 'events'
+                )
+            );
+        }
+        return $successes;
+    }
+
+    /**
+     * Create the activity typed in event form, and have it attached to the event
+     *
+     * An active activity that has the same name is attached instead.
+     *
+     * @param array<string,mixed> $post Posted values
+     *
+     * @return array<string,mixed> Values to attach the activity
+     */
+    private function createActivity(array $post): array
+    {
+        $name = trim(mb_substr(trim((string)($post['new_activity'] ?? '')), 0, Activity::NAME_LENGTH));
+        unset($post['create_activity'], $post['new_activity'], $post['attach_activity']);
+        $post['add_activity'] = '1';
+        if ($name === '' || !$this->accessControl->can('events:activities')) {
+            return $post;
+        }
+
+        $id = $this->factory->make(Activities::class)->findActive($name);
+        if ($id === null) {
+            $activity = $this->factory->make(Activity::class);
+            if (!$activity->check(['name' => $name, 'active' => '1'])) {
+                return $post;
+            }
+            $activity->store();
+            $id = $activity->getId();
+        }
+        $post['attach_activity'] = (string)$id;
+        return $post;
+    }
 
     /**
      * Get redirection URI
@@ -769,7 +1025,10 @@ class EventsController extends AbstractController
     protected function doDelete(array $args, array $post): bool
     {
         $event = $this->factory->make(Event::class, ['args' => (int)$post['id']]);
+        //bookings are removed along with the event
+        $bookings = $this->factory->make(Bookings::class)->getEventBookings($event);
         $event->remove();
+        $this->notifier->notifyAll(Notifier::TEXT_EVENT_REMOVED, $bookings);
         return true;
     }
 

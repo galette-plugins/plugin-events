@@ -79,7 +79,10 @@ class PluginGaletteEvents extends GaletteTestCase
 
         $this->logSuperAdmin();
         $this->assertSame(
-            ['plugin_events' => ['events_events', 'events_calendar', 'events_bookings', 'events_activities']],
+            [
+                'plugin_events' => ['events_events', 'events_calendar', 'events_bookings', 'events_activities'],
+                'configuration' => ['events_preferences']
+            ],
             $this->getMenusRoutes($plugin->getMenus())
         );
     }
@@ -103,6 +106,19 @@ class PluginGaletteEvents extends GaletteTestCase
         foreach (['events:remove', 'events:booking-remove', 'events:payments', 'events:activities'] as $name) {
             $this->assertFalse($by_name[$name]->hasGroupScope(), $name);
         }
+    }
+
+    /**
+     * Members get their bookings from their dashboard
+     */
+    public function testMyDashboards(): void
+    {
+        $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+        $this->assertSame(
+            [['name' => 'events_my_bookings']],
+            array_map(fn($item) => $item['route'], $this->getPlugin()->getMyDashboards())
+        );
     }
 
     /**
@@ -143,7 +159,7 @@ class PluginGaletteEvents extends GaletteTestCase
         $this->logMember($this->dataAdherentOne());
         $this->assertNull($plugin->getNews());
 
-        $this->insertEvent('Upcoming event', ['begin_date' => date('Y-m-d', strtotime('+2 days'))]);
+        $upcoming = $this->insertEvent('Upcoming event', ['begin_date' => date('Y-m-d', strtotime('+2 days'))]);
         $this->insertEvent('Closed event', ['is_open' => false]);
         $this->insertEvent('Other group event', ['id_group' => $other->getId()]);
         $this->insertEvent(
@@ -157,6 +173,10 @@ class PluginGaletteEvents extends GaletteTestCase
         $this->assertSame(
             [['Upcoming event', date('Y-m-d', strtotime('+2 days')) . ' – ' . date('Y-m-d', strtotime('+11 days'))]],
             array_map(fn(\Galette\IO\News\Post $post): array => [$post->getTitle(), $post->getDate()], $news->getPosts())
+        );
+        $this->assertSame(
+            $this->routeparser->urlFor('events_event_show', ['id' => (string)$upcoming]),
+            $news->getPosts()[0]->getUrl()
         );
     }
 

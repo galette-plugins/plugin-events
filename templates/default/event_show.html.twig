@@ -1,0 +1,147 @@
+{#
+ # This file is part of Galette Events plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2018-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends "page.html.twig" %}
+
+{% block content %}
+    {% set eid = event.getId() %}
+    {% set manage = can('events:bookings', event) %}
+<div class="ui stackable grid">
+    <div class="row">
+        <div class="sixteen wide tablet six wide computer five wide widescreen column order-2">
+            <div class="ui basic clearing fitted segment">
+                <div class="ui right floated buttons">
+    {% if can('events:edit', event) %}
+                    <a href="{{ url_for("events_event_edit", {"id": eid}) }}" class="ui labeled icon blue small button">
+                        <i class="edit icon" aria-hidden="true"></i>
+                        {{ _T("Edit") }}
+                    </a>
+    {% else %}
+                    <a href="{{ url_for("events_event_ics", {"id": eid}) }}" class="ui labeled icon small button">
+                        <i class="calendar plus icon" aria-hidden="true"></i>
+                        {{ _T("Add to my calendar", "events") }}
+                    </a>
+    {% endif %}
+    {% if manage or can('events:edit', event) or can('events:remove') %}
+                    <div class="ui icon top right pointing dropdown small button tooltip" title="{{ _T("More actions") }}" id="event_actions">
+                        <i class="ellipsis vertical icon" aria-hidden="true"></i>
+                        <span class="visually-hidden">{{ _T("More actions") }}</span>
+                        <div class="menu">
+        {% if can('events:edit', event) %}
+                            <a class="ui item" href="{{ url_for("events_event_ics", {"id": eid}) }}"><i class="calendar plus icon" aria-hidden="true"></i>{{ _T("Add to my calendar", "events") }}</a>
+        {% endif %}
+        {% if manage and can('member:print') %}
+                            <a class="ui item" href="{{ url_for("events_event_attendance", {"id": eid}) }}"><i class="file pdf icon" aria-hidden="true"></i>{{ _T("Attendance sheet") }}</a>
+        {% endif %}
+        {% if manage and can('member:export') %}
+                            <a class="ui item" href="{{ url_for("event_bookings_export", {"id": eid}) }}"><i class="file excel icon" aria-hidden="true"></i>{{ _T("Bookings as CSV", "events") }}</a>
+        {% endif %}
+        {% if can('events:edit', event) %}
+                            <a class="ui item" href="{{ url_for("events_event_duplicate", {"id": eid}) }}"><i class="clone icon" aria-hidden="true"></i>{{ _T("Duplicate", "events") }}</a>
+        {% endif %}
+        {% if can('events:remove') %}
+                            <a class="ui item" href="{{ url_for("events_remove_event", {"id": eid}) }}"><i class="trash red icon" aria-hidden="true"></i>{{ _T("Delete") }}</a>
+        {% endif %}
+                        </div>
+                    </div>
+    {% endif %}
+                </div>
+            </div>
+    {% if login.id %}
+            <section class="ui basic fitted segment" id="my_booking">
+                <div class="ui styled fluid accordion row">
+                    <div class="active title" role="heading" aria-level="2">
+                        <i class="icon dropdown" aria-hidden="true"></i>
+                        {{ _T("My booking", "events") }}
+                    </div>
+                    <div class="active content field">
+        {% if booking %}
+                        <p>{% include "@PluginGaletteEvents/booking_summary.html.twig" with {booking: booking} only %}</p>
+            {% if booking.getCheckedActivities()|length %}
+                        <p>{{ _T("Activities", "events") }} &ndash; {{ booking.getCheckedActivities()|join(', ') }}</p>
+            {% endif %}
+                        <div class="event-buttons">
+            {% if booking.canEdit(login) %}
+                        <a href="{{ url_for("events_booking_edit", {"id": booking.getId()}) }}" class="ui labeled icon small blue button">
+                            <i class="edit icon" aria-hidden="true"></i>
+                            {{ _T("Edit my booking", "events") }}
+                        </a>
+            {% endif %}
+            {% if booking.canCancel(login) %}
+                        <a href="{{ url_for("events_cancel_booking", {"id": booking.getId()}) }}" class="ui labeled icon small button">
+                            <i class="calendar times red icon" aria-hidden="true"></i>
+                            {{ _T("Cancel my booking", "events") }}
+                        </a>
+            {% endif %}
+                        </div>
+        {% elseif can_book and (places_left is not same as(0) or manage) %}
+                        <p>{{ _T("You have not booked yet.", "events") }}</p>
+                        <a href="{{ url_for("events_booking_add") }}?event={{ eid }}" class="ui labeled icon primary button">
+                            <i class="plus circle icon" aria-hidden="true"></i>
+                            {{ _T("Book", "events") }}
+                        </a>
+        {% else %}
+                        <p>{{ event.isOpen() ? (places_left is same as(0) ? _T("Event is full", "events") : _T("You cannot book this event.", "events")) : _T("Event is closed", "events") }}</p>
+        {% endif %}
+                    </div>
+                </div>
+            </section>
+    {% endif %}
+    {% if summary %}
+            <section class="ui basic fitted segment" id="event_management">
+                <div class="ui styled fluid accordion row">
+                    <div class="active title" role="heading" aria-level="2">
+                        <i class="icon dropdown" aria-hidden="true"></i>
+                        {{ _T("Bookings", "events") }}
+                    </div>
+                    <div class="active content field">
+                        <table class="ui very basic definition striped stackable padded table">
+                            <tr>
+                                <th scope="row">{{ _T("Attendees", "events") }}</th>
+                                <td>{{ summary.people }}{% if event.getCapacity() %} / {{ event.getCapacity() }}{% endif %}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">{{ _T("Paid bookings", "events") }}</th>
+                                <td>{{ summary.paid }} / {{ summary.bookings }}</td>
+                            </tr>
+        {% if summary.amount > 0 %}
+                            <tr>
+                                <th scope="row">{{ _T("Received amount", "events") }}</th>
+                                <td>{{ summary.received|amount }} / {{ summary.amount|amount }}</td>
+                            </tr>
+        {% endif %}
+                        </table>
+                        <div class="event-buttons">
+                        <a href="{{ url_for("events_bookings", {"event": eid}) }}" class="ui labeled icon small button">
+                            <i class="eye icon" aria-hidden="true"></i>
+                            {{ _T("Show bookings", "events") }}
+                        </a>
+                        <a href="{{ url_for("events_booking_add") }}?event={{ eid }}" class="ui labeled icon small button">
+                            <i class="plus circle green icon" aria-hidden="true"></i>
+                            {{ _T("New booking", "events") }}
+                        </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+    {% endif %}
+        </div>
+        <div class="sixteen wide tablet ten wide computer eleven wide widescreen column">
+            <section class="ui basic fitted segment">
+                <div class="ui styled fluid accordion row">
+                    <div class="active title" role="heading" aria-level="2">
+                        <i class="icon dropdown" aria-hidden="true"></i>
+                        {{ _T("Event information", "events") }}
+                    </div>
+                    <div class="active content field">
+                        {% include "@PluginGaletteEvents/event_details.html.twig" with {event: event, restricted: true, places_left: places_left} only %}
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

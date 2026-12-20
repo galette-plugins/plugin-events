@@ -102,7 +102,7 @@ class Ics
             }
         }
 
-        $location = $this->getLocation($event);
+        $location = $event->getLocation();
         if ($location !== '') {
             $vevent->add('LOCATION', $location);
         }
@@ -119,23 +119,8 @@ class Ics
         $vevent->add(
             'URL',
             rtrim($this->preferences->getURL(), '/')
-                . $this->routeparser->urlFor('events_booking_add')
-                . '?event=' . $event->getId()
+                . $this->routeparser->urlFor('events_event_show', ['id' => (string)$event->getId()])
         );
-    }
-
-    /**
-     * Get event location, from its non empty address parts
-     *
-     * @param Event $event Event
-     */
-    private function getLocation(Event $event): string
-    {
-        $town = trim($event->getZip() . ' ' . $event->getTown());
-        return implode(', ', array_filter(
-            [trim($event->getAddress()), $town, trim($event->getCountry() ?? '')],
-            fn(string $part): bool => $part !== ''
-        ));
     }
 
     /**
@@ -150,13 +135,9 @@ class Ics
             $parts[] = trim($event->getComment());
         }
 
-        //activities that are not offered are linked to the event as well
         $activities = array_map(
             fn(array $activity): string => '- ' . $activity['activity']->getName(),
-            array_filter(
-                $event->getActivities(),
-                fn(array $activity): bool => (int)$activity['status'] !== Activity::NO
-            )
+            $event->getOfferedActivities()
         );
         if (count($activities)) {
             $parts[] = _T('Activities', 'events') . "\n" . implode("\n", $activities);

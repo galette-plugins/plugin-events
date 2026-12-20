@@ -16,6 +16,9 @@ use GaletteEvents\Repository\Events;
 use GaletteEvents\tests\EventsFixtures;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function Safe\strtotime;
+use function Safe\json_decode;
+
 /**
  * Events controller tests
  *
@@ -125,6 +128,8 @@ class EventsController extends GaletteRoutingTestCase
         $this->assertCount(1, $events);
         $description = $events[0]['description'];
 
+        $this->assertStringContainsString('Party &lt;b&gt;name&lt;/b&gt;', $events[0]['popup']);
+        $this->assertStringContainsString('&lt;b&gt;Lille&lt;/b&gt;', $events[0]['popup']);
         $this->assertStringNotContainsString('<img', $description);
         $this->assertStringNotContainsString('<script', $description);
         $this->assertStringNotContainsString('<b>', $description);
@@ -227,8 +232,8 @@ class EventsController extends GaletteRoutingTestCase
         $first = $this->insertEvent('First event');
         $second = $this->insertEvent('Second event');
 
-        $this->postEvent($first, $this->getFormValues(['name' => 'Renamed', 'town' => '', 'save' => '1']));
-        $this->expectFlashData(['error_detected' => ['Town is mandatory']]);
+        $this->postEvent($first, $this->getFormValues(['name' => 'Renamed', 'begin_date' => '', 'save' => '1']));
+        $this->expectFlashData(['error_detected' => ['Begin date is mandatory']]);
         $this->expectLogEntry(Analog::ERROR, 'Some errors has been threw attempting to edit/store an event');
 
         $body = (string)$this->app->handle($this->createRequest('events_event_edit', ['id' => (string)$second]))->getBody();
@@ -408,8 +413,8 @@ class EventsController extends GaletteRoutingTestCase
             $by_name['Public event']['booking_url']
         );
         $this->assertSame(
-            $this->routeparser->urlFor('events_event_ics', ['id' => $public_id]),
-            $by_name['Public event']['ics_url']
+            $this->routeparser->urlFor('events_event_show', ['id' => $public_id]),
+            $by_name['Public event']['show_url']
         );
     }
 
@@ -451,8 +456,61 @@ class EventsController extends GaletteRoutingTestCase
         $events = json_decode((string)$this->app->handle($request)->getBody(), associative: true);
         $this->assertIsArray($events);
         $descriptions = array_column($events, 'description', 'name');
-        $this->assertStringContainsString('<strong>Attendees:</strong> 5 (3 paid)', $descriptions['First event']);
-        $this->assertStringContainsString('<strong>Attendees:</strong> 0</li>', $descriptions['Second event']);
+        $this->assertStringContainsString('<td>5 (3 paid)</td>', $descriptions['First event']);
+        $this->assertStringContainsString('<td>0</td>', $descriptions['Second event']);
+    }
+
+    /**
+     * Calendar only proposes members what they can do, and does not tell them who paid
+     */
+    public function testCalendarMember(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->insertEvent('Open event');
+        $this->insertEvent('Closed event', ['is_open' => false]);
+        $full = $this->insertEvent('Full event', ['capacity' => 2]);
+        $this->insertBooking($full, $member_two->id, ['number_people' => 2]);
+        $booked = $this->insertEvent('Booked event', ['capacity' => 5]);
+        $booking = $this->insertBooking($booked, $member_one->id, ['number_people' => 2]);
+        $paid = $this->insertEvent('Paid event');
+        $this->insertBooking($paid, $member_one->id, [
+            'payment_amount'    => 10,
+            'is_paid'           => $this->zdb->isPostgres() ? 'true' : 1
+        ]);
+        $this->logMember($this->dataAdherentOne());
+
+        $request = $this->createRequest(
+            'ajax-events_calendar',
+            query_params: [
+                'start' => date('Y-m-d'),
+                'end'   => date('Y-m-d', strtotime('+1 month')),
+            ]
+        );
+        $events = json_decode((string)$this->app->handle($request)->getBody(), associative: true);
+        $this->assertIsArray($events);
+        $by_name = array_column($events, column_key: null, index_key: 'name');
+
+        $this->assertSame('Book', $by_name['Open event']['booking_label']);
+        $this->assertSame('Edit my booking', $by_name['Booked event']['booking_label']);
+        $this->assertSame(
+            $this->routeparser->urlFor('events_booking_edit', ['id' => (string)$booking]),
+            $by_name['Booked event']['booking_url']
+        );
+        foreach (['Closed event', 'Full event', 'Paid event'] as $name) {
+            $this->assertArrayNotHasKey('booking_url', $by_name[$name]);
+        }
+
+        $this->assertStringContainsString('Event is closed', $by_name['Closed event']['popup']);
+        $this->assertStringContainsString('Event is full', $by_name['Full event']['popup']);
+        $this->assertStringContainsString('3 places left out of 5', $by_name['Booked event']['popup']);
+        $this->assertStringContainsString('You have booked this event', $by_name['Booked event']['popup']);
+        $this->assertStringNotContainsString('You have booked this event', $by_name['Full event']['popup']);
+        foreach ($by_name as $event) {
+            $this->assertArrayNotHasKey('attendees', $event);
+            $this->assertArrayNotHasKey('paid_attendees', $event);
+            $this->assertDoesNotMatchRegularExpression('#\\d paid#', $event['description']);
+        }
     }
 
     /**
@@ -537,7 +595,7 @@ class EventsController extends GaletteRoutingTestCase
             $test_response = $this->app->handle($this->createRequest('events_events', $args));
             $this->assertSame(200, $test_response->getStatusCode());
             $this->expectNoLogEntry();
-            \Safe\preg_match_all('#/event/edit/\d+">([^<]+)</a>#', (string)$test_response->getBody(), $matches);
+            \Safe\preg_match_all('#/event/\d+">([^<]+)</a>#', (string)$test_response->getBody(), $matches);
             $orders[] = $matches[1];
         }
 
@@ -863,7 +921,14 @@ class EventsController extends GaletteRoutingTestCase
     {
         $public = $this->insertEvent(
             'Public event',
-            ['is_public' => true, 'begin_date' => '2031-03-14', 'end_date' => '2031-03-14', 'comment' => "First line\nSecond <b>line</b>"]
+            [
+                'is_public'     => true,
+                'begin_date'    => '2031-03-14',
+                'end_date'      => '2031-03-14',
+                'comment'       => "First line\nSecond <b>line</b>",
+                'town'          => '<b>Lille</b>',
+                'capacity'      => 5
+            ]
         );
         $this->insertEvent('Summed up event', ['is_public' => true, 'summary' => 'Short <i>presentation</i>']);
         $members = $this->insertEvent('Members event');
@@ -881,6 +946,14 @@ class EventsController extends GaletteRoutingTestCase
         //list shows the summary, or the beginning of the comment
         $this->assertStringContainsString('<p>Short &lt;i&gt;presentation&lt;/i&gt;</p>', $body);
         $this->assertStringContainsString('<p>First line Second &lt;b&gt;line&lt;/b&gt;</p>', $body);
+        //calendar popup is escaped, and tells visitors nothing about bookings
+        $template = $this->container->get(\Slim\Views\Twig::class)->fetch(
+            '@PluginGaletteEvents/event_popup.html.twig',
+            ['event' => $this->container->make(\GaletteEvents\Event::class, ['args' => $public])]
+        );
+        $this->assertStringContainsString('&lt;b&gt;Lille&lt;/b&gt;', $template);
+        $this->assertStringNotContainsString('places left', $template);
+        $this->assertStringNotContainsString('Event is open', $template);
         //events are grouped by month
         $this->assertStringContainsString('<h2 class="ui small dividing header public-events-month">March 2031</h2>', $body);
         $this->assertStringContainsString(
@@ -922,5 +995,255 @@ class EventsController extends GaletteRoutingTestCase
             $this->assertSame(['Location' => [$this->routeparser->urlFor('slash')]], $test_response->getHeaders());
             $this->expectFlashData(['error_detected' => ['Unauthorized']]);
         }
+    }
+
+    /**
+     * Events list filters are stored in session, and shown again; a wrong date is reported
+     */
+    public function testFilterList(): void
+    {
+        $this->logSuperAdmin();
+        $group = $this->createGroup('Filtered group');
+        $this->insertEvent('Listed event', ['id_group' => $group->getId()]);
+        $this->insertEvent('Hidden event');
+
+        $filter = fn(array $post): \Psr\Http\Message\ResponseInterface => $this->app->handle(
+            $this->createRequest('filter-eventslist', [], 'POST')->withParsedBody($post)
+        );
+        $test_response = $filter([
+            'name_filter'       => '<b>event',
+            'group_filter'      => (string)$group->getId(),
+            'open_filter'       => (string)\GaletteEvents\Repository\Events::FILTER_OPEN,
+            'period_filter'     => (string)\GaletteEvents\Repository\Events::FILTER_UPCOMING,
+            'start_date_filter' => 'yesterday',
+            'end_date_filter'   => ''
+        ]);
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('events_events')]],
+            $test_response->getHeaders()
+        );
+        $flash = $this->flash_data['slimFlash']['error_detected'] ?? [];
+        $this->assertCount(1, $flash);
+        $this->assertStringContainsString('Unknown date format', $flash[0]);
+        $this->flash_data = [];
+
+        $filters = $this->session->plugin_events_events_filter;
+        $this->assertSame('<b>event', $filters->name_filter);
+        $this->assertSame($group->getId(), $filters->group_filter);
+        $this->assertNull($filters->raw_start_date_filter);
+        $body = (string)$this->app->handle($this->createRequest('events_events'))->getBody();
+        $this->assertStringContainsString('value="&lt;b&gt;event"', $body);
+
+        $filter(['name_filter' => 'EVENT']);
+        $test_response = $this->app->handle($this->createRequest('events_events'));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('Listed event', $body);
+        $this->assertStringNotContainsString('Hidden event', $body);
+        $this->assertMatchesRegularExpression('/id="open_filter_1" value="1" checked="checked"/', $body);
+
+        $filter(['clear_filter' => '1']);
+        $body = (string)$this->app->handle($this->createRequest('events_events'))->getBody();
+        $this->assertStringContainsString('Hidden event', $body);
+    }
+
+    /**
+     * Get an event page
+     *
+     * @param int $id Event ID
+     */
+    private function getEventPage(int $id): string
+    {
+        $test_response = $this->app->handle($this->createRequest('events_event_show', ['id' => (string)$id]));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $this->expectNoLogEntry();
+        return (string)$test_response->getBody();
+    }
+
+    /**
+     * Event page is shown to those who can see the event; management to those who manage its bookings
+     */
+    public function testShow(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $other = $this->createGroup('Other group', [], [$member_two]);
+
+        $event = $this->insertEvent('Managed <event>', [
+            'id_group'  => $managed->getId(),
+            'comment'   => 'Bring <b>water</b>',
+            'zip'       => '59000'
+        ]);
+        $this->linkActivity($event, $this->insertActivity('Meal'), \GaletteEvents\Activity::REQUIRED);
+        $this->linkActivity($event, $this->insertActivity('Not offered'), \GaletteEvents\Activity::NO);
+        $closed = $this->insertEvent('Closed event', ['is_open' => false]);
+        $hidden = $this->insertEvent('Other event', ['id_group' => $other->getId()]);
+
+        $this->logMember($this->dataAdherentOne());
+        $body = $this->getEventPage($event);
+        $this->assertStringContainsString('Managed &lt;event&gt;', $body);
+        $this->assertStringContainsString('Bring &lt;b&gt;water&lt;/b&gt;', $body);
+        $this->assertStringContainsString('59000 Lille', $body);
+        $this->assertStringContainsString('Meal', $body);
+        $this->assertStringNotContainsString('Not offered', $body);
+        $this->assertStringNotContainsString('id="event_management"', $body);
+        $booking_url = $this->routeparser->urlFor('events_booking_add') . '?event=';
+        $this->assertStringContainsString($booking_url . $event, $body);
+        $this->assertStringNotContainsString($booking_url . $closed, $this->getEventPage($closed));
+
+        //same answer for an event that is not visible, and for a missing one
+        foreach ([$hidden, $hidden + 100] as $id) {
+            $test_response = $this->app->handle($this->createRequest('events_event_show', ['id' => (string)$id]));
+            $this->assertSame([$this->routeparser->urlFor('events_events')], $test_response->getHeader('Location'));
+            $this->expectFlashData(['error_detected' => ['No event #' . $id . '.']]);
+        }
+
+        $booking = $this->insertBooking($event, $member_one->id, ['payment_amount' => 10, 'number_people' => 3]);
+        $this->insertBooking($event, $member_two->id, [
+            'payment_amount'    => 5,
+            'is_paid'           => $this->zdb->isPostgres() ? 'true' : 1
+        ]);
+        $body = $this->getEventPage($event);
+        $this->assertStringContainsString(
+            $this->routeparser->urlFor('events_booking_edit', ['id' => (string)$booking]),
+            $body
+        );
+        $this->assertStringNotContainsString($booking_url . $event, $body);
+        $this->login->logout();
+
+        //group manager
+        $this->logMember($this->dataAdherentTwo());
+        $body = $this->getEventPage($event);
+        $this->assertStringContainsString('id="event_management"', $body);
+        $this->assertMatchesRegularExpression('#1 / 2#', $body);
+        $this->assertStringNotContainsString(
+            $this->routeparser->urlFor('events_remove_event', ['id' => (string)$event]),
+            $body
+        );
+        $this->assertStringNotContainsString('id="event_management"', $this->getEventPage($closed));
+        $this->login->logout();
+
+        //visitors are sent to the login page
+        $this->expectLogin(
+            $this->app->handle($this->createRequest('events_event_show', ['id' => (string)$closed]))
+        );
+    }
+
+    /**
+     * Town is optional: places are not displayed when there is none
+     */
+    public function testEventWithoutTown(): void
+    {
+        $this->logSuperAdmin();
+        $this->postEvent(id: null, data: $this->getFormValues(['name' => 'Video call', 'town' => '', 'save' => '1']));
+        $this->expectFlashData(['success_detected' => ['New event has been successfully added.']]);
+        $id = $this->getIdByName(\GaletteEvents\Event::TABLE, \GaletteEvents\Event::PK, 'Video call');
+
+        $this->assertStringNotContainsString('openstreetmap', $this->getEventPage($id));
+        $ics = (string)$this->app->handle($this->createRequest('events_event_ics', ['id' => (string)$id]))->getBody();
+        $this->assertStringContainsString('SUMMARY:Video call', $ics);
+        $this->assertStringNotContainsString('LOCATION', $ics);
+
+        $request = $this->createRequest('ajax-events_calendar')->withQueryParams([
+            'start' => date('Y-m-d'),
+            'end'   => date('Y-m-d', strtotime('+1 month')),
+        ]);
+        $body = (string)$this->app->handle($request)->getBody();
+        $this->assertStringContainsString('Video call', $body);
+        $this->assertStringNotContainsString('Location:', $body);
+        $this->expectNoLogEntry();
+    }
+
+    /**
+     * Events are duplicated with their activities, but without their bookings
+     */
+    public function testDuplicate(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $dinner = $this->insertActivity('Dinner');
+        $event = $this->insertEvent('Original', ['id_group' => $managed->getId(), 'comment' => 'To keep']);
+        $other = $this->insertEvent('Not managed');
+        $this->linkActivity($event, $dinner, \GaletteEvents\Activity::REQUIRED);
+        $this->insertBooking($event, $member_one->id);
+
+        $get = fn(int $id) => $this->app->handle($this->createRequest('events_event_duplicate', ['id' => (string)$id]));
+
+        $this->logMember($this->dataAdherentTwo());
+        $test_response = $get($event);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('action="' . $this->routeparser->urlFor('events_storeevent_add') . '"', $body);
+        $this->assertMatchesRegularExpression('/name="id" id="id" value=""/', $body);
+        $this->assertStringContainsString('value="Original"', $body);
+        $this->assertStringContainsString('To keep', $body);
+        $this->assertStringContainsString('name="activities_ids[]" value="' . $dinner . '"', $body);
+
+        //events of other groups cannot be duplicated
+        $test_response = $get($other);
+        $this->assertNotSame(200, $test_response->getStatusCode());
+        $this->expectFlashData(['error_detected' => [_T('You do not have permission for requested URL.')]]);
+        $this->expectLogEntry(Analog::WARNING, 'has tried to edit event #' . $other);
+
+        //form is stored as a new event
+        $this->postEvent(id: null, data: $this->getFormValues([
+            'name'              => 'Copy',
+            'group'             => (string)$managed->getId(),
+            'activities_ids'    => [(string)$dinner],
+            'activities_status' => [(string)\GaletteEvents\Activity::REQUIRED],
+            'save'              => '1',
+        ]));
+        $this->assertArrayHasKey('success_detected', $this->flash_data['slimFlash']);
+        $this->flash_data = [];
+        $copy = $this->getIdByName(\GaletteEvents\Event::TABLE, \GaletteEvents\Event::PK, 'Copy');
+        $this->assertSame([$dinner => \GaletteEvents\Activity::REQUIRED], $this->getEventActivities($copy));
+        $this->assertSame(0, $this->countBookings($copy));
+        $this->assertSame(1, $this->countBookings($event));
+    }
+
+    /**
+     * An activity is created from event form by those who manage activities only
+     */
+    public function testCreateActivityFromEvent(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $count = function (): int {
+            $select = $this->zdb->select(EVENTS_PREFIX . \GaletteEvents\Activity::TABLE);
+            return $this->zdb->execute($select)->count();
+        };
+        $create = fn(string $name) => $this->postEvent(id: null, data: $this->getFormValues([
+            'group'             => (string)$managed->getId(),
+            'create_activity'   => '1',
+            'new_activity'      => $name,
+        ]));
+
+        $this->logSuperAdmin();
+        $create(' Climbing wall ');
+        $this->expectFlashData([
+            'success_detected' => ['Activity has been attached to event.'],
+            'warning_detected' => ['Do not forget to store the event'],
+        ]);
+        $this->assertSame(1, $count());
+        $id = $this->getIdByName(\GaletteEvents\Activity::TABLE, \GaletteEvents\Activity::PK, 'Climbing wall');
+        $body = (string)$this->app->handle($this->createRequest('events_event_add'))->getBody();
+        $this->assertStringContainsString('name="activities_ids[]" value="' . $id . '"', $body);
+        $this->assertSame(1, $count());
+
+        //existing one is used, and an empty name is refused
+        $create('climbing WALL');
+        $this->flash_data = [];
+        $create('  ');
+        $this->expectFlashData(['error_detected' => ['Please choose an activity to add']]);
+        $this->assertSame(1, $count());
+        $this->login->logout();
+
+        $this->logMember($this->dataAdherentTwo());
+        $create('Not allowed');
+        $this->flash_data = [];
+        $this->assertSame(1, $count());
     }
 }

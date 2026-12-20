@@ -18,6 +18,7 @@ use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
 use GaletteEvents\Activity;
 use GaletteEvents\Filters\ActivitiesList;
+use Laminas\Db\Sql\Predicate\Expression;
 
 /**
  * Activities
@@ -89,6 +90,24 @@ class Activities extends AbstractRepository
             );
             throw $e;
         }
+    }
+
+    /**
+     * Find an active activity from its name, whatever its case
+     *
+     * @param string $name Activity name
+     *
+     * @return ?int Activity ID
+     */
+    public function findActive(string $name): ?int
+    {
+        $select = $this->zdb->select(EVENTS_PREFIX . Activity::TABLE, 'ac');
+        $select->columns([Activity::PK]);
+        $select->where(['ac.is_active' => 1]);
+        $select->where(new Expression('LOWER(ac.name) = ?', [mb_strtolower($name)]));
+        $select->order('ac.' . Activity::PK)->limit(1);
+        $row = $this->zdb->execute($select)->current();
+        return $row === null ? null : (int)$row[Activity::PK];
     }
 
     /**

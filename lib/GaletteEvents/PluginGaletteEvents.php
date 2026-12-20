@@ -18,13 +18,16 @@ use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
+use Galette\Core\Plugins\ConsoleCommandsProviderInterface;
 use Galette\Core\Plugins\DashboardProviderInterface;
 use Galette\Core\Plugins\InstallableInterface;
 use Galette\Core\Plugins\MemberActionProviderInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
 use Galette\Core\Plugins\NewsProviderInterface;
 use Galette\Core\Plugins\PermissionsProviderInterface;
+use Galette\Core\Plugins\PreferencesProviderInterface;
 use Galette\Core\Plugins\PublicPagesProviderInterface;
+use Galette\Core\Plugins\TextsProviderInterface;
 use Galette\Entity\Adherent;
 use Galette\Entity\Group;
 use Galette\Core\GalettePlugin;
@@ -34,6 +37,7 @@ use GaletteEvents\Filters\EventsList;
 use GaletteEvents\Repository\Events;
 use Laminas\Db\Metadata\Object\ConstraintObject;
 use Laminas\Db\Metadata\Source\Factory;
+use Slim\Routing\RouteParser;
 
 /**
  * Galette Events plugin
@@ -48,7 +52,10 @@ class PluginGaletteEvents extends GalettePlugin implements
     DashboardProviderInterface,
     MemberActionProviderInterface,
     PublicPagesProviderInterface,
-    PermissionsProviderInterface
+    PermissionsProviderInterface,
+    PreferencesProviderInterface,
+    TextsProviderInterface,
+    ConsoleCommandsProviderInterface
 {
     #[Inject]
     protected Db $zdb;
@@ -116,6 +123,9 @@ class PluginGaletteEvents extends GalettePlugin implements
     #[Inject]
     protected Preferences $preferences;
 
+    #[Inject]
+    protected RouteParser $routeparser;
+
     /**
      * Extra menus entries
      *
@@ -134,7 +144,7 @@ class PluginGaletteEvents extends GalettePlugin implements
                         'label' => _T('Events', 'events'),
                         'route' => [
                             'name' => 'events_events',
-                            'aliases' => ['events_event_add', 'events_event_edit']
+                            'aliases' => ['events_event_add', 'events_event_edit', 'events_event_show']
                         ]
                     ],
                     [
@@ -150,7 +160,7 @@ class PluginGaletteEvents extends GalettePlugin implements
                             'args' => [
                                 'event' => 'all'
                             ],
-                            'aliases' => ['events_booking_add', 'events_booking_edit']
+                            'aliases' => ['events_booking_add', 'events_booking_edit', 'events_my_bookings']
                         ]
                     ],
                 ]
@@ -170,6 +180,21 @@ class PluginGaletteEvents extends GalettePlugin implements
                     ]
                 ]
             );
+        }
+
+        //settings go to the configuration menu, among other plugins ones
+        if ($this->login->isAdmin()) {
+            $menus['configuration'] = [
+                'items' => [
+                    [
+                        'label' => _T('Events', 'events'),
+                        'title' => _T('Events preferences', 'events'),
+                        'route' => [
+                            'name' => 'events_preferences'
+                        ]
+                    ]
+                ]
+            ];
         }
 
         return $menus;
@@ -222,7 +247,21 @@ class PluginGaletteEvents extends GalettePlugin implements
      */
     public function getMyDashboards(): array
     {
-        return [];
+        //super administrator is not a member
+        if ($this->login->id === null) {
+            return [];
+        }
+
+        return [
+            [
+                'label' => _T("My bookings", "events"),
+                'title' => _T("Events I have booked", "events"),
+                'route' => [
+                    'name' => 'events_my_bookings'
+                ],
+                'icon' => 'calendar'
+            ]
+        ];
     }
 
     /**
@@ -306,6 +345,7 @@ class PluginGaletteEvents extends GalettePlugin implements
         foreach ($list as $event) {
             $posts[] = new Post(
                 title: $event->getName(),
+                url: $this->routeparser->urlFor('events_event_show', ['id' => (string)$event->getId()]),
                 date: $event->getPeriod()
             );
         }
@@ -328,7 +368,8 @@ class PluginGaletteEvents extends GalettePlugin implements
      * Version of tables installed before plugins versions were recorded
      *
      * Since 1.1, amounts are no longer floating point numbers on PostgreSQL,
-     * and foreign keys are named on MySQL. Since 1.2, events have times.
+     * and foreign keys are named on MySQL. Since 1.2, events have times;
+     * since 1.3, they have a capacity.
      */
     public function getLegacyDbVersion(): ?float
     {
@@ -352,6 +393,50 @@ class PluginGaletteEvents extends GalettePlugin implements
             }
         }
 
-        return in_array('begin_time', $metadata->getColumnNames($table), strict: true) ? null : 1.1;
+        $columns = $metadata->getColumnNames($table);
+        if (!in_array('begin_time', $columns, strict: true)) {
+            return 1.1;
+        }
+        return in_array('capacity', $columns, strict: true) ? null : 1.2;
+    }
+
+    /**
+     * Get the preferences the plugin declares
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function getPreferences(): array
+    {
+        return EventsPreferences::getSchema();
+    }
+
+    /**
+     * Get default emails texts
+     *
+     * @return list<array{tref: string, tsubject: string, tbody: string, tcomment: string}>
+     */
+    public function getTexts(): array
+    {
+        return Notifier::getTexts();
+    }
+
+    /**
+     * Get patterns emails texts may use
+     *
+     * @return array<string, array{title: string, pattern: string}>
+     */
+    public function getTextsPatterns(): array
+    {
+        return Notifier::getPatterns();
+    }
+
+    /**
+     * Get console commands
+     *
+     * @return list<class-string<\Galette\Console\Command\AbstractCommand>>
+     */
+    public function getConsoleCommands(): array
+    {
+        return [Console\Reminders::class];
     }
 }

@@ -108,6 +108,40 @@
         <div class="ui styled fluid accordion field">
             <div class="active title">
                 <i class="icon dropdown" aria-hidden="true"></i>
+                {{ _T("Bookings", "events") }}
+            </div>
+            <div class="active content">
+                <div class="two fields">
+                    {% include "components/forms/number.html.twig" with {
+                        id: 'capacity',
+                        value: event.getCapacity(),
+                        label: _T("Maximum number of attendees", "events"),
+                        description: _T("Leave empty when there is no limit.", "events")
+                    } %}
+
+                    {% include "components/forms/date.html.twig" with {
+                        id: 'booking_deadline',
+                        value: event.getBookingDeadline() ? event.getBookingDeadline()|date(_T("Y-m-d")) : '',
+                        label: _T("Booking deadline", "events"),
+                        description: _T("Last day to book, up to the beginning of the event when empty.", "events")
+                    } %}
+                </div>
+                <div class="two fields">
+                    <div class="field">
+                        <label for="price">{{ _T("Price per person, without activities", "events") }}</label>
+                        {% include "components/forms/amount.html.twig" with {
+                            id: 'price',
+                            value: event.getPrice()
+                        } only %}
+                        <div class="field-description">{{ _T("0 for a free event; leave empty not to display any price. Bookings already made keep their amount.", "events") }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ui styled fluid accordion field">
+            <div class="active title">
+                <i class="icon dropdown" aria-hidden="true"></i>
                 {{ _T("Who can see it", "events") }}
             </div>
             <div class="active content">
@@ -196,7 +230,6 @@
                     id: 'town',
                     value: event.getTown(),
                     label: _T("Town", "events"),
-                    required: true,
                 } %}
 
                 {% include "components/forms/text.html.twig" with {
@@ -265,17 +298,42 @@
             } %}
             {% for item in activities %}
                 <input type="hidden" name="activities_ids[]" value="{{ item.activity.getId() }}"/>
-                {% include "components/forms/select.html.twig" with {
-                    id: 'activities_status_' ~ item.activity.getId(),
-                    name: 'activities_status[]',
-                    value: item.status,
-                    values: status_values,
-                    label: item.activity.getName()
-                } %}
+                <div class="fields">
+                    {% include "components/forms/select.html.twig" with {
+                        id: 'activities_status_' ~ item.activity.getId(),
+                        name: 'activities_status[]',
+                        value: item.status,
+                        values: status_values,
+                        label: item.activity.getName(),
+                        component_class: 'twelve wide field'
+                    } %}
+                    <div class="four wide field">
+                        <label for="activities_prices_{{ item.activity.getId() }}">{{ _T("Price per person", "events") }}</label>
+                        {% include "components/forms/amount.html.twig" with {
+                            id: 'activities_prices_' ~ item.activity.getId(),
+                            name: 'activities_prices[]',
+                            value: item.price
+                        } only %}
+                    </div>
+                </div>
             {% endfor %}
         {% endif %}
     {% else %}
                 <p>{{ _T("No activity available in the database.", "events") }}</p>
+    {% endif %}
+    {% if can('events:activities') %}
+                <div class="fields">
+                    <div class="twelve wide field">
+                        <label for="new_activity">{{ _T("Create an activity, and add it to event", "events") }}</label>
+                        <input type="text" name="new_activity" id="new_activity" value="" maxlength="{{ constant('GaletteEvents\\Activity::NAME_LENGTH') }}"/>
+                    </div>
+                    <div class="four wide field flexend">
+                        <button type="submit" name="create_activity" id="create_activity" class="action ui labeled icon button" aria-controls="new_activity" data-message="{{ _T("Please enter the name of the activity to create", "events") }}" data-close="{{ _T("Close") }}">
+                            <i class="add icon" aria-hidden="true"></i>
+                            {{ _T("Create", "events") }}
+                        </button>
+                    </div>
+                </div>
     {% endif %}
             </div>
         </div>

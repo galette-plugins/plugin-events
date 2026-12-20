@@ -24,11 +24,13 @@ use GaletteEvents\Repository\Bookings;
  * @property-read  int        $payment_type_filter
  * @property-read  array<int> $selected
  * @property-read  ?int       $group_filter
+ * @property-read  ?int       $member_group_filter
  * @property-write mixed      $event_filter
  * @property-write mixed      $paid_filter
  * @property-write mixed      $payment_type_filter
  * @property-write mixed      $selected
  * @property-write mixed      $group_filter
+ * @property-write mixed      $member_group_filter
  */
 class BookingsList extends Pagination
 {
@@ -39,6 +41,7 @@ class BookingsList extends Pagination
     private int $paid_filter = Bookings::FILTER_DC_PAID;
     private int $payment_type_filter = -1;
     private ?int $group_filter = null;
+    private ?int $member_group_filter = null;
     /** @var array<int> */
     private array $selected = [];
 
@@ -71,6 +74,7 @@ class BookingsList extends Pagination
         $this->payment_type_filter = -1;
         $this->selected = [];
         $this->group_filter = null;
+        $this->member_group_filter = null;
     }
 
     /**
@@ -80,7 +84,7 @@ class BookingsList extends Pagination
      */
     protected function getFilterNames(): array
     {
-        return ['event_filter', 'paid_filter', 'payment_type_filter', 'selected', 'group_filter'];
+        return ['event_filter', 'paid_filter', 'payment_type_filter', 'selected', 'group_filter', 'member_group_filter'];
     }
 
     /**
@@ -94,6 +98,7 @@ class BookingsList extends Pagination
         switch ($name) {
             case 'event_filter':
             case 'group_filter':
+            case 'member_group_filter':
                 $id = $this->toId($name, $value);
                 if ($id !== false) {
                     $this->$name = $id;
@@ -103,7 +108,12 @@ class BookingsList extends Pagination
                 $this->paid_filter = $this->toChoice(
                     $name,
                     $value,
-                    [Bookings::FILTER_DC_PAID, Bookings::FILTER_PAID, Bookings::FILTER_NOT_PAID]
+                    [
+                        Bookings::FILTER_DC_PAID,
+                        Bookings::FILTER_PAID,
+                        Bookings::FILTER_NOT_PAID,
+                        Bookings::FILTER_NO_AMOUNT
+                    ]
                 ) ?? $this->paid_filter;
                 return true;
             case 'payment_type_filter':

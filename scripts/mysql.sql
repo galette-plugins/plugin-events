@@ -29,6 +29,9 @@ CREATE TABLE galette_events_events (
   summary varchar(255) default NULL,
   comment text,
   color varchar(7),
+  capacity int unsigned default NULL,
+  booking_deadline date default NULL,
+  price decimal(15,2) default NULL,
   PRIMARY KEY (id_event),
   CONSTRAINT galette_events_events_id_group_fkey FOREIGN KEY (id_group)
     REFERENCES galette_groups (id_group) ON DELETE RESTRICT ON UPDATE CASCADE
@@ -52,6 +55,7 @@ CREATE TABLE galette_events_bookings (
   number_people smallint default NULL,
   creation_date date NOT NULL,
   comment text,
+  reminder_date date default NULL,
   PRIMARY KEY (id_booking),
   UNIQUE KEY galette_events_bookings_id_event_id_adh_key (id_event, id_adh),
   CONSTRAINT galette_events_bookings_id_event_fkey FOREIGN KEY (id_event)
@@ -79,6 +83,7 @@ CREATE TABLE galette_events_activitiesevents (
   id_event int unsigned NOT NULL,
   id_activity int unsigned NOT NULL,
   status smallint NOT NULL,
+  price decimal(15,2) default NULL,
   PRIMARY KEY (id_event, id_activity),
   CONSTRAINT galette_events_activitiesevents_id_event_fkey FOREIGN KEY (id_event)
     REFERENCES galette_events_events (id_event) ON DELETE CASCADE ON UPDATE CASCADE,

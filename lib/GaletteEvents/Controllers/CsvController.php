@@ -18,6 +18,7 @@ use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Galette\IO\Csv;
 use Galette\IO\CsvOut;
+use GaletteEvents\Booking;
 use GaletteEvents\Event;
 use GaletteEvents\Filters\BookingsList;
 use GaletteEvents\NotFoundException;
@@ -134,6 +135,9 @@ class CsvController extends \Galette\Controllers\CsvController
                 _T('Bank name', 'events'),
                 //TRANS: Bank check number
                 _T('Check number', 'events'),
+                _T('Paid', 'events'),
+                _T('Booking date', 'events'),
+                _T('Comment', 'events'),
             ]
         );
 
@@ -174,17 +178,7 @@ class CsvController extends \Galette\Controllers\CsvController
                 }
             }
 
-            $entry = array_merge(
-                $entry,
-                [
-                    $booking->getAmount(),
-                    $booking->getPaymentMethodName(),
-                    $booking->getBankName(),
-                    $booking->getCheckNumber()
-                ]
-            );
-
-            $list[] = $entry;
+            $list[] = array_merge($entry, $this->getPaymentDetails($booking));
         }
 
         //TRANS: this is a filename: all lowercase, no special character, no space.
@@ -212,5 +206,25 @@ class CsvController extends \Galette\Controllers\CsvController
             filepath: $filepath,
             filename: $filename
         );
+    }
+
+    /**
+     * Get last columns of a booking: its payment, date and comment
+     *
+     * @param Booking $booking Booking
+     *
+     * @return list<string|float|null>
+     */
+    private function getPaymentDetails(Booking $booking): array
+    {
+        return [
+            $booking->getAmount(),
+            $booking->getPaymentMethodName(),
+            $booking->getBankName(),
+            $booking->getCheckNumber(),
+            $booking->isPaid() ? _T('Yes') : _T('No'),
+            $booking->getDate(),
+            $booking->getComment()
+        ];
     }
 }

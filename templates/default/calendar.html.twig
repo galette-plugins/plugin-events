@@ -79,18 +79,18 @@
         <div class="header"></div>
         <div class="content"></div>
         <div class="actions">
-            {# edit link is shown for events current user can edit #}
-            <a href="#" class="ui labeled icon blue button" data-action="edit">
+            {# edit and booking links are shown for events current user can edit or book #}
+            <a href="#" class="ui icon left floated button" data-action="edit" title="{{ _T("Edit") }}">
                 <i class="edit icon" aria-hidden="true"></i>
-                {{ _T("Edit") }}
+                <span class="visually-hidden">{{ _T("Edit") }}</span>
             </a>
-            <a href="#" class="ui labeled icon button" data-action="ics">
-                <i class="calendar plus icon" aria-hidden="true"></i>
-                {{ _T("Download", "events") }}
+            <a href="#" class="ui labeled icon button" data-action="show">
+                <i class="eye icon" aria-hidden="true"></i>
+                {{ _T("See event", "events") }}
             </a>
-            <a href="#" class="ui labeled icon green button" data-action="booking">
-                <i class="plus circle icon" aria-hidden="true"></i>
-                {{ _T("New booking", "events") }}
+            <a href="#" class="ui labeled icon primary button" data-action="booking">
+                <i class="calendar check icon" aria-hidden="true"></i>
+                <span></span>
             </a>
             <button type="button" class="ui labeled icon cancel button">
                 <i class="times icon" aria-hidden="true"></i>

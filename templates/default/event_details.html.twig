@@ -1,0 +1,88 @@
+{#
+ # This file is part of Galette Events plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2018-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Event details, shared by the event page, the calendar and public pages.
+ #
+ # - restricted: true to add what only logged-in members can see: group, places and deadline;
+ # - places_left: number of places left, null when there is no limit;
+ # - attendees: number of attendees, for those who manage the event;
+ # - booking: booking of the current member.
+ #}
+{% set place = event.getLocation() %}
+{% set activities = event.getOfferedActivities() %}
+<table class="ui very basic definition striped stackable padded table event-details">
+    <tr>
+        <th scope="row" class="four wide column">{{ _T("Date", "events") }}</th>
+        <td>{{ event.getPeriod() }}</td>
+    </tr>
+{% if place is not empty %}
+    <tr>
+        <th scope="row" class="four wide column">{{ _T("Location", "events") }}</th>
+        <td>
+            {{ place }}
+            &middot;
+            <a href="https://www.openstreetmap.org/search?query={{ place|url_encode }}" target="_blank" rel="noopener">{{ _T("See on a map", "events") }}</a>
+        </td>
+    </tr>
+{% endif %}
+{% if event.getComment() is not empty or event.getSummary() is not empty %}
+    <tr>
+        <th scope="row" class="four wide column">{{ _T("Comment", "events") }}</th>
+        <td>{{ event.getComment() is not empty ? event.getComment()|nl2br : event.getSummary() }}</td>
+    </tr>
+{% endif %}
+{% if event.getPrice() is not null %}
+    <tr>
+        <th scope="row" class="four wide column">{{ _T("Price per person", "events") }}</th>
+        <td>{{ event.getPrice() > 0 ? event.getPrice()|amount : _T("Free", "events") }}</td>
+    </tr>
+{% endif %}
+{% if activities|length %}
+    <tr>
+        <th scope="row" class="four wide column">{{ _T("Activities", "events") }}</th>
+        <td>
+            <div class="ui labels">
+    {% for activity in activities %}
+                <span class="ui label">
+                    {{ activity.activity.getName() }}
+        {% if activity.status == constant('GaletteEvents\\Activity::REQUIRED') %}
+                    <span class="detail">{{ _T("Required", "events") }}</span>
+        {% endif %}
+        {% if activity.price is not null %}
+                    <span class="detail">{{ activity.price > 0 ? activity.price|amount : _T("Free", "events") }}</span>
+        {% endif %}
+                </span>
+    {% endfor %}
+            </div>
+        </td>
+    </tr>
+{% endif %}
+{% if restricted ?? false %}
+    {% if event.getGroup() %}
+    <tr>
+        <th scope="row" class="four wide column">{{ _T("Group", "events") }}</th>
+        <td>{{ event.getGroupName() }}</td>
+    </tr>
+    {% endif %}
+    <tr>
+        <th scope="row" class="four wide column">{{ _T("Bookings", "events") }}</th>
+        <td>{% include "@PluginGaletteEvents/event_state.html.twig" with {event: event, places_left: places_left ?? null} only %}</td>
+    </tr>
+{% endif %}
+{% if (attendees ?? null) is not null %}
+    <tr>
+        <th scope="row" class="four wide column">{{ _T("Attendees", "events") }}</th>
+        <td>{{ attendees }}</td>
+    </tr>
+{% endif %}
+{% if booking ?? null %}
+    <tr>
+        <th scope="row" class="four wide column">{{ _T("My booking", "events") }}</th>
+        <td>{% include "@PluginGaletteEvents/booking_summary.html.twig" with {booking: booking} only %}</td>
+    </tr>
+{% endif %}
+</table>

@@ -27,6 +27,8 @@ class Activity
 
     public const string TABLE = 'activities';
     public const string PK = 'id_activity';
+    /** Maximum length of the name, as stored */
+    public const int NAME_LENGTH = 150;
 
     public const int NO = 0;
     public const int YES = 1;

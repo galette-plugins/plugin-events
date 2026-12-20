@@ -15,16 +15,21 @@ use Analog\Analog;
 use Galette\Entity\Adherent;
 use Galette\Repository\Groups;
 use Galette\Repository\Members;
+use Galette\Repository\PaymentTypes;
+use Galette\Core\Logs;
 use Galette\Core\Pagination;
 use Galette\Filters\MembersList;
 use GaletteEvents\Filters\BookingsList;
 use GaletteEvents\Booking;
+use GaletteEvents\Controllers\PdfController;
 use GaletteEvents\Event;
 use GaletteEvents\NotFoundException;
+use GaletteEvents\Notifier;
 use GaletteEvents\Repository\Bookings;
 use GaletteEvents\Repository\Events;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
+use Throwable;
 
 /**
  * Bookings controller
@@ -47,6 +52,12 @@ use Slim\Psr7\Response;
 )]
 class BookingsController extends AbstractController
 {
+    /** @var list<string> Batch actions, as posted by the bookings list */
+    private const array BATCH_ACTIONS = ['mailing', 'csv', 'csvbooking', 'labels', 'attendance', 'payment'];
+
+    /** Session key of the bookings selected to be marked as paid */
+    private const string PAYMENT_VAR = 'plugin-events-payment';
+
     /**
      * Entity name, for session keys and logs
      */
@@ -213,7 +224,7 @@ class BookingsController extends AbstractController
      */
     protected function applyPostedFilters(Pagination $filters, array $post): void
     {
-        foreach (['paid_filter', 'payment_type_filter', 'event_filter', 'group_filter'] as $name) {
+        foreach (['paid_filter', 'payment_type_filter', 'event_filter', 'group_filter', 'member_group_filter'] as $name) {
             if (isset($post[$name])) {
                 $filters->$name = $post[$name];
             }
@@ -230,101 +241,388 @@ class BookingsController extends AbstractController
     )]
     public function handleBatch(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = (array)$request->getParsedBody();
+        //bookings list, as it was displayed
+        $list_url = $this->routeparser->urlFor('events_bookings', ['event' => 'guess']);
 
-        foreach (['mailing', 'csv', 'csvbooking', 'labels'] as $action) {
-            if (isset($post[$action]) && !$this->canBatch($action)) {
-                Analog::log(
-                    'Logged in member ' . $this->login->login
-                    . ' has tried to run "' . $action . '" batch action on bookings'
-                    . ' without the right to do so.',
-                    Analog::WARNING
-                );
-                return $this->redirectWithErrors(
-                    response: $response,
-                    errors: [_T("You do not have permission for requested URL.")],
-                    redirect_url: $this->routeparser->urlFor('events_bookings', ['event' => 'all'])
-                );
-            }
+        $action = array_values(array_intersect(self::BATCH_ACTIONS, array_keys($post)))[0] ?? null;
+        if ($action !== null && !$this->canBatch($action)) {
+            Analog::log(
+                'Logged in member ' . $this->login->login
+                . ' has tried to run "' . $action . '" batch action on bookings'
+                . ' without the right to do so.',
+                Analog::WARNING
+            );
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T("You do not have permission for requested URL.")],
+                redirect_url: $this->routeparser->urlFor('events_bookings', ['event' => 'all'])
+            );
         }
 
-        if (isset($post['entries_sel'])) {
-            $filters = clone $this->getFilters();
+        $filters = clone $this->getFilters();
+        $filters->selected = $post['entries_sel'] ?? [];
 
-            $filters->selected = $post['entries_sel'];
+        //selection is restricted to bookings current logged-in user can list
+        $bookings = $filters->selected === []
+            ? []
+            : $this->factory->make(Bookings::class, ['filters' => $filters])->getList();
 
-            //selection is restricted to bookings current logged-in user can list
-            $bookings = $this->factory->make(Bookings::class, ['filters' => $filters]);
-            $members = [];
-            foreach ($bookings->getList() as $booking) {
-                $members[] = $booking->getMemberId();
-            }
-            if (count($members) === 0) {
-                return $this->redirectWithErrors(
-                    response: $response,
-                    errors: [_T("No booking was selected, please check at least one.", "events")],
-                    redirect_url: $this->routeparser->urlFor('events_events')
-                );
-            }
-            $mfilter = new MembersList($this->preferences);
-            $mfilter->selected = $members;
-
-            if (isset($post['mailing'])) {
-                $this->session->members_sendmail_filter = $mfilter;
-                $this->session->redirect_mailing = $this->routeparser->urlFor(
-                    'events_bookings',
-                    [
-                        'event' => $filters->event_filter ?? 'all'
-                    ]
-                );
-                return $response
-                    ->withStatus(301)
-                    ->withHeader('Location', $this->routeparser->urlFor('mailing') . '?mailing_new=true');
-            }
-
-            if (isset($post['csv'])) {
-                $session_var = 'plugin-events-members';
-                $this->session->$session_var = $mfilter;
-                return $response
-                    ->withStatus(307)
-                    ->withHeader(
-                        'Location',
-                        $this->routeparser->urlFor('csv-memberslist') . '?session_var=' . $session_var
-                    );
-            }
-
-            if (isset($post['csvbooking'])) {
-                $session_var = 'plugin-events-bookings';
-                $this->session->$session_var = $filters;
-                return $response
-                    ->withStatus(307)
-                    ->withHeader(
-                        'Location',
-                        $this->routeparser->urlFor('events_bookings_export') . '?session_var=' . $session_var
-                    );
-            }
-
-            if (isset($post['labels'])) {
-                $session_var = 'plugin-events-labels';
-                $this->session->$session_var = $mfilter;
-                return $response
-                    ->withStatus(307)
-                    ->withHeader(
-                        'Location',
-                        $this->routeparser->urlFor('pdf-members-labels') . '?session_var=' . $session_var
-                    );
-            }
-
-            $error = _T("No action was matching.", "events");
-        } else {
-            $error = _T("No booking was selected, please check at least one.", "events");
+        if (count($bookings) === 0 || $action === null) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [
+                    count($bookings) === 0
+                        ? _T("No booking was selected, please check at least one.", "events")
+                        : _T("No action was matching.", "events")
+                ],
+                redirect_url: $list_url
+            );
         }
 
+        return $this->runBatch(response: $response, action: $action, filters: $filters, bookings: $bookings);
+    }
+
+    /**
+     * Run a batch action: selection is stored in session, for the page that handles it
+     *
+     * @param Response       $response PSR Response
+     * @param string         $action   Batch action
+     * @param BookingsList   $filters  Filters, with selected bookings
+     * @param array<Booking> $bookings Selected bookings current logged-in user can list
+     */
+    private function runBatch(Response $response, string $action, BookingsList $filters, array $bookings): Response
+    {
+        $members = new MembersList($this->preferences);
+        $members->selected = array_map(fn(Booking $booking): ?int => $booking->getMemberId(), $bookings);
+
+        if ($action === 'mailing') {
+            $this->session->members_sendmail_filter = $members;
+            $this->session->redirect_mailing = $this->routeparser->urlFor(
+                'events_bookings',
+                ['event' => (string)($filters->event_filter ?? 'all')]
+            );
+            return $response
+                ->withStatus(301)
+                ->withHeader('Location', $this->routeparser->urlFor('mailing') . '?mailing_new=true');
+        }
+
+        if ($action === 'payment') {
+            $this->session->{self::PAYMENT_VAR} = $filters;
+            return $response
+                ->withStatus(303)
+                ->withHeader('Location', $this->routeparser->urlFor('events_bookings_payment'));
+        }
+
+        [$session_var, $selection, $route] = match ($action) {
+            'csv' => ['plugin-events-members', $members, 'csv-memberslist'],
+            'csvbooking' => ['plugin-events-bookings', $filters, 'events_bookings_export'],
+            'attendance' => [PdfController::SESSION_VAR, $filters, 'events_bookings_attendance'],
+            'labels' => ['plugin-events-labels', $members, 'pdf-members-labels'],
+            default => throw new \LogicException('Unknown batch action ' . $action)
+        };
+        $this->session->$session_var = $selection;
+        return $response
+            ->withStatus(307)
+            ->withHeader('Location', $this->routeparser->urlFor($route) . '?session_var=' . $session_var);
+    }
+
+    /**
+     * Bookings of current logged-in member
+     */
+    #[Route(
+        name: 'events_my_bookings',
+        pattern: '/bookings/mine'
+    )]
+    public function myBookings(Request $request, Response $response): Response
+    {
+        $this->view->render(
+            $response,
+            $this->getTemplate('my_bookings'),
+            [
+                'page_title'    => _T("My bookings", "events"),
+                'bookings_list' => $this->login->id === null
+                    ? []
+                    : $this->factory->make(Bookings::class)->getMemberBookings($this->login->id)
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Cancellation confirmation page, for the member who has booked
+     *
+     * @param int $id Booking ID
+     */
+    #[Route(
+        name: 'events_cancel_booking',
+        pattern: '/booking/cancel/{id:\d+}'
+    )]
+    public function confirmCancel(Request $request, Response $response, int $id): Response
+    {
+        $booking = $this->getCancellable($id);
+        if ($booking === null) {
+            return $this->redirectNotCancellable($response, $id);
+        }
+
+        $this->view->render(
+            $response,
+            'modals/confirm_removal.html.twig',
+            [
+                'mode'          => $request->getHeaderLine('X-Requested-With') === 'XMLHttpRequest' ? 'ajax' : '',
+                'page_title'    => sprintf(
+                    //TRANS: %1$s is the event name
+                    _T('Cancel my booking on %1$s', 'events'),
+                    $booking->getEvent()?->getName()
+                ),
+                'form_url'      => $this->routeparser->urlFor('events_do_cancel_booking', ['id' => (string)$id]),
+                'cancel_uri'    => $this->routeparser->urlFor('events_my_bookings'),
+                'approve_text'  => _T("Cancel my booking", "events"),
+                'data'          => ['id' => $id]
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Cancel a booking, for the member who has booked
+     *
+     * @param int $id Booking ID
+     */
+    #[Route(
+        name: 'events_do_cancel_booking',
+        pattern: '/booking/cancel/{id:\d+}',
+        methods: 'POST'
+    )]
+    public function cancel(Request $request, Response $response, int $id): Response
+    {
+        $booking = $this->getCancellable($id);
+        if ($booking === null || !$booking->cancel()) {
+            return $this->redirectNotCancellable($response, $id);
+        }
+        $this->notifier->notify(Notifier::TEXT_CANCELLED, $booking);
+
+        return $this->redirect(
+            response: $response,
+            redirect_url: $this->routeparser->urlFor('events_my_bookings'),
+            successes: [_T("Your booking has been cancelled.", "events")]
+        );
+    }
+
+    /**
+     * Get a booking current logged-in member can cancel
+     *
+     * @param int $id Booking ID
+     */
+    private function getCancellable(int $id): ?Booking
+    {
+        try {
+            $booking = $this->factory->make(Booking::class, ['args' => $id]);
+        } catch (NotFoundException) {
+            return null;
+        }
+        return $booking->canCancel($this->login) ? $booking : null;
+    }
+
+    /**
+     * Redirect when a booking cannot be cancelled
+     *
+     * Same answer for a missing booking, not to disclose the ones of other members.
+     *
+     * @param int $id Booking ID
+     */
+    private function redirectNotCancellable(Response $response, int $id): Response
+    {
+        Analog::log(
+            'Member ' . $this->login->login . ' cannot cancel booking #' . $id . '.',
+            Analog::INFO
+        );
         return $this->redirectWithErrors(
             response: $response,
-            errors: [$error],
-            redirect_url: $this->routeparser->urlFor('events_events')
+            errors: [_T("This booking cannot be cancelled: it is not yours, it has been paid, or event is closed.", "events")],
+            redirect_url: $this->routeparser->urlFor('events_my_bookings')
         );
+    }
+
+    /**
+     * Activities of an event, to update the booking form
+     *
+     * @param int $id Event ID
+     */
+    #[Route(
+        name: 'ajax-events_booking_activities',
+        pattern: '/ajax/booking/activities/{id:\d+}'
+    )]
+    public function activities(Request $request, Response $response, int $id): Response
+    {
+        try {
+            $event = $this->factory->make(Event::class, ['args' => $id]);
+        } catch (NotFoundException) {
+            return $response->withStatus(404);
+        }
+        //same answer as a missing event, not to disclose it exists
+        if (!$event->canShow($this->login)) {
+            return $response->withStatus(404);
+        }
+
+        $booking = $this->factory->make(Booking::class)->useEvent($event);
+        $this->view->render($response, $this->getTemplate('booking_activities'), ['booking' => $booking]);
+        return $response;
+    }
+
+    /**
+     * Amount of a booking, to update its form
+     *
+     * @param int $id Event ID
+     */
+    #[Route(
+        name: 'ajax-events_booking_amount',
+        pattern: '/ajax/booking/amount/{id:\d+}'
+    )]
+    public function amount(Request $request, Response $response, int $id): Response
+    {
+        $get = $request->getQueryParams();
+        $booking = $this->factory->make(Booking::class);
+        try {
+            $event = $this->factory->make(Event::class, ['args' => $id]);
+            if (!empty($get['booking'])) {
+                $booking->load((int)$get['booking']);
+            }
+        } catch (NotFoundException) {
+            return $response->withStatus(404);
+        }
+        //same answer as a missing event or booking, not to disclose it exists
+        if (!$event->canShow($this->login) || ($booking->getId() !== null && !$booking->canEdit($this->login))) {
+            return $response->withStatus(404);
+        }
+
+        $booking->select(
+            event: $event,
+            people: max(1, (int)($get['people'] ?? 1)),
+            checked: array_map(intval(...), array_values((array)($get['activities'] ?? [])))
+        );
+        $this->view->render($response, $this->getTemplate('booking_amount'), ['booking' => $booking]);
+        return $response;
+    }
+
+    /**
+     * Payment page of selected bookings
+     */
+    #[Route(
+        name: 'events_bookings_payment',
+        pattern: '/bookings/payment'
+    )]
+    public function payment(Request $request, Response $response): Response
+    {
+        $bookings = $this->getPaymentSelection();
+        $payable = array_filter($bookings, fn(Booking $booking): bool => $booking->isPayable());
+        if (count($payable) === 0) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [
+                    count($bookings) === 0
+                        ? _T("No booking was selected, please check at least one.", "events")
+                        : _T("Selected bookings are already paid, or have no amount.", "events")
+                ],
+                redirect_url: $this->routeparser->urlFor('events_bookings', ['event' => 'guess'])
+            );
+        }
+
+        $this->view->render(
+            $response,
+            $this->getTemplate('bookings_payment'),
+            [
+                'page_title'    => _T("Mark bookings as paid", "events"),
+                'payable'       => $payable,
+                'skipped'       => array_filter($bookings, fn(Booking $booking): bool => !$booking->isPayable()),
+                'total'         => array_sum(array_map(fn(Booking $booking): float => (float)$booking->getAmount(), $payable))
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Mark selected bookings as paid
+     */
+    #[Route(
+        name: 'events_do_bookings_payment',
+        pattern: '/bookings/payment',
+        methods: 'POST'
+    )]
+    public function doPayment(Request $request, Response $response): Response
+    {
+        $post = (array)$request->getParsedBody();
+        $method = (int)($post['payment_method'] ?? 0);
+        if (!array_key_exists($method, $this->factory->make(PaymentTypes::class)->getList())) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T("Please select a payment type.", "events")],
+                redirect_url: $this->routeparser->urlFor('events_bookings_payment')
+            );
+        }
+
+        //bookings may have changed since the page was displayed
+        $bookings = $this->getPaymentSelection();
+        $payable = array_filter($bookings, fn(Booking $booking): bool => $booking->isPayable());
+        $list_url = $this->routeparser->urlFor('events_bookings', ['event' => 'guess']);
+
+        try {
+            $this->factory->make(Bookings::class)->markPaid($payable, $method);
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to mark bookings as paid', Analog::ERROR);
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T("An error occurred, no booking has been marked as paid.", "events")],
+                redirect_url: $list_url
+            );
+        }
+        unset($this->session->{self::PAYMENT_VAR});
+
+        $paid = count($payable);
+        $skipped = count($bookings) - $paid;
+        return $this->redirect(
+            response: $response,
+            redirect_url: $list_url,
+            successes: $paid === 0 ? [] : [
+                str_replace(
+                    '%1$s',
+                    (string)$paid,
+                    _Tn(
+                        singular: '%1$s booking has been marked as paid.',
+                        plural: '%1$s bookings have been marked as paid.',
+                        count: $paid,
+                        domain: 'events'
+                    )
+                )
+            ],
+            warnings: $skipped === 0 ? [] : [
+                str_replace(
+                    '%1$s',
+                    (string)$skipped,
+                    _Tn(
+                        singular: '%1$s booking has been skipped: already paid, or without amount.',
+                        plural: '%1$s bookings have been skipped: already paid, or without amount.',
+                        count: $skipped,
+                        domain: 'events'
+                    )
+                )
+            ],
+            errors: $bookings === [] ? [_T("No booking was selected, please check at least one.", "events")] : []
+        );
+    }
+
+    /**
+     * Get bookings selected to be marked as paid, among the ones current logged-in user can list
+     *
+     * @return array<Booking>
+     */
+    private function getPaymentSelection(): array
+    {
+        $filters = $this->session->{self::PAYMENT_VAR} ?? null;
+        if (!$filters instanceof BookingsList || $filters->selected === []) {
+            return [];
+        }
+        return $this->factory->make(Bookings::class, ['filters' => $filters])->getList(full: true);
     }
 
     /**
@@ -338,7 +636,8 @@ class BookingsController extends AbstractController
     {
         return $this->accessControl->can(match ($action) {
             'mailing' => 'mailing:send',
-            'labels' => 'member:print',
+            'labels', 'attendance' => 'member:print',
+            'payment' => 'events:payments',
             default => 'member:export'
         });
     }
@@ -485,10 +784,10 @@ class BookingsController extends AbstractController
         }
 
         $success_detected = [];
-        $warning_detected = [];
         $error_detected = [];
         $goto_list = true;
 
+        $known = $booking->getAnnounced();
         // Validation
         if (!$booking->check($post)) {
             $error_detected = array_merge($error_detected, $booking->getErrors());
@@ -505,10 +804,12 @@ class BookingsController extends AbstractController
             );
         }
 
+        $this->notifyMember($booking, $known, $success_detected);
+        $warning_detected = $this->getCapacityWarnings($booking, $success_detected);
         if (!isset($post['save'])) {
             $error_detected = [];
             $goto_list = false;
-            $warning_detected[] = _T('Do not forget to store the booking', 'events');
+            $warning_detected = [_T('Do not forget to store the booking', 'events')];
         }
 
         if (count($error_detected) == 0 && $goto_list) {
@@ -590,9 +891,40 @@ class BookingsController extends AbstractController
     {
         $booking = $this->factory->make(Booking::class, ['args' => (int)$post['id']]);
         $booking->remove();
+        $this->notifier->notify(Notifier::TEXT_CANCELLED, $booking);
         return true;
     }
 
     // /CRUD - Delete
     // /CRUD
+
+    /**
+     * Tell the member about a booking that has been stored; comments and payments are not worth an email
+     *
+     * @param Booking                                  $booking   Booking
+     * @param null|array{?int, int, list<int>, ?float} $known     What the member knows, null for a new booking
+     * @param list<string>                             $successes Success messages, none if booking has not been stored
+     */
+    private function notifyMember(Booking $booking, ?array $known, array $successes): void
+    {
+        if ($successes !== [] && $known !== $booking->getAnnounced()) {
+            $this->notifier->notify($known === null ? Notifier::TEXT_BOOKED : Notifier::TEXT_CHANGED, $booking);
+        }
+    }
+
+    /**
+     * Warn those who manage bookings when the stored one exceeds the capacity of its event
+     *
+     * @param Booking      $booking   Booking
+     * @param list<string> $successes Success messages, none if booking has not been stored
+     *
+     * @return list<string>
+     */
+    private function getCapacityWarnings(Booking $booking, array $successes): array
+    {
+        if ($successes === [] || $booking->getEvent()?->isOverbooked() !== true) {
+            return [];
+        }
+        return [_T("There are more attendees than the event allows.", "events")];
+    }
 }

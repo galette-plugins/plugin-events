@@ -39,6 +39,9 @@ use RuntimeException;
  *     public?: bool,
  *     summary?: string,
  *     comment?: string,
+ *     price?: string,
+ *     capacity?: int,
+ *     deadline?: int,
  *     times?: array{0: string, 1?: string}
  * }
  */
@@ -52,7 +55,15 @@ class Fixtures implements FixturesProviderInterface
         'Covoiturage' => 'Départ groupé depuis le local',
     ];
 
-    /** @var list<EventData> Events; begin in days from today, group and bookings members by position */
+    /** @var array<string, string> Prices of activities, per person */
+    private const array PRICES = [
+        'Repas' => '15',
+        'Hébergement' => '30',
+        'Visite guidée' => '10',
+        'Covoiturage' => '0',
+    ];
+
+    /** @var list<EventData> Events; begin and deadline in days from today, group and bookings members by position */
     private const array EVENTS = [
         ['name' => 'Pique-nique de rentrée', 'town' => 'Bordeaux', 'zip' => '33000',
             'address' => 'Parc bordelais', 'begin' => -35, 'days' => 0, 'color' => '#2e7d32',
@@ -64,7 +75,7 @@ class Fixtures implements FixturesProviderInterface
             'address' => 'Salle du conseil', 'begin' => -60, 'days' => 0, 'color' => '#455a64',
             'activities' => [], 'bookings' => 4, 'group' => 1, 'times' => ['19:00']],
         ['name' => 'Forum des associations', 'town' => 'Lille', 'zip' => '59000',
-            'address' => 'Grand Palais', 'begin' => 7, 'days' => 1, 'color' => '#1565c0',
+            'address' => 'Grand Palais', 'price' => '0', 'begin' => 7, 'days' => 1, 'color' => '#1565c0',
             'activities' => ['Covoiturage' => Activity::YES], 'bookings' => 8, 'public' => true,
             'summary' => 'Retrouvez-nous sur notre stand pour découvrir nos activités de l\'année.',
             'comment' => 'Venez tenir le stand avec nous !'],
@@ -76,13 +87,14 @@ class Fixtures implements FixturesProviderInterface
             'activities' => ['Repas' => Activity::YES], 'bookings' => 15,
             'comment' => 'Ordre du jour envoyé par courriel.', 'times' => ['14:00', '17:30'], 'public' => true],
         ['name' => 'Sortie vélo en Camargue', 'town' => 'Arles', 'zip' => '13200',
-            'address' => 'Place de la République', 'begin' => 45, 'days' => 2, 'color' => '#ef6c00',
+            'address' => 'Place de la République', 'price' => '40', 'begin' => 45, 'days' => 2, 'color' => '#ef6c00',
             'activities' => [
                 'Hébergement' => Activity::REQUIRED,
                 'Repas' => Activity::YES,
                 'Covoiturage' => Activity::YES,
             ], 'bookings' => 10, 'public' => true,
-            'summary' => 'Trois jours à vélo entre étangs et salins, nuits en gîte. Environ 50 km par jour.'],
+            'summary' => 'Trois jours à vélo entre étangs et salins, nuits en gîte. Environ 50 km par jour.',
+            'capacity' => 20, 'deadline' => 30],
         ['name' => 'Fête de fin d\'année', 'town' => 'Nantes', 'zip' => '44000',
             'address' => 'Hangar à bananes', 'begin' => 80, 'days' => 0, 'color' => '#ad1457',
             'activities' => ['Repas' => Activity::REQUIRED], 'bookings' => 14, 'public' => true,
@@ -95,7 +107,7 @@ class Fixtures implements FixturesProviderInterface
                 'Repas' => Activity::NO,
             ], 'bookings' => 7],
         ['name' => 'Voyage à Rome', 'town' => 'Rome', 'zip' => '00184',
-            'address' => 'Colisée', 'begin' => 150, 'days' => 4, 'color' => '#f9a825',
+            'address' => 'Colisée', 'price' => '250', 'capacity' => 12, 'begin' => 150, 'days' => 4, 'color' => '#f9a825',
             'activities' => ['Hébergement' => Activity::REQUIRED, 'Visite guidée' => Activity::REQUIRED],
             'bookings' => 9, 'closed' => true, 'comment' => 'Complet, inscriptions closes.'],
     ];
@@ -187,6 +199,10 @@ class Fixtures implements FixturesProviderInterface
             'end_time' => $data['times'][1] ?? '',
             'activities_ids' => [],
             'activities_status' => [],
+            'activities_prices' => [],
+            'price' => $data['price'] ?? '',
+            'capacity' => (string)($data['capacity'] ?? ''),
+            'booking_deadline' => isset($data['deadline']) ? $this->getDate($data['deadline']) : '',
         ];
         if (!($data['closed'] ?? false)) {
             $values['open'] = '1';
@@ -200,6 +216,7 @@ class Fixtures implements FixturesProviderInterface
         foreach ($data['activities'] as $name => $status) {
             $values['activities_ids'][] = (string)$this->activities[$name];
             $values['activities_status'][] = (string)$status;
+            $values['activities_prices'][] = self::PRICES[$name];
         }
 
         $event = $this->factory->make(Event::class);
@@ -257,14 +274,11 @@ class Fixtures implements FixturesProviderInterface
                     $values['activities'][] = (string)$this->activities[$name];
                 }
             }
-            //activities cost 15 each, a third of bookings are not paid yet
-            $amount = 15 * count($values['activities']) * (int)$values['number_people'];
-            if ($amount > 0) {
-                $values['amount'] = (string)$amount;
-                if ($i % 3 !== 2) {
-                    $values['paid'] = '1';
-                    $values['payment_method'] = (string)($i % 2 === 0 ? PaymentType::CHECK : PaymentType::CASH);
-                }
+            //amounts are calculated from prices, a third of bookings are not paid yet
+            $amount = $event->getAmount((int)$values['number_people'], array_map(intval(...), $values['activities']));
+            if ($amount > 0 && $i % 3 !== 2) {
+                $values['paid'] = '1';
+                $values['payment_method'] = (string)($i % 2 === 0 ? PaymentType::CHECK : PaymentType::CASH);
             }
 
             $booking = $this->factory->make(Booking::class);

@@ -58,6 +58,10 @@ class Booking implements AccessSubjectInterface
     /** @var array<int, array<string,mixed>> */
     private array $activities = [];
     private ?string $creation_date = null;
+    /** @var array<int, int> Number of places the stored booking takes, by event ID */
+    private array $stored_places = [];
+    /** @var ?array{?int, int, list<int>} Event, number of persons and activities, as stored */
+    private ?array $stored_selection = null;
 
     /**
      * Default constructor
@@ -110,7 +114,9 @@ class Booking implements AccessSubjectInterface
         $this->number_people = (int)($r['number_people'] ?? 1);
         $this->comment = $r['comment'] ?? '';
         $this->creation_date = $r['creation_date'];
+        $this->stored_places = [$this->event => $this->number_people];
         $this->loadActivities();
+        $this->stored_selection = $this->getSelection();
     }
 
     /**
@@ -139,35 +145,6 @@ class Booking implements AccessSubjectInterface
             if ($event !== null) {
                 $this->useEvent($event);
                 $this->checkActivities($event, $values['activities'] ?? []);
-            }
-        }
-
-        //financial information
-        if ($this->isGranted('events:payments', $this->login)) {
-            if (isset($values['paid'])) {
-                $this->paid = true;
-            } else {
-                $this->paid = false;
-            }
-
-            if (isset($values['amount'])) {
-                $this->checkAmount((string)$values['amount']);
-            }
-
-            if ($this->paid && $this->amount === null) {
-                $this->errors[] = _T('Please specify amount if booking has been paid ;)', 'events');
-            }
-
-            if (isset($values['payment_method'])) {
-                $this->payment_method = (int)$values['payment_method'];
-            }
-
-            if (isset($values['bank_name'])) {
-                $this->bank_name = $values['bank_name'];
-            }
-
-            if (isset($values['check_number'])) {
-                $this->check_number = $values['check_number'];
             }
         }
 
@@ -204,17 +181,16 @@ class Booking implements AccessSubjectInterface
             }
         }
 
+        $this->checkPlaces();
+        $this->checkPayment($values);
+
         if (isset($values['comment'])) {
             $this->comment = $values['comment'];
         }
 
-        if (!isset($values['booking_date']) || empty($values['booking_date'])) {
-            $this->errors[] = _T('Booking date is mandatory!', 'events');
-        } else {
-            $date = $this->parseDate((string)$values['booking_date'], __('booking date', 'events'));
-            if ($date !== null) {
-                $this->date = $date;
-            }
+        //members do not choose the date of their bookings
+        if ($scope !== []) {
+            $this->checkDate((string)($values['booking_date'] ?? ''));
         }
 
         if (count($this->errors) == 0) {
@@ -258,6 +234,272 @@ class Booking implements AccessSubjectInterface
     }
 
     /**
+     * Check posted financial information
+     *
+     * Amount is calculated from prices once attendees, activities or event have changed.
+     * Those who manage payments can set another one; the one members may post is ignored.
+     *
+     * @param array<string,mixed> $values Posted values
+     */
+    private function checkPayment(array $values): void
+    {
+        if (!$this->isGranted('events:payments', $this->login)) {
+            $this->amount = $this->getAmountToPay();
+            return;
+        }
+
+        $this->paid = isset($values['paid']);
+        if (isset($values['amount'])) {
+            $this->checkAmount((string)$values['amount']);
+        }
+        if ($this->amount === null && $this->hasSelectionChanged()) {
+            $this->amount = $this->getProposedAmount();
+        }
+        if ($this->paid && $this->amount === null) {
+            $this->errors[] = _T('Please specify amount if booking has been paid ;)', 'events');
+        }
+
+        if (isset($values['payment_method'])) {
+            $this->payment_method = (int)$values['payment_method'];
+        }
+        if (isset($values['bank_name'])) {
+            $this->bank_name = $values['bank_name'];
+        }
+        if (isset($values['check_number'])) {
+            $this->check_number = $values['check_number'];
+        }
+    }
+
+    /**
+     * Get what the amount is calculated from: event, number of persons, and chosen activities
+     *
+     * @return array{?int, int, list<int>}
+     */
+    private function getSelection(): array
+    {
+        $checked = array_keys(array_filter($this->activities, fn(array $entry): bool => (bool)$entry['checked']));
+        sort($checked);
+        return [$this->event, $this->number_people, $checked];
+    }
+
+    /**
+     * Has anything the amount is calculated from changed since the booking has been stored?
+     */
+    private function hasSelectionChanged(): bool
+    {
+        return $this->getSelection() !== $this->stored_selection;
+    }
+
+    /**
+     * Get what the member is told about when it changes: event, persons, activities and amount
+     *
+     * @return ?array{?int, int, list<int>, ?float} null for a booking that is not stored
+     */
+    public function getAnnounced(): ?array
+    {
+        return $this->id === null ? null : [...$this->getSelection(), $this->amount];
+    }
+
+    /**
+     * Store that the member has been reminded of the event today
+     */
+    public function storeReminder(): void
+    {
+        $update = $this->zdb->update($this->getTableName());
+        $update->set(['reminder_date' => date('Y-m-d')])->where([self::PK => $this->id]);
+        $this->zdb->execute($update);
+    }
+
+    /**
+     * Get the amount calculated from current prices, null when there are none
+     */
+    public function getProposedAmount(): ?float
+    {
+        [, $people, $activities] = $this->getSelection();
+        return $this->getEvent()?->getAmount($people, $activities);
+    }
+
+    /**
+     * Get the amount members have to pay; it does not follow prices until the booking is changed
+     */
+    public function getAmountToPay(): ?float
+    {
+        return $this->paid || !$this->hasSelectionChanged()
+            ? $this->amount
+            : $this->getProposedAmount() ?? $this->amount;
+    }
+
+    /**
+     * Choose an event, a number of persons and activities, without checking them
+     *
+     * @param Event     $event   Event
+     * @param int       $people  Number of persons
+     * @param list<int> $checked Chosen activities
+     */
+    public function select(Event $event, int $people, array $checked): self
+    {
+        $this->useEvent($event);
+        $this->number_people = $people;
+        $this->activities = [];
+        foreach ($event->getActivities() as $aid => $entry) {
+            $this->activities[$aid] = [
+                'activity'  => $entry['activity'],
+                'checked'   => in_array((int)$aid, $checked, strict: true)
+            ];
+        }
+        return $this;
+    }
+
+    /**
+     * Can the booking be marked as paid: it has an amount, and is not paid yet
+     */
+    public function isPayable(): bool
+    {
+        return !$this->paid && $this->amount !== null;
+    }
+
+    /**
+     * Mark the booking as paid; it has to be stored
+     *
+     * @param int $payment_method Payment type ID
+     */
+    public function markPaid(int $payment_method): self
+    {
+        if (!$this->isPayable()) {
+            throw new \LogicException('Booking #' . $this->id . ' cannot be marked as paid.');
+        }
+        $this->paid = true;
+        $this->payment_method = $payment_method;
+        return $this;
+    }
+
+    /**
+     * Does the booking take more places on its event than the stored one?
+     */
+    private function takesPlaces(): bool
+    {
+        return $this->number_people > ($this->stored_places[(int)$this->event] ?? 0);
+    }
+
+    /**
+     * Check there are enough places left; those who manage bookings of the event can exceed its capacity
+     */
+    private function checkPlaces(): void
+    {
+        $event = $this->getEvent();
+        if ($event === null || !$this->takesPlaces() || $this->canExceed($event)) {
+            return;
+        }
+        $left = $event->getPlacesLeft();
+        if ($left === null) {
+            return;
+        }
+        //places already booked can be kept, even if capacity is exceeded
+        $left += $this->stored_places[(int)$this->event] ?? 0;
+        if ($this->number_people > $left) {
+            $this->errors[] = $this->getFullMessage($left);
+        }
+    }
+
+    /**
+     * Can current logged-in user exceed the capacity of an event?
+     *
+     * @param Event $event Event
+     */
+    private function canExceed(Event $event): bool
+    {
+        return $this->accessControl->can(
+            permission: 'events:bookings',
+            subject: $event,
+            login: $this->login
+        );
+    }
+
+    /**
+     * Get the message for a booking that takes too many places
+     *
+     * @param int $left Places left
+     */
+    private function getFullMessage(int $left): string
+    {
+        if ($left <= 0) {
+            return _T('Event is full, it cannot be booked anymore.', 'events');
+        }
+        return str_replace(
+            '%1$s',
+            (string)$left,
+            _Tn(
+                singular: 'There is only %1$s place left on this event.',
+                plural: 'There are only %1$s places left on this event.',
+                count: $left,
+                domain: 'events'
+            )
+        );
+    }
+
+    /**
+     * Lock the event until the booking is stored, and count its places again
+     *
+     * Two members may book the last place at the same time: the second one waits here for
+     * the first booking to be stored. Bookings are read with a lock, to get their current state
+     * and not the one from the beginning of the transaction.
+     *
+     * @throws FullEventException
+     */
+    private function lockPlaces(): void
+    {
+        if (!$this->takesPlaces()) {
+            return;
+        }
+
+        $event = $this->zdb->qb()
+            ->select('capacity')
+            ->from(PREFIX_DB . EVENTS_PREFIX . Event::TABLE)
+            ->where(Event::PK . ' = :event')
+            ->setParameter('event', $this->event)
+            ->forUpdate()
+            ->fetchAssociative();
+        if ($event === false || $event['capacity'] === null || $this->canExceed($this->getEvent())) {
+            return;
+        }
+
+        $others = $this->zdb->qb()
+            ->select('number_people')
+            ->from(PREFIX_DB . EVENTS_PREFIX . self::TABLE)
+            ->where(Event::PK . ' = :event')
+            ->andWhere(self::PK . ' <> :booking')
+            ->setParameter('event', $this->event)
+            ->setParameter('booking', $this->id ?? 0)
+            ->forUpdate()
+            ->fetchFirstColumn();
+        //places already booked can be kept, even if capacity is exceeded
+        $left = max(
+            $this->stored_places[(int)$this->event] ?? 0,
+            (int)$event['capacity'] - array_sum(array_map(fn(mixed $people): int => (int)($people ?? 1), $others))
+        );
+        if ($this->number_people > $left) {
+            throw new FullEventException($this->getFullMessage($left));
+        }
+    }
+
+    /**
+     * Check booking date
+     *
+     * @param string $value Posted date
+     */
+    private function checkDate(string $value): void
+    {
+        if ($value === '') {
+            $this->errors[] = _T('Booking date is mandatory!', 'events');
+            return;
+        }
+        $date = $this->parseDate($value, __('booking date', 'events'));
+        if ($date !== null) {
+            $this->date = $date;
+        }
+    }
+
+    /**
      * Check activities of the booking against the ones of its event
      *
      * @param Event        $event   Booked event
@@ -297,6 +539,8 @@ class Booking implements AccessSubjectInterface
     public function store(): void
     {
         $this->transactional(function (): void {
+            $this->lockPlaces();
+
             $values = [
                 Event::PK           => $this->event,
                 Adherent::PK        => $this->member,
@@ -352,6 +596,8 @@ class Booking implements AccessSubjectInterface
             $this->storeActivities();
         });
         $this->stored_amount = $this->amount;
+        $this->stored_places = [(int)$this->event => $this->number_people];
+        $this->stored_selection = $this->getSelection();
     }
 
     /**
@@ -652,6 +898,22 @@ class Booking implements AccessSubjectInterface
     }
 
     /**
+     * Get names of checked activities
+     *
+     * @return list<string>
+     */
+    public function getCheckedActivities(): array
+    {
+        $names = [];
+        foreach ($this->activities as $entry) {
+            if ($entry['checked']) {
+                $names[] = $entry['activity']->getName();
+            }
+        }
+        return $names;
+    }
+
+    /**
      * Can current logged-in user book an event
      *
      * Members managing bookings of every group can book any event, others
@@ -659,7 +921,7 @@ class Booking implements AccessSubjectInterface
      *
      * @param Event $event Event
      */
-    private function canBook(Event $event): bool
+    public function canBook(Event $event): bool
     {
         if ($this->getGroupScope('events:bookings', $this->login) === null) {
             return true;
@@ -678,7 +940,55 @@ class Booking implements AccessSubjectInterface
      */
     public function canEdit(Login $login): bool
     {
-        return $this->isGranted('events:bookings', $login);
+        if (!$this->isGranted('events:bookings', $login)) {
+            return false;
+        }
+        //granted as the owner only: booking can still be changed
+        return $this->accessControl->can(
+            permission: 'events:bookings',
+            subject: $this->getEvent(),
+            login: $login
+        ) || $this->isChangeable();
+    }
+
+    /**
+     * Can login cancel the booking: members cancel their own ones, as long as they can change them
+     *
+     * @param Login $login Login instance
+     */
+    public function canCancel(Login $login): bool
+    {
+        return $this->id !== null
+            && $login->id !== null
+            && $this->member === $login->id
+            && $this->isChangeable();
+    }
+
+    /**
+     * Can a member change or cancel the booking: event is open, and booking has not been paid
+     */
+    private function isChangeable(): bool
+    {
+        return !$this->paid && $this->getEvent()?->isOpen() === true;
+    }
+
+    /**
+     * Cancel the booking, unless it has been paid in the meantime
+     *
+     * @return bool False when booking has not been cancelled
+     */
+    public function cancel(): bool
+    {
+        $delete = $this->zdb->delete($this->getTableName());
+        $delete->where([self::PK => $this->id, 'is_paid' => 0]);
+        if ($this->zdb->execute($delete)->count() === 0) {
+            return false;
+        }
+        $this->history->add(
+            _T("Booking cancelled", "events"),
+            $this->getMember()->sfullname . ' - ' . $this->getEvent()?->getName()
+        );
+        return true;
     }
 
     /**

@@ -57,27 +57,19 @@ trait EntityTrait
     }
 
     /**
-     * Run storage in a transaction, unless one is already running
+     * Run storage in a transaction, that may belong to another one
      *
      * @param callable $store Storage
      */
     private function transactional(callable $store): void
     {
         $new = $this->id === null;
-        $transaction = !$this->zdb->connection->inTransaction();
-        if ($transaction) {
-            $this->zdb->connection->beginTransaction();
-        }
-
+        $this->zdb->beginTransaction();
         try {
             $store();
-            if ($transaction) {
-                $this->zdb->connection->commit();
-            }
+            $this->zdb->commit();
         } catch (\Throwable $e) {
-            if ($transaction) {
-                $this->zdb->connection->rollBack();
-            }
+            $this->zdb->rollback();
             if ($new) {
                 //nothing has been stored
                 $this->id = null;

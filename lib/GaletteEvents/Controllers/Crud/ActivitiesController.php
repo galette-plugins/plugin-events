@@ -14,7 +14,10 @@ use Galette\Controllers\Attributes\Route;
 use Galette\Core\Pagination;
 use GaletteEvents\Filters\ActivitiesList;
 use GaletteEvents\Activity;
+use GaletteEvents\Event;
+use GaletteEvents\Filters\EventsList;
 use GaletteEvents\NotFoundException;
+use GaletteEvents\Repository\Events;
 use GaletteEvents\Repository\Activities;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
@@ -244,6 +247,132 @@ class ActivitiesController extends AbstractController
             successes: $successes,
             errors: $errors
         );
+    }
+
+    /**
+     * Page to choose the event an activity is added to
+     *
+     * @param int $id Activity ID
+     */
+    #[Route(
+        name: 'events_activity_attach',
+        pattern: '/activity/{id:\d+}/attach'
+    )]
+    public function attach(Request $request, Response $response, int $id): Response
+    {
+        $activity = $this->getAttachable($id);
+        if ($activity === null) {
+            return $this->redirectNotAttachable($response, $id);
+        }
+
+        $this->view->render(
+            $response,
+            $this->getTemplate('activity_attach'),
+            [
+                'page_title'    => sprintf(
+                    //TRANS: %1$s is the activity name
+                    _T('Add %1$s to an event', 'events'),
+                    $activity->getName()
+                ),
+                'activity'      => $activity,
+                'events'        => $this->getTargetEvents($id)
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Add an activity to an event
+     *
+     * @param int $id Activity ID
+     */
+    #[Route(
+        name: 'events_do_activity_attach',
+        pattern: '/activity/{id:\d+}/attach',
+        methods: 'POST'
+    )]
+    public function doAttach(Request $request, Response $response, int $id): Response
+    {
+        $activity = $this->getAttachable($id);
+        if ($activity === null) {
+            return $this->redirectNotAttachable($response, $id);
+        }
+
+        $post = (array)$request->getParsedBody();
+        $event = $this->getTargetEvents($id)[(int)($post['event'] ?? 0)] ?? null;
+        if ($event === null) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T("Please choose an event from the list.", "events")],
+                redirect_url: $this->routeparser->urlFor('events_activity_attach', ['id' => (string)$id])
+            );
+        }
+
+        $successes = [];
+        $errors = [];
+        $this->storeEntity(
+            entity: $event->attachActivity($activity, isset($post['required']) ? Activity::REQUIRED : Activity::YES),
+            added: '',
+            modified: _T("Activity has been attached to event.", "events"),
+            failed: _T("An error occurred while storing the event.", "events"),
+            successes: $successes,
+            errors: $errors
+        );
+        return $this->redirect(
+            response: $response,
+            redirect_url: $this->routeparser->urlFor('events_activities'),
+            successes: $successes,
+            errors: $errors
+        );
+    }
+
+    /**
+     * Get an activity that can be added to an event
+     *
+     * @param int $id Activity ID
+     */
+    private function getAttachable(int $id): ?Activity
+    {
+        try {
+            $activity = $this->factory->make(Activity::class, ['args' => $id]);
+        } catch (NotFoundException) {
+            return null;
+        }
+        return $activity->isActive() ? $activity : null;
+    }
+
+    /**
+     * Redirect when an activity cannot be added to an event
+     *
+     * @param int $id Activity ID
+     */
+    private function redirectNotAttachable(Response $response, int $id): Response
+    {
+        return $this->redirectWithErrors(
+            response: $response,
+            errors: [_T("This activity does not exist, or is not active.", "events")],
+            redirect_url: $this->redirectUri([])
+        );
+    }
+
+    /**
+     * Get events an activity can be added to: not over yet, and current logged-in user can edit them
+     *
+     * @param int $activity Activity ID
+     *
+     * @return array<int, Event>
+     */
+    private function getTargetEvents(int $activity): array
+    {
+        $filters = new EventsList($this->preferences);
+        $filters->period_filter = Events::FILTER_UPCOMING;
+        $events = [];
+        foreach ($this->factory->make(Events::class, ['filters' => $filters])->getList(full: true) as $event) {
+            if ($event instanceof Event && $event->canEdit($this->login) && !isset($event->getActivities()[$activity])) {
+                $events[(int)$event->getId()] = $event;
+            }
+        }
+        return $events;
     }
 
     // /CRUD - Update

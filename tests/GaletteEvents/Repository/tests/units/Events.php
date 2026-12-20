@@ -13,6 +13,7 @@ namespace GaletteEvents\Repository\tests\units;
 use Galette\Tests\GaletteTestCase;
 use GaletteEvents\Filters\EventsList;
 use GaletteEvents\tests\EventsFixtures;
+use Safe\DateTimeImmutable;
 
 /**
  * Events repository tests
@@ -98,14 +99,14 @@ class Events extends GaletteTestCase
         $periods = [];
         foreach ($events->getList(bookable: false, fullcalendar: true) as $event) {
             $this->assertInstanceOf(\ArrayObject::class, $event);
-            $rows[$event['name']] = [$event['allDay'], $event['start'], $event['end'], $event['begin_date_fmt'], $event['end_date_fmt']];
+            $rows[$event['name']] = [$event['allDay'], $event['start'], $event['end']];
             $periods[$event['name']] = $event['period'];
         }
 
-        $this->assertSame([true, $day, $after, $day, $next], $rows['all day']);
-        $this->assertSame([false, $day . 'T14:00', $day . 'T17:30', $day . ' 14:00', $day . ' 17:30'], $rows['timed']);
-        $this->assertSame([false, $day . 'T19:00', null, $day . ' 19:00', $day], $rows['begin only']);
-        $this->assertSame([false, $day . 'T19:00', $after . 'T00:00', $day . ' 19:00', $next], $rows['begin only, two days']);
+        $this->assertSame([true, $day, $after], $rows['all day']);
+        $this->assertSame([false, $day . 'T14:00', $day . 'T17:30'], $rows['timed']);
+        $this->assertSame([false, $day . 'T19:00', null], $rows['begin only']);
+        $this->assertSame([false, $day . 'T19:00', $after . 'T00:00'], $rows['begin only, two days']);
         $this->assertSame($day . ' 14:00 – 17:30', $periods['timed']);
     }
 
@@ -247,5 +248,105 @@ class Events extends GaletteTestCase
         );
         $this->assertEqualsCanonicalizing(['public', 'public closed'], $names(date('Y-m-d')));
         $this->assertEqualsCanonicalizing(['public', 'public closed', 'public past'], $names(date('Y-m-d', strtotime('-1 month'))));
+    }
+
+    /**
+     * Events are filtered on name, town, group, state and period
+     */
+    public function testFilters(): void
+    {
+        $group = $this->createGroup('Group');
+        $day = fn(string $shift): string => (new DateTimeImmutable($shift))->format('Y-m-d');
+        $past = ['begin_date' => $day('-5 days'), 'end_date' => $day('-4 days')];
+        $ongoing = ['begin_date' => $day('-1 day'), 'end_date' => $day('+1 day')];
+        $this->insertEvent('Été 100% vélo', ['town' => 'Die']);
+        $this->insertEvent('Closed', ['is_open' => false, 'id_group' => $group->getId()]);
+        $this->insertEvent('Past', $past);
+        $this->insertEvent('Ongoing', $ongoing);
+
+        $this->logSuperAdmin();
+        $list = function (array $values): array {
+            $filters = new EventsList($this->preferences);
+            foreach ($values as $name => $value) {
+                $filters->$name = $value;
+            }
+            $events = $this->container->make(\GaletteEvents\Repository\Events::class, ['filters' => $filters]);
+            $names = array_map(fn(\GaletteEvents\Event $event): string => $event->getName(), $events->getList());
+            $this->assertSame(count($names), $events->getCount());
+            sort($names);
+            return $names;
+        };
+
+        $this->assertSame(['Closed', 'Ongoing', 'Past', 'Été 100% vélo'], $list([]));
+
+        //case does not matter, on name or town
+        $this->assertSame(['Été 100% vélo'], $list(['name_filter' => ' VÉLO ']));
+        $this->assertSame(['Été 100% vélo'], $list(['name_filter' => 'die']));
+        $this->assertSame(['Closed', 'Ongoing', 'Past'], $list(['name_filter' => 'lille']));
+        //wildcards and quotes are characters as any others
+        $this->assertSame(['Été 100% vélo'], $list(['name_filter' => '%']));
+        $this->assertSame([], $list(['name_filter' => '_']));
+        $this->assertSame([], $list(['name_filter' => "l'été \\"]));
+
+        $this->assertSame(['Closed'], $list(['group_filter' => $group->getId()]));
+
+        $this->assertSame(
+            ['Été 100% vélo'],
+            $list(['open_filter' => \GaletteEvents\Repository\Events::FILTER_OPEN])
+        );
+        $this->assertSame(
+            ['Closed', 'Ongoing', 'Past'],
+            $list(['open_filter' => \GaletteEvents\Repository\Events::FILTER_CLOSED])
+        );
+        $this->assertSame(
+            ['Closed', 'Ongoing', 'Été 100% vélo'],
+            $list(['period_filter' => \GaletteEvents\Repository\Events::FILTER_UPCOMING])
+        );
+        $this->assertSame(
+            ['Past'],
+            $list(['period_filter' => \GaletteEvents\Repository\Events::FILTER_PAST])
+        );
+        $this->assertSame(
+            ['Past'],
+            $list([
+                'name_filter'   => 'lille',
+                'open_filter'   => \GaletteEvents\Repository\Events::FILTER_CLOSED,
+                'period_filter' => \GaletteEvents\Repository\Events::FILTER_PAST
+            ])
+        );
+    }
+
+    /**
+     * Filters do not show members events they cannot see
+     */
+    public function testFiltersKeepScope(): void
+    {
+        $this->getMemberOne();
+        $group = $this->createGroup('Group');
+        $this->insertEvent('Group event', ['id_group' => $group->getId()]);
+        $this->insertEvent('Closed event', ['is_open' => false]);
+        $this->insertEvent('Public event');
+
+        $this->logMember($this->dataAdherentOne());
+        foreach (
+            [
+                ['name_filter' => 'event'],
+                ['open_filter' => \GaletteEvents\Repository\Events::FILTER_OPEN]
+            ] as $values
+        ) {
+            $filters = new EventsList($this->preferences);
+            foreach ($values as $name => $value) {
+                $filters->$name = $value;
+            }
+            $events = $this->container->make(\GaletteEvents\Repository\Events::class, ['filters' => $filters]);
+            $this->assertSame(
+                ['Public event'],
+                array_map(fn(\GaletteEvents\Event $event): string => $event->getName(), $events->getList())
+            );
+        }
+        $filters = new EventsList($this->preferences);
+        $filters->group_filter = $group->getId();
+        $events = $this->container->make(\GaletteEvents\Repository\Events::class, ['filters' => $filters]);
+        $this->assertSame([], $events->getList());
     }
 }
