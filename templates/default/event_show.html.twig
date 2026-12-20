@@ -63,15 +63,15 @@
             {% if booking.getCheckedActivities()|length %}
                         <p>{{ _T("Activities", "events") }} &ndash; {{ booking.getCheckedActivities()|join(', ') }}</p>
             {% endif %}
-                        <div class="ui vertical fluid small labeled icon buttons">
+                        <div class="event-buttons">
             {% if booking.canEdit(login) %}
-                        <a href="{{ url_for("events_booking_edit", {"id": booking.getId()}) }}" class="ui blue button">
+                        <a href="{{ url_for("events_booking_edit", {"id": booking.getId()}) }}" class="ui labeled icon small blue button">
                             <i class="edit icon" aria-hidden="true"></i>
                             {{ _T("Edit my booking", "events") }}
                         </a>
             {% endif %}
             {% if booking.canCancel(login) %}
-                        <a href="{{ url_for("events_cancel_booking", {"id": booking.getId()}) }}" class="ui button">
+                        <a href="{{ url_for("events_cancel_booking", {"id": booking.getId()}) }}" class="ui labeled icon small button">
                             <i class="calendar times red icon" aria-hidden="true"></i>
                             {{ _T("Cancel my booking", "events") }}
                         </a>
@@ -114,12 +114,12 @@
                             </tr>
         {% endif %}
                         </table>
-                        <div class="ui vertical fluid small labeled icon buttons">
-                        <a href="{{ url_for("events_bookings", {"event": eid}) }}" class="ui button">
+                        <div class="event-buttons">
+                        <a href="{{ url_for("events_bookings", {"event": eid}) }}" class="ui labeled icon small button">
                             <i class="eye icon" aria-hidden="true"></i>
                             {{ _T("Show bookings", "events") }}
                         </a>
-                        <a href="{{ url_for("events_booking_add") }}?event={{ eid }}" class="ui button">
+                        <a href="{{ url_for("events_booking_add") }}?event={{ eid }}" class="ui labeled icon small button">
                             <i class="plus circle green icon" aria-hidden="true"></i>
                             {{ _T("New booking", "events") }}
                         </a>

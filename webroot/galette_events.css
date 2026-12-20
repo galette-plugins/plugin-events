@@ -163,3 +163,14 @@
 .event-details td a {
     text-decoration: underline;
 }
+
+/* event page: buttons keep their distance when they do not fit on one line */
+.event-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5em;
+}
+
+.event-buttons > .ui.button {
+    margin: 0;
+}
