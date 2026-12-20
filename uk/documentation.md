@@ -87,7 +87,7 @@ type, the period as it will appear in lists, in the calendar and on public
 pages.
 
 > **Note** — Times, summary and the "Who can see it" choice appeared in version
-> 2.4.0.
+> 3.0.0.
 
 The **Who can see it** part sets who has access to the event:
 
@@ -141,7 +141,7 @@ Events can be added to calendar applications, such as Thunderbird, Google
 Calendar, Outlook or the calendar of your phone, using the iCalendar format
 (`.ics` files).
 
-> **Note** — Added in version 2.4.0.
+> **Note** — Added in version 3.0.0.
 
 #### Download an event
 
@@ -229,7 +229,7 @@ association; ask your host or administrator to fix it.
 Events can be shown to people who are not logged in, on a public page, with a
 subscription for calendar applications that requires no account.
 
-> **Note** — Added in version 2.4.0.
+> **Note** — Added in version 3.0.0.
 
 To publish an event, choose **Public** in the **Who can see it** part of its
 form. Only events that are not restricted to a group can be public: an event

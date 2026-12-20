@@ -90,8 +90,8 @@ Une heure de fin sans heure de début est refusée. **Affiché ainsi** montre,
 pendant la saisie, la période telle qu'elle apparaîtra dans les listes, dans le
 calendrier et sur les pages publiques.
 
-> **Note** — Les heures, le résumé et le choix « Qui peut le voir » sont apparus
-> en version 2.4.0.
+> **Note** — Times, summary and the "Who can see it" choice appeared in version
+> 3.0.0.
 
 La partie **Qui peut le voir** définit qui a accès à l'évènement :
 
@@ -149,7 +149,7 @@ Les évènements peuvent être ajoutés aux applications d'agenda, comme
 Thunderbird, Google Agenda, Outlook ou l'agenda de votre téléphone, grâce au
 format iCalendar (fichiers `.ics`).
 
-> **Note** — Ajouté en version 2.4.0.
+> **Note** — Added in version 3.0.0.
 
 #### Télécharger un évènement
 
@@ -244,7 +244,7 @@ Les évènements peuvent être montrés aux personnes qui ne sont pas connectée
 sur une page publique, avec un abonnement pour les applications d'agenda qui ne
 demande aucun compte.
 
-> **Note** — Ajouté en version 2.4.0.
+> **Note** — Added in version 3.0.0.
 
 Pour publier un évènement, choisissez **Public** dans la partie **Qui peut le
 voir** de son formulaire. Seuls les évènements qui ne sont pas restreints à un
