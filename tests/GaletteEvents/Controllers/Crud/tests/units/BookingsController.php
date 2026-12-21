@@ -18,6 +18,7 @@ use GaletteEvents\Repository\Bookings;
 use GaletteEvents\tests\EventsFixtures;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function Safe\preg_match_all;
 use function Safe\strtotime;
 
 /**
