@@ -433,7 +433,9 @@ class Event implements AccessSubjectInterface
         }
         $error = $this->currency->checkDecimals((float)$value, $current);
         if ($error !== null) {
+            //refused value must not be accepted by a later check, as a known one
             $this->errors[] = $error;
+            return $current;
         }
         return (float)$value;
     }

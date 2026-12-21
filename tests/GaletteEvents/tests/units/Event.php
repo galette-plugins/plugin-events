@@ -587,6 +587,11 @@ class Event extends GaletteTestCase
         }
         $this->assertFalse($event->check($values + ['activities_prices' => ['1.234', '', '']]));
         $this->assertSame(['Amount cannot have more than 2 decimals'], $event->getErrors());
+        //refused price is refused again
+        for ($i = 0; $i < 2; ++$i) {
+            $this->assertFalse($event->check($values + ['price' => '9.999']));
+            $this->assertSame(['Amount cannot have more than 2 decimals'], $event->getErrors());
+        }
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been threw attempting to edit/store an event');
     }
 }
