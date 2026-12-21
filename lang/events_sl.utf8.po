@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-11-12 00:28+0100\n"
-"PO-Revision-Date: 2026-11-13 09:51+0000\n"
+"PO-Revision-Date: 2026-12-21 21:58+0000\n"
 "Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/events-"
@@ -20,7 +20,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || "
 "n%100==4 ? 2 : 3;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: ../lib/GaletteEvents/Activity.php:86 ../lib/GaletteEvents/Event.php:168
 msgid "Name is mandatory"
@@ -472,7 +472,7 @@ msgstr "Datum vpisa"
 #: ../templates/default/activities.html.twig:75
 #: ../templates/default/activity.html.twig:19
 msgid "Is active"
-msgstr "Je aktiven"
+msgstr "Je aktivno"
 
 #: ../templates/default/activities.html.twig:76
 #: ../templates/default/activities.html.twig:79
