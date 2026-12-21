@@ -1,27 +1,27 @@
 ---
-title: Documentation
-description: Event and booking management
+title: Dokumentation
+description: Hantera evenemang och bokningar
 ---
 
-This plugin provides:
+Insticksmodulen ger
 
-* events management,
-* associate activities with events,
-* booking management,
-* a calendar, with events for calendar applications,
-* a public page listing the events you publish.
+* evenemangshantering,
+* möjlighet att koppla aktiviteter till evenemang,
+* bokningshantering,
+* en kalender med evenemang för kalenderprogram,
+* en offentlig sida som listar publicerade evenemang.
 
 ## Installation
 
-First of all, download the plugin:
+Hämta först insticksmodulen:
 
-* [Get latest Events
-  plugin!](https://github.com/galette-plugins/plugin-events/releases/latest)
-* [Get Events plugin nightly
-  build!](https://galette.eu/download/plugins/galette-plugin-events-dev.tar.bz2)
+* [Hämta senaste
+  Events-insticksmodulen!](https://github.com/galette-plugins/plugin-events/releases/latest)
+* [Hämta nattbygget av
+  Events-insticksmodulen!](https://galette.eu/download/plugins/galette-plugin-events-dev.tar.bz2)
 
-Extract the downloaded archive in Galette `plugins` directory. For example,
-under linux (replacing `{url}` and `{version}` with correct values):
+Packa upp det hämtade arkivet i Galettes katalog `plugins`. Under Linux kan du
+till exempel ersätta `{url}` och `{version}` med rätt värden:
 
 ```bash
 $ cd /var/www/html/galette/plugins
@@ -29,229 +29,224 @@ $ wget {url}
 $ tar xjvf galette-plugin-events-{version}.tar.bz2
 ```
 
-## Database initialisation
+## Initiera databasen
 
-In order to work, this plugin requires several tables in the database. See
-[Galette plugins management
-interface](https://doc.galette.eu/en/master/plugins/index.html#plugins-managment).
+Insticksmodulen behöver flera tabeller i databasen för att fungera. Se [Galettes
+gränssnitt för
+insticksmoduler](https://doc.galette.eu/en/master/plugins/index.html#plugins-managment).
 
-And this is finished; Events plugin is installed :)
+Klart, Events-insticksmodulen är installerad :)
 
-## Plugin usage
+## Använda insticksmodulen
 
-When the plugin is installed, an `Events` group is added to Galette menu when a
-user is logged in. There are various possibilities that change depending on user
-profile (simple member, group manager, administrator, ...).
+När insticksmodulen installerats läggs gruppen `Events` till i Galettes meny när
+en användare är inloggad. Möjligheterna varierar med användarens profil, till
+exempel vanlig medlem, gruppansvarig eller administratör.
 
-### Activities
+### Aktiviteter
 
-You can define as much activities as you want, and associate them to an event.
-An activity may be an organized trip, a meal, a housing, ...
+Du kan definiera så många aktiviteter du vill och koppla dem till ett evenemang.
+En aktivitet kan vara en ordnad utflykt, en måltid, ett boende och så vidare.
 
-![The list of activities](images/list_activities.png)
+![Listan över aktiviteter](images/list_activities.png)
 
-An activity is composed with a name, a status and an optional comment.
+En aktivitet består av ett namn, en status och en valfri kommentar.
 
-To add a new activity, just click on "New activity" link:
+Klicka på länken ”Ny aktivitet” för att lägga till en:
 
-![The form of a new activity](images/new_activity.png)
+![Formuläret för en ny aktivitet](images/new_activity.png)
 
-### Events
+### Evenemang
 
-Events are the main goal of the plugin. You can define several information, like
-a name, begin and ending dates, location, ...
+Evenemang är insticksmodulens huvudsyfte. Du kan ange bland annat namn, start-
+och slutdatum samt plats.
 
-![The form of a new event](images/new_event.png)
+![Formuläret för ett nytt evenemang](images/new_event.png)
 
-Name, begin date and town are mandatory. All other information are entirely
-optional.
+Namn, startdatum och ort är obligatoriska. Alla andra uppgifter är valfria.
 
-The **Summary** presents the event in a few words, in lists and on public pages;
-when it is empty, the beginning of the comment is used instead. The **Comment**
-is shown in full in the event details.
+**Sammanfattning** presenterar evenemanget kort i listor och på offentliga
+sidor. Om den är tom används början av kommentaren. **Kommentar** visas i sin
+helhet i evenemangsdetaljerna.
 
-The **When** part sets the dates and times of the event. Check **All day** for
-an event without times: time fields are then hidden, and times typed before are
-ignored. Otherwise, times are optional as well:
+Avsnittet **När** anger evenemangets datum och tider. Markera **Hela dagen** för
+ett evenemang utan klockslag. Tidsfälten döljs då och tidigare angivna tider
+ignoreras. Annars är tiderna också valfria:
 
-* **No begin time**: the event lasts all day long, from its begin date to its
-  end date,
-* **Begin time only**: the event is shown at its begin time, without end,
-* **Begin and end times**: on a single day, the end time cannot be before the
-  begin time.
+* **Ingen starttid**: evenemanget pågår hela dagar från startdatum till
+  slutdatum,
+* **Endast starttid**: evenemanget visas vid starttiden, utan sluttid,
+* **Start- och sluttid**: för ett endagsevenemang får sluttiden inte vara före
+  starttiden.
 
-An end time without begin time is refused. **Displayed as** shows, while you
-type, the period as it will appear in lists, in the calendar and on public
-pages.
+En sluttid utan starttid godtas inte. **Visas som** visar medan du skriver
+perioden som den kommer att visas i listor, kalendern och på offentliga sidor.
 
-> **Note** — Times, summary and the "Who can see it" choice appeared in version
+> **Obs** — Tider, sammanfattning och valet ”Vem kan se det” tillkom i version
 > 3.0.0.
 
-The **Who can see it** part sets who has access to the event:
+Avsnittet **Vem kan se det** anger vilka som har tillgång till evenemanget:
 
-![Who can see an event](images/event_visibility.png)
+![Vilka som kan se ett evenemang](images/event_visibility.png)
 
-* **Every member**: the event is available for all members,
-* **A group**: only members and managers of the chosen group (and of its
-  subgroups) will have access,
-* **Public**: the event is available for all members, and is also published on
-  Galette public pages, see [Public events](#public-events).
+* **Alla medlemmar**: evenemanget är tillgängligt för alla medlemmar,
+* **En grupp**: bara medlemmar och ansvariga i den valda gruppen och dess
+  undergrupper får åtkomst,
+* **Offentligt**: evenemanget är tillgängligt för alla medlemmar och publiceras
+  även på Galettes offentliga sidor. Se [Offentliga evenemang](#public-events).
 
-> **Note**
+> Obs
 > 
-> Group managers do not get this choice: they must choose one of the groups they
-> own, and cannot publish events.
+> Gruppansvariga får inte detta val. De måste välja en av sina grupper och kan
+> inte publicera evenemang.
 
-You can attach one or several activities to each event, and for each one set if
-it is available, not available or even mandatory. Choose the activity to add,
-and click the button.
+Du kan koppla en eller flera aktiviteter till varje evenemang och ange om var
+och en är tillgänglig, otillgänglig eller obligatorisk. Välj aktiviteten och
+klicka på knappen för att lägga till den.
 
-![The activities attached to an event](images/event_activities.png)
+![Aktiviteter kopplade till ett evenemang](images/event_activities.png)
 
-> **Warning**
+> **Varning**
 > 
-> Adding or removing activity from an event will reload the page and ask you to
-> fill mandatory information. Nonetheless (and this is specified each time), the
-> event **will not be stored** during this operation.
+> När en aktivitet läggs till eller tas bort läses sidan in på nytt och du
+> ombeds fylla i obligatoriska uppgifter. Evenemanget **sparas inte** under
+> denna åtgärd, vilket också anges varje gång.
 > 
-> Ensure you save the event :)
+> Se till att spara evenemanget :)
 
-From Events list, you can edit or remove entries, access to booking list, export
-bookings as CSV, or download the event for calendar applications. The date
-column shows the whole period of the event, with its times when it has some.
+I evenemangslistan kan du redigera och ta bort poster, öppna bokningslistan,
+exportera bokningar som CSV eller hämta evenemanget för kalenderprogram.
+Datumkolumnen visar hela perioden, med tider om sådana finns.
 
-![The list of events](images/events_list.png)
+![Listan över evenemang](images/events_list.png)
 
-### Calendar
+### Kalender
 
-The `Calendar` entry of the menu displays the events you can see, by month or as
-daily, weekly and monthly lists. For members, it also shows past and closed
-events, that the events list leaves out. Click on an event to get its details:
+Menyposten `Kalender` visar de evenemang du får se, per månad eller i dags-,
+vecko- och månadslistor. För medlemmar visas även tidigare och stängda evenemang
+som saknas i evenemangslistan. Klicka på ett evenemang för detaljer:
 
-![An event in the calendar](images/calendar_event.png)
+![Ett evenemang i kalendern](images/calendar_event.png)
 
-From there, you can edit the event (if you are allowed to), add a new booking,
-or download the event.
+Därifrån kan du redigera evenemanget om du har behörighet, lägga till en bokning
+eller hämta evenemanget.
 
-### Calendar applications
+### Kalenderprogram
 
-Events can be added to calendar applications, such as Thunderbird, Google
-Calendar, Outlook or the calendar of your phone, using the iCalendar format
-(`.ics` files).
+Evenemang kan läggas till i kalenderprogram som Thunderbird, Google Kalender,
+Outlook eller telefonens kalender med iCalendar-formatet (`.ics`-filer).
 
-> **Note** — Added in version 3.0.0.
+> **Obs** — Tillkom i version 3.0.0.
 
-#### Download an event
+#### Hämta ett evenemang
 
-Use the download icon of the events list, or the **Download** button of the
-event details in the calendar. You get a `.ics` file to open or import in your
-calendar application. It contains the dates and times of the event, its
-location, its comment, the activities it offers, and a link to book it.
+Använd hämtningsikonen i evenemangslistan eller knappen **Hämta** i kalenderns
+evenemangsdetaljer. Du får en `.ics`-fil att öppna eller importera i
+kalenderprogrammet. Den innehåller datum, tider, plats, kommentar, erbjudna
+aktiviteter och en bokningslänk.
 
-A downloaded event is a copy: it will not change in your calendar application if
-the event is changed in Galette. Download it again, or subscribe instead.
+Ett hämtat evenemang är en kopia. Det ändras inte i kalenderprogrammet om
+evenemanget ändras i Galette. Hämta det igen eller prenumerera i stället.
 
-#### Subscribe to events
+#### Prenumerera på evenemang
 
-A subscription keeps your calendar application up to date by itself. Use the
-**Subscribe** button of the calendar page: it adds the subscription in your
-default calendar application. The first time, it creates your personal
-subscription address.
+En prenumeration håller kalenderprogrammet uppdaterat automatiskt. Använd
+knappen **Prenumerera** på kalendersidan för att lägga till prenumerationen i
+standardprogrammet. Första gången skapas din personliga prenumerationsadress.
 
-The arrow next to the button gives other options:
+Pilen bredvid knappen ger andra alternativ:
 
-![Subscription options](images/calendar_subscription.png)
+![Prenumerationsalternativ](images/calendar_subscription.png)
 
-* **Copy my subscription address**, to add it by hand as a calendar subscription
-  (sometimes named "calendar from the Internet", or "new calendar from URL") in
-  your application,
-* **Change my subscription address…**, see below,
-* **How to subscribe?** explains how to subscribe from the most common calendar
-  applications:
+* **Kopiera min prenumerationsadress** för att lägga till den manuellt som
+  kalenderprenumeration, ibland kallad ”kalender från internet” eller ”ny
+  kalender från URL” i programmet,
+* **Ändra min prenumerationsadress…**, se nedan,
+* **Hur prenumererar jag?** förklarar hur du prenumererar från de vanligaste
+  kalenderprogrammen:
 
-![How to subscribe](images/subscription_help.png)
+![Så prenumererar du](images/subscription_help.png)
 
-The subscription contains the same events as your calendar: events that are not
-restricted to a group, the ones of your groups, and the ones you have booked,
-closed ones included. Events ended for more than a year are left out. Texts are
-in your language.
+Prenumerationen innehåller samma evenemang som din kalender: de som inte är
+gruppbegränsade, dina gruppers evenemang och dem du bokat, även stängda.
+Evenemang som slutade för mer än ett år sedan utelämnas. Texterna är på ditt
+språk.
 
-Calendar applications refresh subscriptions on their own schedule; Galette asks
-for every hour, but some applications refresh less often (Google Calendar may
-take up to a day).
+Kalenderprogram uppdaterar prenumerationer enligt sina egna scheman. Galette
+begär uppdatering varje timme, men vissa program gör det mer sällan. Google
+Kalender kan behöva upp till ett dygn.
 
-> **Warning**
+> **Varning**
 > 
-> The subscription address is personal: anyone who knows it can see your events,
-> without login. If it has been disclosed, use **Change my subscription
-> address…**: once you confirm, the previous one stops working at once, and you
-> will have to subscribe again with the new one.
+> Prenumerationsadressen är personlig. Alla som känner till den kan se dina
+> evenemang utan inloggning. Om den röjts använder du **Ändra min
+> prenumerationsadress…**. När du bekräftar slutar den gamla adressen genast
+> fungera och du måste prenumerera igen med den nya.
 
-The address stops working as well when the member account is disabled. Super
-administrator, who is not a member, has no subscription.
+Adressen slutar också fungera när medlemskontot inaktiveras.
+Superadministratören är ingen medlem och har ingen prenumeration.
 
-#### Times and time zone
+#### Tider och tidszon
 
-Times are given to calendar applications in universal time (UTC), converted from
-the time zone of the server: each application then displays them in its own time
-zone. If times are shifted in calendar applications, the PHP time zone
-(`date.timezone` setting) of the server is probably not the one of your
-association; ask your host or administrator to fix it.
+Tider lämnas till kalenderprogram i universell tid (UTC), omräknade från
+serverns tidszon. Varje program visar dem sedan i sin egen tidszon. Om tiderna
+förskjuts i kalenderprogrammen är serverns PHP-tidszon (inställningen
+`date.timezone`) förmodligen inte föreningens. Be webbhotellet eller
+administratören rätta den.
 
-### Bookings
+### Bokningar
 
-Bookings can be registered for each event. As we said before, simple members and
-groups managers will be limited to their groups events, or to the events that
-are not restricted to a group.
+Bokningar kan registreras för varje evenemang. Vanliga medlemmar och
+gruppansvariga är begränsade till sina gruppers evenemang eller sådana som inte
+är gruppbegränsade.
 
-Adding a new booking can be achieved from the menu "New booking" or from the
-event bookings list.
+En ny bokning kan läggas till via menyn ”Ny bokning” eller evenemangets
+bokningslista.
 
-![The form of a new booking](images/new_booking.png)
+![Formuläret för en ny bokning](images/new_booking.png)
 
-Bookings are closed once the event is marked as close, or when the begin date is
-over. Administrators and staff members can always add new bookings.
+Bokningarna stängs när evenemanget markerats som stängt eller startdatumet
+passerat. Administratörer och personal kan alltid lägga till bokningar.
 
-Activities list is retrieved from the event; mandatory ones must of course be
-checked during booking.
+Aktivitetslistan hämtas från evenemanget. Obligatoriska aktiviteter måste
+markeras vid bokning.
 
-![The list of bookings](images/bookings_list.png)
+![Listan över bokningar](images/bookings_list.png)
 
-You can filter bookings list per event, payment type or payment status. You can
-then send a mailing to booked members, using the standard Galette mailing
-mechanism.
+Du kan filtrera bokningslistan efter evenemang, betalningstyp eller
+betalningsstatus. Sedan kan du skicka ett utskick till de bokade med Galettes
+vanliga utskicksfunktion.
 
-### Public events
+### Offentliga evenemang
 
-Events can be shown to people who are not logged in, on a public page, with a
-subscription for calendar applications that requires no account.
+Evenemang kan visas för personer som inte är inloggade på en offentlig sida med
+en prenumeration för kalenderprogram som inte kräver konto.
 
-> **Note** — Added in version 3.0.0.
+> **Obs** — Tillkom i version 3.0.0.
 
-To publish an event, choose **Public** in the **Who can see it** part of its
-form. Only events that are not restricted to a group can be public: an event
-limited to some members cannot be shown to anyone. Group managers, who must
-choose one of their groups, cannot publish events.
+Välj **Offentligt** i avsnittet **Vem kan se det** för att publicera ett
+evenemang. Bara evenemang utan gruppbegränsning kan vara offentliga.
+Gruppansvariga måste välja en av sina grupper och kan inte publicera evenemang.
 
-When public pages are enabled, the public pages menu gets an `Events` entry,
-that lists upcoming public events by month, with their dates, town, summary and
-activities; bookings and attendees are never shown. The **Calendar** button
-displays them in a calendar instead; the page remembers your choice.
+När offentliga sidor är aktiverade får menyn en post `Events` som listar
+kommande offentliga evenemang per månad med datum, ort, sammanfattning och
+aktiviteter. Bokningar och deltagare visas aldrig. Knappen **Kalender** visar
+dem i en kalender och sidan minns ditt val.
 
-![Public events page](images/public_events.png)
+![Sidan för offentliga evenemang](images/public_events.png)
 
-Click on an event name to get its details: full address with a link to a map,
-comment, and activities. **Add to my calendar** downloads the event for calendar
-applications, without any account.
+Klicka på ett evenemangsnamn för att se fullständig adress med kartlänk,
+kommentar och aktiviteter. **Lägg till i min kalender** hämtar evenemanget för
+kalenderprogram utan konto.
 
-![Public event details](images/public_event_details.png)
+![Detaljer om ett offentligt evenemang](images/public_event_details.png)
 
-The **Subscribe** button adds all public events to a calendar application, and
-keeps them up to date; its arrow lets you copy the subscription address, or
-explains how to subscribe. This address is not personal: it is the same for
-everyone.
+Knappen **Prenumerera** lägger till alla offentliga evenemang i ett
+kalenderprogram och håller dem uppdaterade. Pilen låter dig kopiera
+prenumerationsadressen eller visar hur du prenumererar. Adressen är inte
+personlig utan samma för alla.
 
-Who can see this page and its subscription is set with the other public pages
-visibilities, from Galette settings: the **Events** setting follows the default
-visibility unless you change it. See [who can see public
-pages](https://doc.galette.eu/en/master/usermanual/public_pages.html#who-can-see-them).
+Vilka som får se sidan och prenumerationen anges tillsammans med övriga
+offentliga sidors synlighet i Galettes inställningar. **Events** följer
+standardsynligheten om du inte ändrar den. Se [vilka som får se offentliga
+sidor](https://doc.galette.eu/en/master/usermanual/public_pages.html#who-can-see-them).
