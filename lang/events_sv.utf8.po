@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-11-12 00:28+0100\n"
-"PO-Revision-Date: 2026-12-21 09:47+0000\n"
+"PO-Revision-Date: 2026-12-21 09:59+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/galette/events-"
@@ -37,11 +37,11 @@ msgstr "Aktivitet uppdaterad"
 
 #: ../lib/GaletteEvents/Booking.php:109
 msgid "Event is mandatory"
-msgstr ""
+msgstr "Evenemang är obligatoriskt"
 
 #: ../lib/GaletteEvents/Booking.php:123
 msgid "This event cannot be booked."
-msgstr ""
+msgstr "Det här evenemanget kan inte bokas."
 
 #: ../lib/GaletteEvents/Booking.php:147
 msgid "Amount must be a number."
@@ -49,7 +49,7 @@ msgstr "Beloppet måste vara ett tal."
 
 #: ../lib/GaletteEvents/Booking.php:152
 msgid "Please specify amount if booking has been paid ;)"
-msgstr ""
+msgstr "Ange beloppet om bokningen har betalats ;)"
 
 #: ../lib/GaletteEvents/Booking.php:173
 msgid "Member is mandatory"
@@ -58,42 +58,44 @@ msgstr "Medlem är obligatorisk"
 #: ../lib/GaletteEvents/Booking.php:187
 msgid "You can only book other members on events of groups you manage."
 msgstr ""
+"Du får bara boka andra medlemmar på evenemang för grupper som du ansvarar "
+"för."
 
 #: ../lib/GaletteEvents/Booking.php:197
 msgid "There must be at least one person"
-msgstr ""
+msgstr "Minst en person måste anges"
 
 #: ../lib/GaletteEvents/Booking.php:206
 msgid "Booking date is mandatory!"
-msgstr ""
+msgstr "Bokningsdatum är obligatoriskt!"
 
 #: ../lib/GaletteEvents/Booking.php:208
 msgid "booking date"
-msgstr ""
+msgstr "bokningsdatum"
 
 #. TRANS: first replacement is member name, second is event name
 #: ../lib/GaletteEvents/Booking.php:231
 #, php-format
 msgid "A booking already exists for %1$s in %2$s"
-msgstr ""
+msgstr "Det finns redan en bokning för %1$s i %2$s"
 
 #. TRANS: %1$s is activity name
 #: ../lib/GaletteEvents/Booking.php:270
 #, php-format
 msgid "%1$s is mandatory for this event!"
-msgstr ""
+msgstr "%1$s är obligatoriskt för detta evenemang!"
 
 #: ../lib/GaletteEvents/Booking.php:316
 msgid "Fail to add new booking."
-msgstr ""
+msgstr "Det gick inte att lägga till en ny bokning."
 
 #: ../lib/GaletteEvents/Booking.php:325
 msgid "Booking added"
-msgstr ""
+msgstr "Bokning tillagd"
 
 #: ../lib/GaletteEvents/Booking.php:341
 msgid "Booking updated"
-msgstr ""
+msgstr "Bokning uppdaterad"
 
 #. TRANS: %1$s is the activity identifier
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:64
@@ -131,7 +133,7 @@ msgstr "Ta bort aktivitet %1$s"
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:71
 #, php-format
 msgid "No booking #%1$s."
-msgstr ""
+msgstr "Ingen bokning #%1$s."
 
 #. TRANS: %1$s is the event identifier
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:133
@@ -139,65 +141,67 @@ msgstr ""
 #: ../lib/GaletteEvents/Controllers/CsvController.php:121
 #, php-format
 msgid "No event #%1$s."
-msgstr ""
+msgstr "Inget evenemang #%1$s."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:168
 msgid "Bookings management"
-msgstr ""
+msgstr "Hantera bokningar"
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:252
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:307
 msgid "No booking was selected, please check at least one."
-msgstr ""
+msgstr "Ingen bokning valdes. Markera minst en."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:305
 msgid "No action was matching."
-msgstr ""
+msgstr "Ingen åtgärd matchade."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:372
 msgid "Booking"
-msgstr ""
+msgstr "Bokning"
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:499
 msgid "New booking has been successfully added."
-msgstr ""
+msgstr "En ny bokning har lagts till."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:500
 msgid "Booking has been modified."
-msgstr ""
+msgstr "Bokningen har ändrats."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:501
 msgid "An error occurred while storing the booking."
-msgstr ""
+msgstr "Ett fel inträffade när bokningen sparades."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:510
 msgid "Do not forget to store the booking"
-msgstr ""
+msgstr "Glöm inte att spara bokningen"
 
 #. TRANS: %1$s is the member name, %2$s the event name.
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:581
 #, php-format
 msgid "Remove booking for %1$s on %2$s"
-msgstr ""
+msgstr "Ta bort bokning för %1$s den %2$s"
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:127
 msgid "Events management"
-msgstr ""
+msgstr "Hantera evenemang"
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:150
 msgid "Javascript libraries has not been built!"
-msgstr ""
+msgstr "JavaScript-biblioteken har inte byggts!"
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:163
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:173
 msgid "Events calendar"
-msgstr ""
+msgstr "Evenemangskalender"
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:251
 msgid ""
 "Your subscription address has been changed: calendar applications subscribed "
 "to the previous one no longer get updates."
 msgstr ""
+"Din prenumerationsadress har ändrats. Kalenderprogram som prenumererar på "
+"den gamla adressen får inte längre uppdateringar."
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:306
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:342
@@ -214,53 +218,53 @@ msgstr "Evenemang"
 #: ../templates/default/booking.html.twig:33 ../templates/default/booking.html.twig:39
 #: ../templates/default/bookings.html.twig:53 ../templates/default/bookings.html.twig:81
 msgid "Event"
-msgstr ""
+msgstr "Evenemang"
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:599
 msgid "Activity has been attached to event."
-msgstr ""
+msgstr "Aktiviteten har kopplats till evenemanget."
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:600
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:606
 msgid "Do not forget to store the event"
-msgstr ""
+msgstr "Glöm inte att spara evenemanget"
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:602
 #: ../templates/default/event.html.twig:233
 msgid "Please choose an activity to add"
-msgstr ""
+msgstr "Välj en aktivitet att lägga till"
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:605
 msgid "Activity has been detached from event."
-msgstr ""
+msgstr "Aktiviteten har kopplats bort från evenemanget."
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:613
 msgid "New event has been successfully added."
-msgstr ""
+msgstr "Ett nytt evenemang har lagts till."
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:614
 msgid "Event has been modified."
-msgstr ""
+msgstr "Evenemanget har ändrats."
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:615
 msgid "An error occurred while storing the event."
-msgstr ""
+msgstr "Ett fel inträffade när evenemanget sparades."
 
 #. TRANS: %1$s is the event name
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:686
 #, php-format
 msgid "Remove event '%1$s'"
-msgstr ""
+msgstr "Ta bort evenemanget '%1$s'"
 
 #: ../lib/GaletteEvents/Controllers/CsvController.php:97
 #: ../templates/default/event.html.twig:191
 msgid "Zip code"
-msgstr ""
+msgstr "Postnummer"
 
 #: ../lib/GaletteEvents/Controllers/CsvController.php:103
 #: ../templates/default/booking.html.twig:63
 msgid "Number of persons"
-msgstr ""
+msgstr "Antal personer"
 
 #: ../lib/GaletteEvents/Controllers/CsvController.php:136
 #: ../templates/default/booking.html.twig:115
@@ -270,30 +274,30 @@ msgstr "Belopp"
 #: ../lib/GaletteEvents/Controllers/CsvController.php:138
 #: ../templates/default/booking.html.twig:127
 msgid "Bank name"
-msgstr ""
+msgstr "Banknamn"
 
 #. TRANS: Bank check number
 #: ../lib/GaletteEvents/Controllers/CsvController.php:140
 #: ../templates/default/booking.html.twig:133
 msgid "Check number"
-msgstr ""
+msgstr "Checknummer"
 
 #. TRANS: this is a filename: all lowercase, no special character, no space.
 #: ../lib/GaletteEvents/Controllers/CsvController.php:195
 msgid "bookingslist"
-msgstr ""
+msgstr "Bokningslista"
 
 #: ../lib/GaletteEvents/Event.php:126
 msgid "Please choose the group that can see the event"
-msgstr ""
+msgstr "Välj gruppen som får se evenemanget"
 
 #: ../lib/GaletteEvents/Event.php:139
 msgid "Begin date is mandatory"
-msgstr ""
+msgstr "Startdatum är obligatoriskt"
 
 #: ../lib/GaletteEvents/Event.php:142 ../templates/default/event.html.twig:72
 msgid "Begin date"
-msgstr ""
+msgstr "Startdatum"
 
 #: ../lib/GaletteEvents/Event.php:143 ../templates/default/event.html.twig:88
 msgid "End date"
@@ -301,59 +305,59 @@ msgstr "Slutdatum"
 
 #: ../lib/GaletteEvents/Event.php:160
 msgid "End date must be later or equal to begin date"
-msgstr ""
+msgstr "Slutdatum måste vara samma som eller senare än startdatumet"
 
 #: ../lib/GaletteEvents/Event.php:184
 msgid "Please select a group you own!"
-msgstr ""
+msgstr "Välj en grupp som du ansvarar för!"
 
 #: ../lib/GaletteEvents/Event.php:191
 msgid "Town is mandatory"
-msgstr ""
+msgstr "Ort är obligatorisk"
 
 #. TRANS: %1$s is the maximum number of characters
 #: ../lib/GaletteEvents/Event.php:214
 #, php-format
 msgid "Summary cannot be longer than %1$s characters"
-msgstr ""
+msgstr "Sammanfattningen får inte vara längre än %1$s tecken"
 
 #: ../lib/GaletteEvents/Event.php:276
 msgid "An event restricted to a group cannot be public"
-msgstr ""
+msgstr "Ett gruppbegränsat evenemang kan inte vara offentligt"
 
 #: ../lib/GaletteEvents/Event.php:312 ../templates/default/event.html.twig:78
 msgid "Begin time"
-msgstr ""
+msgstr "Starttid"
 
 #: ../lib/GaletteEvents/Event.php:313 ../templates/default/event.html.twig:94
 msgid "End time"
-msgstr ""
+msgstr "Sluttid"
 
 #. TRANS: %1$s is the expected time format, %2$s is the field label
 #: ../lib/GaletteEvents/Event.php:328
 #, php-format
 msgid "- Wrong time format (%1$s) for %2$s!"
-msgstr ""
+msgstr "- Felaktigt tidsformat (%1$s) för %2$s!"
 
 #: ../lib/GaletteEvents/Event.php:338
 msgid "End time requires a begin time"
-msgstr ""
+msgstr "Sluttid kräver en starttid"
 
 #: ../lib/GaletteEvents/Event.php:344
 msgid "End time must be later or equal to begin time"
-msgstr ""
+msgstr "Sluttiden måste vara samma som eller senare än starttiden"
 
 #: ../lib/GaletteEvents/Event.php:391
 msgid "Fail to add new event."
-msgstr ""
+msgstr "Det gick inte att lägga till ett nytt evenemang."
 
 #: ../lib/GaletteEvents/Event.php:400
 msgid "Event added"
-msgstr ""
+msgstr "Evenemang tillagt"
 
 #: ../lib/GaletteEvents/Event.php:416
 msgid "Event updated"
-msgstr ""
+msgstr "Evenemang uppdaterat"
 
 #: ../lib/GaletteEvents/Ics.php:162
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:100
@@ -373,7 +377,11 @@ msgid_plural ""
 "Group \"%1$s\" is used by %2$s events, it cannot be deleted. Remove the "
 "events or change their group first."
 msgstr[0] ""
+"Gruppen \"%1$s\" används av %2$s evenemang och kan inte tas bort. Ta först "
+"bort evenemanget eller ändra dess grupp."
 msgstr[1] ""
+"Gruppen \"%1$s\" används av %2$s evenemang och kan inte tas bort. Ta först "
+"bort evenemangen eller ändra deras grupp."
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:76
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:172
@@ -387,41 +395,41 @@ msgstr "Bokningar"
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:193
 msgid "New event booking"
-msgstr ""
+msgstr "Ny evenemangsbokning"
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:255
 msgid "Upcoming events"
-msgstr ""
+msgstr "Kommande evenemang"
 
 #: ../lib/GaletteEvents/Repository/Events.php:179
 msgid "Event information"
-msgstr ""
+msgstr "Evenemangsuppgifter"
 
 #: ../lib/GaletteEvents/Repository/Events.php:183
 msgid "Start date:"
-msgstr ""
+msgstr "Startdatum:"
 
 #: ../lib/GaletteEvents/Repository/Events.php:184
 msgid "End date:"
-msgstr ""
+msgstr "Slutdatum:"
 
 #: ../lib/GaletteEvents/Repository/Events.php:185
 msgid "Location:"
-msgstr ""
+msgstr "Plats:"
 
 #: ../lib/GaletteEvents/Repository/Events.php:187
 msgid "Comment:"
-msgstr ""
+msgstr "Kommentar:"
 
 #. TRANS: %1$s is the number of paid attendees
 #: ../lib/GaletteEvents/Repository/Events.php:196
 #, php-format
 msgid "%1$s paid"
-msgstr ""
+msgstr "%1$s betalt"
 
 #: ../lib/GaletteEvents/Repository/Events.php:201
 msgid "Attendees:"
-msgstr ""
+msgstr "Deltagare:"
 
 #: ../templates/default/activities.html.twig:19
 #, php-format
@@ -446,15 +454,15 @@ msgstr "Skapandedatum"
 #: ../templates/default/activities.html.twig:41 ../templates/default/activities.html.twig:75
 #: ../templates/default/activity.html.twig:19
 msgid "Is active"
-msgstr ""
+msgstr "Är aktivt"
 
 #: ../templates/default/activities.html.twig:76 ../templates/default/activities.html.twig:79
 msgid "Active"
-msgstr ""
+msgstr "Aktivt"
 
 #: ../templates/default/activities.html.twig:76 ../templates/default/activities.html.twig:81
 msgid "Inactive"
-msgstr ""
+msgstr "Inaktivt"
 
 #: ../templates/default/activities.html.twig:86 ../templates/default/events.html.twig:126
 #, php-format
@@ -481,20 +489,20 @@ msgstr "Kommentar"
 
 #: ../templates/default/booking.html.twig:14
 msgid "Booking information"
-msgstr ""
+msgstr "Bokningsuppgifter"
 
 #: ../templates/default/booking.html.twig:19 ../templates/default/bookings.html.twig:53
 #: ../templates/default/bookings.html.twig:181
 msgid "Booking date"
-msgstr ""
+msgstr "Bokningsdatum"
 
 #: ../templates/default/booking.html.twig:25
 msgid "Select an event"
-msgstr ""
+msgstr "Välj ett evenemang"
 
 #: ../templates/default/booking.html.twig:93
 msgid "No activity for selected event"
-msgstr ""
+msgstr "Ingen aktivitet för valt evenemang"
 
 #: ../templates/default/booking.html.twig:103
 msgid "Financial information"
@@ -508,52 +516,52 @@ msgstr "Betald"
 
 #: ../templates/default/bookings.html.twig:237
 msgid "No booking selected"
-msgstr ""
+msgstr "Ingen bokning vald"
 
 #: ../templates/default/bookings.html.twig:237
 msgid ""
 "Please make sure to select at least one booking from the list to perform "
 "this action."
-msgstr ""
+msgstr "Markera minst en bokning i listan för att utföra åtgärden."
 
 #: ../templates/default/bookings.html.twig:262
 msgid "Members as CSV"
-msgstr ""
+msgstr "Medlemmar som CSV"
 
 #: ../templates/default/bookings.html.twig:262
 msgid "Export selected reservation members as CSV"
-msgstr ""
+msgstr "Exportera medlemmarna i valda bokningar som CSV"
 
 #: ../templates/default/bookings.html.twig:262
 msgid "Bookings as CSV"
-msgstr ""
+msgstr "Bokningar som CSV"
 
 #: ../templates/default/bookings.html.twig:262
 msgid "Export selected reservations as CSV"
-msgstr ""
+msgstr "Exportera valda bokningar som CSV"
 
 #: ../templates/default/bookings.html.twig:29
 #, php-format
 msgid "%1$s booking"
 msgid_plural "%1$s bookings"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$s bokning"
+msgstr[1] "%1$s bokningar"
 
 #: ../templates/default/bookings.html.twig:47 ../templates/default/calendar.html.twig:93
 msgid "New booking"
-msgstr ""
+msgstr "Ny bokning"
 
 #: ../templates/default/bookings.html.twig:48
 msgid "current event"
-msgstr ""
+msgstr "aktuellt evenemang"
 
 #: ../templates/default/bookings.html.twig:53 ../templates/default/bookings.html.twig:192
 msgid "Attendees"
-msgstr ""
+msgstr "Deltagare"
 
 #: ../templates/default/bookings.html.twig:83
 msgid "Select..."
-msgstr ""
+msgstr "Välj ..."
 
 #: ../templates/default/bookings.html.twig:92
 msgid "All payment types"
@@ -567,7 +575,7 @@ msgstr "Grupp"
 
 #: ../templates/default/bookings.html.twig:110
 msgid "Paid bookings:"
-msgstr ""
+msgstr "Betalda bokningar:"
 
 #: ../templates/default/bookings.html.twig:126 ../templates/default/bookings.html.twig:182
 #: ../templates/default/bookings.html.twig:183 ../templates/default/bookings.html.twig:188
@@ -577,11 +585,11 @@ msgstr "Obetald"
 #: ../templates/default/bookings.html.twig:151
 #, php-format
 msgid "Found bookings total %1$s"
-msgstr ""
+msgstr "Totalt antal hittade bokningar %1$s"
 
 #: ../templates/default/bookings.html.twig:197
 msgid "Edit booking"
-msgstr ""
+msgstr "Redigera bokning"
 
 #: ../templates/default/bookings.html.twig:211
 msgid "Remove from database"
@@ -589,7 +597,7 @@ msgstr "Ta bort från databasen"
 
 #: ../templates/default/bookings.html.twig:231
 msgid "No booking has been found"
-msgstr ""
+msgstr "Ingen bokning hittades"
 
 #: ../templates/default/calendar.html.twig:14 ../templates/default/calendar.html.twig:19
 #: ../templates/default/subscription_help.html.twig:50
@@ -597,49 +605,55 @@ msgid ""
 "Add events you can see to your calendar application: it will keep them up to "
 "date by itself."
 msgstr ""
+"Lägg till evenemang du får se i kalenderprogrammet så håller det dem "
+"uppdaterade automatiskt."
 
 #: ../templates/default/calendar.html.twig:16 ../templates/default/calendar.html.twig:21
 #: ../templates/default/public_events.html.twig:27
 msgid "Subscribe"
-msgstr ""
+msgstr "Prenumerera"
 
 #: ../templates/default/calendar.html.twig:24 ../templates/default/calendar.html.twig:26
 #: ../templates/default/public_events.html.twig:29
 #: ../templates/default/public_events.html.twig:31
 msgid "More subscription options"
-msgstr ""
+msgstr "Fler prenumerationsalternativ"
 
 #: ../templates/default/calendar.html.twig:38
 msgid "Copy my subscription address"
-msgstr ""
+msgstr "Kopiera min prenumerationsadress"
 
 #: ../templates/default/calendar.html.twig:42
 msgid "Change my subscription address…"
-msgstr ""
+msgstr "Ändra min prenumerationsadress…"
 
 #: ../templates/default/calendar.html.twig:48 ../templates/default/public_events.html.twig:47
 msgid "How to subscribe?"
-msgstr ""
+msgstr "Hur prenumererar jag?"
 
 #: ../templates/default/calendar.html.twig:55
 msgid ""
 "Your subscription address is ready. If no calendar application has opened, "
 "copy the address from the menu next to the Subscribe button."
 msgstr ""
+"Din prenumerationsadress är klar. Om inget kalenderprogram öppnats kan du "
+"kopiera adressen från menyn bredvid knappen Prenumerera."
 
 #: ../templates/default/calendar.html.twig:64
 msgid "Change my subscription address"
-msgstr ""
+msgstr "Ändra min prenumerationsadress"
 
 #: ../templates/default/calendar.html.twig:65
 msgid ""
 "Calendar applications subscribed to the current address will no longer get "
 "updates. Change it?"
 msgstr ""
+"Kalenderprogram som prenumererar på den nuvarande adressen får inte längre "
+"uppdateringar. Ändra den?"
 
 #: ../templates/default/calendar.html.twig:66
 msgid "Change the address"
-msgstr ""
+msgstr "Ändra adressen"
 
 #: ../templates/default/calendar.html.twig:89
 msgid "Download"
@@ -647,194 +661,198 @@ msgstr "Hämta"
 
 #: ../templates/default/calendar.html.twig:106
 msgid "Daily list"
-msgstr ""
+msgstr "Dagslista"
 
 #: ../templates/default/calendar.html.twig:106
 msgid "Weekly list"
-msgstr ""
+msgstr "Veckolista"
 
 #: ../templates/default/calendar.html.twig:106 ../templates/default/public_events.html.twig:178
 msgid "Monthly list"
-msgstr ""
+msgstr "Månadslista"
 
 #: ../templates/default/calendar.html.twig:106 ../templates/default/public_events.html.twig:178
 msgid "Month calendar"
-msgstr ""
+msgstr "Månadskalender"
 
 #: ../templates/default/calendar.html.twig:106 ../templates/default/public_events.html.twig:178
 msgid "Today"
-msgstr ""
+msgstr "I dag"
 
 #: ../templates/default/event.html.twig:17
 msgid "Is open"
-msgstr ""
+msgstr "Är öppet"
 
 #: ../templates/default/event.html.twig:33
 msgid "Color"
-msgstr ""
+msgstr "Färg"
 
 #: ../templates/default/event.html.twig:40
 msgid "Summary"
-msgstr ""
+msgstr "Sammanfattning"
 
 #: ../templates/default/event.html.twig:40
 msgid ""
 "Presents the event in lists and on public pages. When empty, the beginning "
 "of the comment is used."
 msgstr ""
+"Presenterar evenemanget i listor och på offentliga sidor. Om fältet är tomt "
+"används början av kommentaren."
 
 #: ../templates/default/event.html.twig:49
 msgid "Shown in full in the event details."
-msgstr ""
+msgstr "Visas i sin helhet i evenemangsdetaljerna."
 
 #: ../templates/default/event.html.twig:59
 msgid "When"
-msgstr ""
+msgstr "När"
 
 #: ../templates/default/event.html.twig:65
 msgid "All day"
-msgstr ""
+msgstr "Hela dagen"
 
 #: ../templates/default/event.html.twig:102
 msgid "Displayed as:"
-msgstr ""
+msgstr "Visas som:"
 
 #: ../templates/default/event.html.twig:111 ../templates/default/event.html.twig:141
 msgid "Who can see it"
-msgstr ""
+msgstr "Vem kan se det"
 
 #: ../templates/default/event.html.twig:126
 msgid "Every member"
-msgstr ""
+msgstr "Alla medlemmar"
 
 #: ../templates/default/event.html.twig:126
 msgid "Shown to every logged-in member, in the list and the calendar."
-msgstr ""
+msgstr "Visas för alla inloggade medlemmar i listan och kalendern."
 
 #: ../templates/default/event.html.twig:126
 msgid "A group"
-msgstr ""
+msgstr "En grupp"
 
 #: ../templates/default/event.html.twig:126
 msgid "Shown only to the members of the chosen group and of its subgroups."
-msgstr ""
+msgstr "Visas bara för medlemmarna i den valda gruppen och dess undergrupper."
 
 #: ../templates/default/event.html.twig:126
 msgid "Public"
-msgstr ""
+msgstr "Offentligt"
 
 #: ../templates/default/event.html.twig:126
 msgid ""
 "Shown to every member, and to anyone on public pages and in their calendar "
 "subscription."
 msgstr ""
+"Visas för alla medlemmar och för alla på de offentliga sidorna och i deras "
+"kalenderprenumeration."
 
 #: ../templates/default/event.html.twig:167
 msgid "Limit to group"
-msgstr ""
+msgstr "Begränsa till grupp"
 
 #: ../templates/default/event.html.twig:167
 msgid "Restrict event to selected group (and its subgroups)."
-msgstr ""
+msgstr "Begränsa evenemanget till vald grupp och dess undergrupper."
 
 #: ../templates/default/event.html.twig:180
 msgid "Location"
-msgstr ""
+msgstr "Plats"
 
 #: ../templates/default/event.html.twig:185
 msgid "Address"
-msgstr ""
+msgstr "Adress"
 
 #: ../templates/default/event.html.twig:197 ../templates/default/events.html.twig:41
 #: ../templates/default/events.html.twig:78
 msgid "Town"
-msgstr ""
+msgstr "Ort"
 
 #: ../templates/default/event.html.twig:204
 msgid "Country"
-msgstr ""
+msgstr "Land"
 
 #: ../templates/default/event.html.twig:220
 msgid "Choose an activity to add"
-msgstr ""
+msgstr "Välj en aktivitet att lägga till"
 
 #: ../templates/default/event.html.twig:228
 msgid "Add selected activity to event"
-msgstr ""
+msgstr "Lägg till vald aktivitet till evenemanget"
 
 #: ../templates/default/event.html.twig:241
 msgid "Choose an activity to remove"
-msgstr ""
+msgstr "Välj en aktivitet att ta bort"
 
 #: ../templates/default/event.html.twig:249
 msgid "Remove selected activity from event"
-msgstr ""
+msgstr "Ta bort vald aktivitet från evenemanget"
 
 #: ../templates/default/event.html.twig:254
 msgid "Please choose an activity to remove"
-msgstr ""
+msgstr "Välj en aktivitet att ta bort"
 
 #: ../templates/default/event.html.twig:261 ../templates/default/public_events.html.twig:138
 msgid "Required"
-msgstr ""
+msgstr "Obligatoriskt"
 
 #: ../templates/default/event.html.twig:278
 msgid "No activity available in the database."
-msgstr ""
+msgstr "Ingen aktivitet finns i databasen."
 
 #: ../templates/default/events.html.twig:19
 #, php-format
 msgid "%1$s event"
 msgid_plural "%1$s events"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$s evenemang"
+msgstr[1] "%1$s evenemang"
 
 #: ../templates/default/events.html.twig:35
 msgid "New event"
-msgstr ""
+msgstr "Nytt evenemang"
 
 #: ../templates/default/events.html.twig:41 ../templates/default/events.html.twig:77
 msgid "Date"
-msgstr ""
+msgstr "Datum"
 
 #: ../templates/default/events.html.twig:41 ../templates/default/events.html.twig:80
 msgid "Open"
-msgstr ""
+msgstr "Öppet"
 
 #: ../templates/default/events.html.twig:81 ../templates/default/events.html.twig:84
 msgid "Event is open"
-msgstr ""
+msgstr "Evenemanget är öppet"
 
 #: ../templates/default/events.html.twig:81 ../templates/default/events.html.twig:86
 msgid "Event is closed"
-msgstr ""
+msgstr "Evenemanget är stängt"
 
 #: ../templates/default/events.html.twig:93
 #, php-format
 msgid "%1$s: export bookings as CSV"
-msgstr ""
+msgstr "%1$s: exportera bokningar som CSV"
 
 #: ../templates/default/events.html.twig:106
 #, php-format
 msgid "%1$s: show bookings"
-msgstr ""
+msgstr "%1$s: visa bokningar"
 
 #: ../templates/default/events.html.twig:111
 #, php-format
 msgid "%1$s: download for calendar applications"
-msgstr ""
+msgstr "%1$s: hämta för kalenderprogram"
 
 #: ../templates/default/events.html.twig:160
 msgid "No event has been found"
-msgstr ""
+msgstr "Inget evenemang hittades"
 
 #: ../templates/default/public_events.html.twig:13
 msgid "Display"
-msgstr ""
+msgstr "Visa"
 
 #: ../templates/default/public_events.html.twig:16
 msgid "List"
-msgstr ""
+msgstr "Lista"
 
 #: ../templates/default/public_events.html.twig:25
 #: ../templates/default/subscription_help.html.twig:52
@@ -842,105 +860,117 @@ msgid ""
 "Add these events to your calendar application: it will keep them up to date "
 "by itself."
 msgstr ""
+"Lägg till dessa evenemang i kalenderprogrammet så håller det dem uppdaterade "
+"automatiskt."
 
 #: ../templates/default/public_events.html.twig:42
 #: ../templates/default/subscription_help.html.twig:92
 msgid "Copy subscription address"
-msgstr ""
+msgstr "Kopiera prenumerationsadress"
 
 #: ../templates/default/public_events.html.twig:59
 msgid "No upcoming event"
-msgstr ""
+msgstr "Inga kommande evenemang"
 
 #: ../templates/default/public_events.html.twig:122
 msgid "See on a map"
-msgstr ""
+msgstr "Visa på karta"
 
 #: ../templates/default/public_events.html.twig:162
 msgid "Add to my calendar"
-msgstr ""
+msgstr "Lägg till i min kalender"
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "Google Calendar"
-msgstr ""
+msgstr "Google Calendar"
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "On a computer, open Google Calendar."
-msgstr ""
+msgstr "Öppna Google Calendar på en dator."
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "Next to “Other calendars”, click + then “From URL”."
-msgstr ""
+msgstr "Klicka på + bredvid ”Andra kalendrar” och sedan på ”Från URL”."
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "Paste the subscription address and confirm."
-msgstr ""
+msgstr "Klistra in prenumerationsadressen och bekräfta."
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "Google updates subscribed calendars every few hours."
-msgstr ""
+msgstr "Google uppdaterar prenumererade kalendrar var några timmar."
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "Apple Calendar"
-msgstr ""
+msgstr "Apple Kalender"
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid ""
 "Use “Open in my calendar application”: Calendar offers to add the "
 "subscription."
 msgstr ""
+"Använd ”Öppna i mitt kalenderprogram”. Kalender erbjuder sig att lägga till "
+"prenumerationen."
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid ""
 "Or, in Calendar, choose File › New Calendar Subscription and paste the "
 "subscription address."
 msgstr ""
+"Eller välj Arkiv › Ny kalenderprenumeration i Kalender och klistra in "
+"prenumerationsadressen."
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "Outlook"
-msgstr ""
+msgstr "Outlook"
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid ""
 "In the Outlook calendar, choose “Add calendar” then “Subscribe from web”."
 msgstr ""
+"Välj ”Lägg till kalender” och sedan ”Prenumerera från webben” i Outlooks "
+"kalender."
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "Paste the subscription address and give the calendar a name."
-msgstr ""
+msgstr "Klistra in prenumerationsadressen och ge kalendern ett namn."
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "Thunderbird"
-msgstr ""
+msgstr "Thunderbird"
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "Use “Open in my calendar application”."
-msgstr ""
+msgstr "Använd ”Öppna i mitt kalenderprogram”."
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid ""
 "Or choose File › New › Calendar › On the network and paste the subscription "
 "address."
 msgstr ""
+"Eller välj Arkiv › Nytt › Kalender › I nätverket och klistra in "
+"prenumerationsadressen."
 
 #: ../templates/default/subscription_help.html.twig:46
 msgid "How to subscribe"
-msgstr ""
+msgstr "Hur prenumererar jag"
 
 #: ../templates/default/subscription_help.html.twig:59
 msgid "Open in my calendar application"
-msgstr ""
+msgstr "Öppna i mitt kalenderprogram"
 
 #: ../templates/default/subscription_help.html.twig:66
 msgid "Get my subscription address"
-msgstr ""
+msgstr "Hämta min prenumerationsadress"
 
 #: ../templates/default/subscription_help.html.twig:89
 msgid "Subscription address"
-msgstr ""
+msgstr "Prenumerationsadress"
 
 #: ../templates/default/subscription_help.html.twig:99
 msgid ""
 "This address is personal: anyone who knows it can see your events. If it has "
 "been disclosed, change it."
 msgstr ""
+"Adressen är personlig. Alla som känner till den kan se dina evenemang. Ändra "
+"den om den har röjts."
