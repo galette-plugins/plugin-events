@@ -795,14 +795,14 @@ class Booking implements AccessSubjectInterface
     }
 
     /**
-     * Cancel the booking, unless it has been paid in the meantime
+     * Cancel the booking, unless it has been paid, or given to another member, in the meantime
      *
      * @return bool False when booking has not been cancelled
      */
     public function cancel(): bool
     {
         $delete = $this->zdb->delete($this->getTableName());
-        $delete->where([self::PK => $this->id, 'is_paid' => 0]);
+        $delete->where([self::PK => $this->id, Adherent::PK => $this->member, 'is_paid' => 0]);
         if ($this->zdb->execute($delete)->count() === 0) {
             return false;
         }

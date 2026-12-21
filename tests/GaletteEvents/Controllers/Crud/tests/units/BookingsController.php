@@ -1141,6 +1141,44 @@ class BookingsController extends GaletteRoutingTestCase
     }
 
     /**
+     * A booking that is given to another member while its former member cancels it is kept
+     */
+    public function testCancelGivenMeanwhile(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $event = $this->insertEvent('Event');
+        $id = $this->insertBooking($event, $member_one->id);
+        $this->logMember($this->dataAdherentOne());
+
+        $booking = $this->container->make(Booking::class, ['args' => $id]);
+        $this->assertTrue($booking->canCancel($this->login));
+        $update = $this->zdb->update(EVENTS_PREFIX . Booking::TABLE);
+        $update->set([\Galette\Entity\Adherent::PK => $member_two->id])->where([Booking::PK => $id]);
+        $this->zdb->execute($update);
+        $this->assertFalse($booking->cancel());
+        $this->assertSame(1, $this->countBookings($event));
+    }
+
+    /**
+     * Members see whether their bookings are paid, even free ones
+     */
+    public function testMyBookingsPaymentState(): void
+    {
+        $member_one = $this->getMemberOne();
+        $this->insertBooking($this->insertEvent('Free event'), $member_one->id, [
+            'payment_amount'    => 0,
+            'is_paid'           => $this->zdb->isPostgres() ? 'true' : 1
+        ]);
+        $this->insertBooking($this->insertEvent('Event without amount'), $member_one->id, ['payment_amount' => null]);
+        $this->logMember($this->dataAdherentOne());
+
+        $body = (string)$this->app->handle($this->createRequest('events_my_bookings'))->getBody();
+        $this->assertSame(1, preg_match_all('/>\s*' . preg_quote(_T('Paid', 'events'), '/') . '\s*</', $body));
+        $this->assertStringNotContainsString(_T('Not paid', 'events'), $body);
+    }
+
+    /**
      * Members edit their bookings as long as event is open and booking is not paid; managers are not restricted
      */
     public function testOwnerEditsWhileChangeable(): void

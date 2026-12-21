@@ -34,7 +34,7 @@
                 <td data-col-label="{{ _T("Attendees", "events") }}">{{ booking.getNumberPeople() }}</td>
                 <td data-col-label="{{ _T("Activities", "events") }}">{{ booking.getCheckedActivities()|join(', ') }}</td>
                 <td data-col-label="{{ _T("Amount", "events") }}">
-                    {% if booking.getAmount() %}{{ booking.getAmount()|amount }} – {{ booking.isPaid() ? _T("Paid", "events") : _T("Not paid", "events") }}{% endif %}
+                    {% if booking.getAmount() or booking.isPaid() %}{% if booking.getAmount() %}{{ booking.getAmount()|amount }} – {% endif %}{{ booking.isPaid() ? _T("Paid", "events") : _T("Not paid", "events") }}{% endif %}
                 </td>
                 <td class="center actions_row">
             {% if booking.canEdit(login) %}
