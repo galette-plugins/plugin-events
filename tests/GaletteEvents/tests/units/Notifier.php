@@ -241,6 +241,23 @@ class Notifier extends GaletteRoutingTestCase
     }
 
     /**
+     * An email that cannot be written, because its event has been removed, is not sent
+     */
+    public function testEventRemoved(): void
+    {
+        $member = $this->getMemberOne();
+        $event = $this->insertEvent('Event');
+        $booking = $this->container->make(\GaletteEvents\Booking::class, ['args' => $this->insertBooking($event, $member->id)]);
+        $delete = $this->zdb->delete(EVENTS_PREFIX . \GaletteEvents\Event::TABLE);
+        $delete->where([\GaletteEvents\Event::PK => $event]);
+        $this->zdb->execute($delete);
+
+        $this->assertFalse($this->container->make(EventsNotifier::class)->notify(EventsNotifier::TEXT_EVENT_REMOVED, $booking));
+        $this->expectLogEntry(Analog::WARNING, 'Event email "events_event_removed" for booking #' . $booking->getId() . ' has not been sent');
+        $this->expectEmails([]);
+    }
+
+    /**
      * Attendees are reminded once, a few days before the event
      */
     public function testReminders(): void
@@ -263,7 +280,12 @@ class Notifier extends GaletteRoutingTestCase
         $this->setRawPreference(EventsPreferences::REMINDER_DAYS, 2);
         $this->assertSame(0, $command->execute([]));
         $this->assertStringContainsString('Events reminders sent: 1.', $command->getDisplay());
-        $this->expectEmails([[$member, 'Soon is coming soon']]);
+        [$body] = $this->expectEmails([[$member, 'Soon is coming soon']]);
+        $this->assertStringContainsString(
+            'https://galette.example.org' . $this->routeparser->urlFor('events_event_show', ['id' => (string)$soon]),
+            $body
+        );
+        $this->assertStringNotContainsString('https://galette.example.org//', $body);
         $this->assertSame(date('Y-m-d'), $this->getBookingRow($booking)['reminder_date']);
 
         $this->assertSame(0, $command->execute([]));

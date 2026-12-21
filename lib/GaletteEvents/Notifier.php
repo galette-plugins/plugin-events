@@ -162,15 +162,19 @@ final readonly class Notifier
      */
     public function notify(string $ref, Booking $booking): bool
     {
-        $event = $booking->getEvent();
-        //nothing to tell about past events
-        if (!$this->isEnabled() || $event === null || $event->getEndDate() < date('Y-m-d')) {
+        if (!$this->isEnabled()) {
             return false;
         }
 
         $about = 'Event email "' . $ref . '" for booking #' . $booking->getId();
         $current_lang = $this->i18n->getID();
         try {
+            $event = $booking->getEvent();
+            //nothing to tell about past events
+            if ($event === null || $event->getEndDate() < date('Y-m-d')) {
+                return false;
+            }
+
             $member = $booking->getMember();
             if ($member->id === null || $member->getEmail() === '') {
                 Analog::log($about . ' not sent: member #' . $booking->getMemberId() . ' has no email address.', Analog::INFO);
@@ -187,7 +191,7 @@ final readonly class Notifier
                 'event_name'        => $event->getName(),
                 'event_period'      => $event->getPeriod(),
                 'event_location'    => $event->getLocation(),
-                'event_url'         => $this->preferences->getURL()
+                'event_url'         => rtrim($this->preferences->getURL(), '/')
                     . $this->routeparser->urlFor('events_event_show', ['id' => (string)$event->getId()]),
                 'booking_details'   => $this->getDetails($booking)
             ]);
