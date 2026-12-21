@@ -1,81 +1,83 @@
 ---
 title: Galette Dogodki
-description: Members see what is coming up, you know who is taking part
+description: Člani vidijo, kaj se obeta, vi pa veste, kdo se bo udeležil
 ---
 
-Walks, dinners, courses, meetings: put them in the calendar of your association.
-Members book online, and the list of attendees is always up to date.
+Pohodi, kosila, tečaji, sestanki – vse to vnesite v koledar svojega društva.
+Člani se prijavijo prek spleta, seznam udeležencev pa je vedno posodobljen.
 
-![The calendar of a hiking club for January, with walks, a course, a meeting and
-a snowshoe weekend](images/home/calendar.png)
+![Koledar pohodniškega društva za januar: pohodi, tečaj, sestanek in vikend s
+krpljanjem](images/home/calendar.png)
 
-## The whole season at a glance
+## Celotna sezona na enem mestu
 
-* **A calendar everyone can read** By month, or as a list for the day, the week
-  or the month, with one colour for each event.
-* **Details in one click** Dates, place, what is planned, and how many people
-  are already coming.
-* **Some events are not for everyone** The committee meeting is shown to the
-  committee only, the training to its group.
+* **Koledar, ki je pregleden za vse** Prikaz po mesecih ali kot seznam za dan,
+  teden oziroma mesec; vsak dogodek je označen s svojo barvo.
+* **Podrobnosti z enim klikom** Datum, lokacija, vsebina dogodka in število
+  prijavljenih oseb.
+* **Nekateri dogodki niso za vse** Sestanek upravnega odbora je viden le članom
+  odbora, usposabljanje pa le določeni skupini.
 
-![A walk by the lake: date, place, 15 attendees, lunch and carpool on offer, and
-a button to book](images/home/event-details.png)
+![Pohod ob jezeru: datum, lokacija, 15 udeležencev, možnost kosila in deljenega
+prevoza ter gumb za prijavo](images/home/event-details.png)
 
-## Members book on their own
+## Člani se prijavijo sami
 
-* **Alone or with family** They say how many people are coming, and can leave
-  you a message.
-* **With what they need** Lunch, a bed, a seat in a car: you choose what is on
-  offer, and what is required.
-* **Until you say stop** Close the bookings when you are full. They also close
-  by themselves once the date has passed.
+* **Posamično ali z družino** Navedejo število oseb, ki prihajajo, in vam lahko
+  pustijo sporočilo.
+* **Z vsem, kar potrebujejo** Kosilo, prenočišče, sedež v avtomobilu – vi
+  določite, kaj je na voljo in kaj je potrebno izbrati.
+* **Dokler ne rečete »stop«** Ko so mesta zapolnjena, prijave preprosto zaprete.
+  Prijave se samodejno zaprejo tudi po preteku datuma dogodka.
 
-![The booking form of a snowshoe weekend: two people, with the overnight stay
-and the carpool](images/home/booking.png)
+![Obrazec za prijavo na vikend s krpljanjem: dve osebi, vključno s prenočiščem
+in deljenim prevozom](images/home/booking.png)
 
-## You know who is coming, and who has paid
+## Veste, kdo prihaja in kdo je plačal
 
-* **Payments stand out** Green is paid, red is not. Record the amount and the
-  means of payment for each booking.
-* **Write to attendees** A change of meeting point? Select them, and send one
-  email.
-* **Leave with the list** Export it for a spreadsheet, or print labels.
+* **Plačila so jasno vidna** Zelena barva pomeni plačano, rdeča pa neplačano. Za
+  vsako prijavo zabeležite znesek in način plačila.
+* **Sporočite novosti udeležencem** Se je spremenilo zbirno mesto? Izberite
+  udeležence in jim pošljite skupno e-poštno sporočilo.
+* **Seznam vedno pri roki** Izvozite ga v preglednico ali natisnite nalepke.
 
-![The bookings of the weekend, in green when they are paid and in red when they
-are not](images/home/bookings.png)
+![Pregled prijav za vikend: zelena barva označuje plačane prijave, rdeča pa
+neplačane](images/home/bookings.png)
 
-## What will you organise?
+## Kaj boste organizirali?
 
-### A day out
+### Izlet
 
-Lunch and carpool on offer: you know how many meals to order, and who needs a
-seat.
+Možnost kosila in deljenega prevoza: točno veste, koliko obrokov naročiti in kdo
+potrebuje prevoz.
 
-### A weekend away
+### Vikend izlet
 
-The overnight stay is required, the guided tour is up to each member.
+Nočitev je obvezna, udeležba na vodenem ogledu pa je prepuščena posameznim
+članom.
 
-### A meeting
+### Sestanek
 
-For one group only. The others do not see it.
+Samo za določeno skupino. Drugi ga ne vidijo.
 
-## Coming next: open your events to everyone
+## Prihaja: omogočite dostop do dogodkov vsem
 
-Version 3.0 is in preparation, for Galette 1.4.
+Različica 3.0 je v pripravi za sistem Galette 1.4.
 
-* **A public page** Choose the events to announce, and visitors find them
-  without an account. Bookings are never shown there.
-* **In the calendar of your phone** Subscribe once, and events appear there with
-  their changes.
-* **Start and end times** For the events that do not last all day.
+* **Javna stran** Izberite dogodke, ki jih želite objaviti; obiskovalci si jih
+  lahko ogledajo brez uporabniškega računa. Podatki o rezervacijah na tej strani
+  niso prikazani.
+* **V koledarju na vašem telefonu** Naročite se enkrat in dogodki se bodo
+  samodejno prikazali v vašem koledarju, vključno z morebitnimi spremembami.
+* **Čas začetka in konca** Za dogodke, ki ne trajajo ves dan.
 
-![The future public page, with the dates, places and summaries of the next
-events](images/home/public-events.png)
+![Prihodnja javna stran s prikazi datumov, lokacij in povzetkov prihajajočih
+dogodkov](images/home/public-events.png)
 
-## Ready for your next event?
+## Ste pripravljeni na svoj naslednji dogodek?
 
-The plugin is free and open source, and maintained by the Galette team. Download
-it with the button at the top of this page, then follow the documentation.
+Vtičnik je brezplačen, odprtokoden in ga vzdržuje ekipa Galette. Prenesite ga s
+pomočjo gumba na vrhu te strani in sledite navodilom v dokumentaciji.
 
-**[Read the documentation](documentation.html)** [Ask a
-question](https://github.com/galette-plugins/plugin-events/issues)
+**[Preberite dokumentacijo](documentation.html)** [Postavite
+vprašanje](https://github.com/galette-plugins/plugin-events/issues)
