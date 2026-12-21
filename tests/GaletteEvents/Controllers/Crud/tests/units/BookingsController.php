@@ -855,12 +855,16 @@ class BookingsController extends GaletteRoutingTestCase
     /**
      * Send the payment page
      *
-     * @param int $method Payment type ID
+     * @param int                $method  Payment type ID
+     * @param array<int, string> $amounts Amounts shown on the page, by booking ID
      */
-    private function postPayment(int $method): \Psr\Http\Message\ResponseInterface
+    private function postPayment(int $method, array $amounts = []): \Psr\Http\Message\ResponseInterface
     {
         return $this->app->handle(
-            $this->createRequest('events_do_bookings_payment', [], 'POST')->withParsedBody(['payment_method' => (string)$method])
+            $this->createRequest('events_do_bookings_payment', [], 'POST')->withParsedBody([
+                'payment_method'    => (string)$method,
+                'amounts'           => $amounts
+            ])
         );
     }
 
@@ -899,14 +903,17 @@ class BookingsController extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => ['Please select a payment type.']]);
         $this->assertFalse((bool)$this->getBookingRow($due)['is_paid']);
 
-        $test_response = $this->postPayment(PaymentType::TRANSFER);
+        $this->assertMatchesRegularExpression('/name="amounts\[' . $due . '\]" value="12.5"/', $body);
+        $this->assertMatchesRegularExpression('/name="amounts\[' . $free . '\]" value="0"/', $body);
+
+        $test_response = $this->postPayment(PaymentType::TRANSFER, [$due => '12.5', $free => '0']);
         $this->assertSame(
             [$this->routeparser->urlFor('events_bookings', ['event' => 'guess'])],
             $test_response->getHeader('Location')
         );
         $this->expectFlashData([
             'success_detected' => ['2 bookings have been marked as paid.'],
-            'warning_detected' => ['2 bookings have been skipped: already paid, or without amount.']
+            'warning_detected' => ['2 bookings have been skipped: already paid, without amount, or changed in the meantime.']
         ]);
         foreach ([$due, $free] as $id) {
             $row = $this->getBookingRow($id);
@@ -917,7 +924,7 @@ class BookingsController extends GaletteRoutingTestCase
         $this->assertSame(PaymentType::CASH, (int)$this->getBookingRow($paid)['payment_method']);
 
         //selection is used once
-        $this->postPayment(PaymentType::TRANSFER);
+        $this->postPayment(PaymentType::TRANSFER, [$due => '12.5']);
         $this->expectFlashData(['error_detected' => ['No booking was selected, please check at least one.']]);
 
         //nothing left to pay
@@ -949,9 +956,75 @@ class BookingsController extends GaletteRoutingTestCase
         $this->expectLogEntry(Analog::WARNING, 'has tried to run "payment" batch action');
         $this->app->handle($this->createRequest('events_bookings_payment'));
         $this->expectFlashData($refused());
-        $this->postPayment(PaymentType::CASH);
+        $this->postPayment(PaymentType::CASH, [$booking => '10']);
         $this->expectFlashData($refused());
         $this->assertFalse((bool)$this->getBookingRow($booking)['is_paid']);
+    }
+
+    /**
+     * Only bookings shown on the payment page are paid, if they have not changed since
+     */
+    public function testBatchPaymentOfShownBookings(): void
+    {
+        $event = $this->insertEvent('Event');
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $shown = $this->insertBooking($event, $member_one->id, ['payment_amount' => 10]);
+        $changed = $this->insertBooking($event, $member_two->id, ['payment_amount' => 20]);
+        $removed = $this->insertBooking($this->insertEvent('Other event'), $member_one->id, ['payment_amount' => 5]);
+        $hidden = $this->insertBooking($this->insertEvent('Third event'), $member_two->id, ['payment_amount' => 15]);
+
+        $this->logSuperAdmin();
+        $this->selectForPayment([$shown, $changed, $removed, $hidden]);
+
+        //amount changed, and booking removed, after the page was displayed; another booking was not shown
+        $update = $this->zdb->update(EVENTS_PREFIX . Booking::TABLE);
+        $update->set(['payment_amount' => 25, 'comment' => 'Changed'])->where([Booking::PK => $changed]);
+        $this->zdb->execute($update);
+        $delete = $this->zdb->delete(EVENTS_PREFIX . Booking::TABLE);
+        $delete->where([Booking::PK => $removed]);
+        $this->zdb->execute($delete);
+
+        $this->postPayment(PaymentType::CHECK, [$shown => '10', $changed => '20', $removed => '5']);
+        $this->expectFlashData([
+            'success_detected' => ['1 booking has been marked as paid.'],
+            'warning_detected' => ['2 bookings have been skipped: already paid, without amount, or changed in the meantime.']
+        ]);
+        $this->assertTrue((bool)$this->getBookingRow($shown)['is_paid']);
+        $this->assertSame(PaymentType::CHECK, (int)$this->getBookingRow($shown)['payment_method']);
+        $row = $this->getBookingRow($changed);
+        $this->assertFalse((bool)$row['is_paid']);
+        $this->assertSame('Changed', $row['comment']);
+        $this->assertFalse((bool)$this->getBookingRow($hidden)['is_paid']);
+        $this->expectNoLogEntry();
+    }
+
+    /**
+     * Bookings changed or removed since they have been loaded are not marked as paid, nor overwritten
+     */
+    public function testMarkPaidSkipsStaleBookings(): void
+    {
+        $event = $this->insertEvent('Event');
+        $stale = $this->insertBooking($event, $this->getMemberOne()->id, ['payment_amount' => 10]);
+        $removed = $this->insertBooking($event, $this->getMemberTwo()->id, ['payment_amount' => 12]);
+        $this->logSuperAdmin();
+
+        $load = fn(int $id): Booking => $this->container->make(Booking::class, ['args' => $id]);
+        $bookings = [$load($stale), $load($removed)];
+        $update = $this->zdb->update(EVENTS_PREFIX . Booking::TABLE);
+        $update->set(['payment_amount' => 30, 'number_people' => 3])->where([Booking::PK => $stale]);
+        $this->zdb->execute($update);
+        $delete = $this->zdb->delete(EVENTS_PREFIX . Booking::TABLE);
+        $delete->where([Booking::PK => $removed]);
+        $this->zdb->execute($delete);
+
+        $paid = $this->container->make(\GaletteEvents\Repository\Bookings::class)
+            ->markPaid($bookings, PaymentType::CASH);
+        $this->assertSame([], $paid);
+        $row = $this->getBookingRow($stale);
+        $this->assertFalse((bool)$row['is_paid']);
+        $this->assertEquals(30, $row['payment_amount']);
+        $this->assertSame(3, (int)$row['number_people']);
     }
 
     /**

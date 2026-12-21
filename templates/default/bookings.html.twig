@@ -311,7 +311,7 @@
             ]) %}
         {% endif %}
 
-        {% if can('events:payments') %}
+        {% if can('events:payments') and can('events:bookings') %}
             {% set batch_actions = (batch_actions ?? [])|merge([
                 {
                     'name': 'payment',

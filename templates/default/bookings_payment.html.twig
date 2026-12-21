@@ -32,7 +32,10 @@
                 <tr>
                     <td data-label="{{ _T("Event", "events") }}">{{ booking.getEvent().getName() }}</td>
                     <td data-label="{{ _T("Member") }}">{{ booking.getMember().sfullname }}</td>
-                    <td data-label="{{ _T("Amount", "events") }}" class="right aligned">{{ booking.getAmount()|amount }}</td>
+                    <td data-label="{{ _T("Amount", "events") }}" class="right aligned">
+                        {{ booking.getAmount()|amount }}
+                        <input type="hidden" name="amounts[{{ booking.getId() }}]" value="{{ booking.getAmount() }}"/>
+                    </td>
                 </tr>
     {% endfor %}
             </tbody>

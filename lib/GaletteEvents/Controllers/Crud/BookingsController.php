@@ -382,13 +382,19 @@ class BookingsController extends AbstractController
             );
         }
 
-        //bookings may have changed since the page was displayed
+        //bookings may have changed since the page was displayed: only those shown, with the same amount, are paid
+        $shown = array_map(floatval(...), (array)($post['amounts'] ?? []));
         $bookings = $this->getPaymentSelection();
-        $payable = array_filter($bookings, fn(Booking $booking): bool => $booking->isPayable());
+        $payable = array_filter(
+            $bookings,
+            fn(Booking $booking): bool => $booking->isPayable()
+                && isset($shown[$booking->getId()])
+                && abs($shown[$booking->getId()] - (float)$booking->getAmount()) < 0.001
+        );
         $list_url = $this->routeparser->urlFor('events_bookings', ['event' => 'guess']);
 
         try {
-            $this->factory->make(Bookings::class)->markPaid($payable, $method);
+            $paid = count($this->factory->make(Bookings::class)->markPaid($payable, $method));
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to mark bookings as paid', Analog::ERROR);
             return $this->redirectWithErrors(
@@ -399,7 +405,6 @@ class BookingsController extends AbstractController
         }
         unset($this->session->{self::PAYMENT_VAR});
 
-        $paid = count($payable);
         $skipped = count($bookings) - $paid;
         return $this->redirect(
             response: $response,
@@ -421,8 +426,8 @@ class BookingsController extends AbstractController
                     '%1$s',
                     (string)$skipped,
                     _Tn(
-                        singular: '%1$s booking has been skipped: already paid, or without amount.',
-                        plural: '%1$s bookings have been skipped: already paid, or without amount.',
+                        singular: '%1$s booking has been skipped: already paid, without amount, or changed in the meantime.',
+                        plural: '%1$s bookings have been skipped: already paid, without amount, or changed in the meantime.',
                         count: $skipped,
                         domain: 'events'
                     )
