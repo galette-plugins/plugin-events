@@ -1,81 +1,82 @@
 ---
 title: Galette Events
-description: Members see what is coming up, you know who is taking part
+description: Medlemmarna ser vad som är på gång, du vet vilka som deltar
 ---
 
-Walks, dinners, courses, meetings: put them in the calendar of your association.
-Members book online, and the list of attendees is always up to date.
+Vandringar, middagar, kurser och möten: lägg dem i föreningens kalender.
+Medlemmarna bokar på nätet och deltagarlistan är alltid aktuell.
 
-![The calendar of a hiking club for January, with walks, a course, a meeting and
-a snowshoe weekend](images/home/calendar.png)
+![En vandringsklubbs januarikalender med vandringar, en kurs, ett möte och en
+snöskovandring över helgen](images/home/calendar.png)
 
-## The whole season at a glance
+## Hela säsongen på ett ögonkast
 
-* **A calendar everyone can read** By month, or as a list for the day, the week
-  or the month, with one colour for each event.
-* **Details in one click** Dates, place, what is planned, and how many people
-  are already coming.
-* **Some events are not for everyone** The committee meeting is shown to the
-  committee only, the training to its group.
+* **En kalender alla kan läsa** Per månad eller som lista för dagen, veckan
+  eller månaden, med en färg för varje evenemang.
+* **Detaljer med ett klick** Datum, plats, program och hur många som redan
+  kommer.
+* **Vissa evenemang är inte för alla** Styrelsemötet visas bara för styrelsen
+  och utbildningen för sin grupp.
 
-![A walk by the lake: date, place, 15 attendees, lunch and carpool on offer, and
-a button to book](images/home/event-details.png)
+![En vandring vid sjön med datum, plats, 15 deltagare, erbjudande om lunch och
+samåkning samt bokningsknapp](images/home/event-details.png)
 
-## Members book on their own
+## Medlemmarna bokar själva
 
-* **Alone or with family** They say how many people are coming, and can leave
-  you a message.
-* **With what they need** Lunch, a bed, a seat in a car: you choose what is on
-  offer, and what is required.
-* **Until you say stop** Close the bookings when you are full. They also close
-  by themselves once the date has passed.
+* **Ensam eller med familjen** De anger hur många som kommer och kan lämna ett
+  meddelande.
+* **Med det som behövs** Lunch, säng eller plats i en bil: du väljer vad som
+  erbjuds och vad som krävs.
+* **Tills du säger stopp** Stäng bokningen när det är fullt. Den stängs också
+  automatiskt när datumet passerat.
 
-![The booking form of a snowshoe weekend: two people, with the overnight stay
-and the carpool](images/home/booking.png)
+![Bokningsformuläret för en snöskovandringshelg med två personer, övernattning
+och samåkning](images/home/booking.png)
 
-## You know who is coming, and who has paid
+## Du vet vilka som kommer och vilka som har betalat
 
-* **Payments stand out** Green is paid, red is not. Record the amount and the
-  means of payment for each booking.
-* **Write to attendees** A change of meeting point? Select them, and send one
-  email.
-* **Leave with the list** Export it for a spreadsheet, or print labels.
+* **Betalningar syns tydligt** Grönt betyder betalt, rött obetalt. Registrera
+  belopp och betalningssätt för varje bokning.
+* **Skriv till deltagarna** Ändrad mötesplats? Markera dem och skicka ett
+  e-postmeddelande.
+* **Ta med listan** Exportera den till ett kalkylblad eller skriv ut etiketter.
 
-![The bookings of the weekend, in green when they are paid and in red when they
-are not](images/home/bookings.png)
+![Helgens bokningar i grönt när de är betalda och i rött när de är
+obetalda](images/home/bookings.png)
 
-## What will you organise?
+## Vad vill du ordna?
 
-### A day out
+### En dagsutflykt
 
-Lunch and carpool on offer: you know how many meals to order, and who needs a
-seat.
+Lunch och samåkning erbjuds. Du vet hur många måltider du ska beställa och vilka
+som behöver skjuts.
 
-### A weekend away
+### En helgresa
 
-The overnight stay is required, the guided tour is up to each member.
+Övernattningen är obligatorisk, guidad tur väljer varje medlem själv.
 
-### A meeting
+### Ett möte
 
-For one group only. The others do not see it.
+Bara för en grupp. De andra ser det inte.
 
-## Coming next: open your events to everyone
+## På väg: gör evenemangen offentliga
 
-Version 3.0 is in preparation, for Galette 1.4.
+Version 3.0 förbereds för Galette 1.4.
 
-* **A public page** Choose the events to announce, and visitors find them
-  without an account. Bookings are never shown there.
-* **In the calendar of your phone** Subscribe once, and events appear there with
-  their changes.
-* **Start and end times** For the events that do not last all day.
+* **En offentlig sida** Välj vilka evenemang som ska annonseras så hittar
+  besökare dem utan konto. Bokningar visas aldrig där.
+* **I telefonens kalender** Prenumerera en gång så visas evenemangen där med
+  sina ändringar.
+* **Start- och sluttider** För evenemang som inte varar hela dagen.
 
-![The future public page, with the dates, places and summaries of the next
-events](images/home/public-events.png)
+![Den kommande offentliga sidan med datum, platser och sammanfattningar av nästa
+evenemang](images/home/public-events.png)
 
-## Ready for your next event?
+## Redo för nästa evenemang?
 
-The plugin is free and open source, and maintained by the Galette team. Download
-it with the button at the top of this page, then follow the documentation.
+Insticksmodulen är fri programvara med öppen källkod och underhålls av
+Galette-teamet. Hämta den med knappen överst på sidan och följ sedan
+dokumentationen.
 
-**[Read the documentation](documentation.html)** [Ask a
-question](https://github.com/galette-plugins/plugin-events/issues)
+**[Läs dokumentationen](documentation.html)** [Ställ en
+fråga](https://github.com/galette-plugins/plugin-events/issues)
