@@ -7,30 +7,33 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-11-12 00:28+0100\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-21 09:47+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Swedish <https://hosted.weblate.org/projects/galette/events-"
+"plugin/sv/>\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: ../lib/GaletteEvents/Activity.php:86 ../lib/GaletteEvents/Event.php:168
 msgid "Name is mandatory"
-msgstr ""
+msgstr "Namn är obligatoriskt"
 
 #: ../lib/GaletteEvents/Activity.php:138
 msgid "Fail to add new activity."
-msgstr ""
+msgstr "Det gick inte att lägga till en ny aktivitet."
 
 #: ../lib/GaletteEvents/Activity.php:147
 msgid "Activity added"
-msgstr ""
+msgstr "Aktivitet tillagd"
 
 #: ../lib/GaletteEvents/Activity.php:163
 msgid "Activity updated"
-msgstr ""
+msgstr "Aktivitet uppdaterad"
 
 #: ../lib/GaletteEvents/Booking.php:109
 msgid "Event is mandatory"
@@ -42,7 +45,7 @@ msgstr ""
 
 #: ../lib/GaletteEvents/Booking.php:147
 msgid "Amount must be a number."
-msgstr ""
+msgstr "Beloppet måste vara ett tal."
 
 #: ../lib/GaletteEvents/Booking.php:152
 msgid "Please specify amount if booking has been paid ;)"
@@ -50,7 +53,7 @@ msgstr ""
 
 #: ../lib/GaletteEvents/Booking.php:173
 msgid "Member is mandatory"
-msgstr ""
+msgstr "Medlem är obligatorisk"
 
 #: ../lib/GaletteEvents/Booking.php:187
 msgid "You can only book other members on events of groups you manage."
@@ -96,33 +99,33 @@ msgstr ""
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:64
 #, php-format
 msgid "No activity #%1$s."
-msgstr ""
+msgstr "Ingen aktivitet #%1$s."
 
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:112
 msgid "Activities management"
-msgstr ""
+msgstr "Hantera aktiviteter"
 
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:147
 msgid "Activity"
-msgstr ""
+msgstr "Aktivitet"
 
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:191
 msgid "New activity has been successfully added."
-msgstr ""
+msgstr "Ny aktivitet har lagts till."
 
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:192
 msgid "Activity has been modified."
-msgstr ""
+msgstr "Aktiviteten har ändrats."
 
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:193
 msgid "An error occurred while storing the activity."
-msgstr ""
+msgstr "Ett fel inträffade när aktiviteten sparades."
 
 #. TRANS %1$s is activity name
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:258
 #, php-format
 msgid "Remove activity %1$s"
-msgstr ""
+msgstr "Ta bort aktivitet %1$s"
 
 #. TRANS: %1$s is the booking identifier
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:71
@@ -204,7 +207,7 @@ msgstr ""
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:150
 #: ../templates/default/activities.html.twig:41 ../templates/default/activities.html.twig:74
 msgid "Events"
-msgstr ""
+msgstr "Evenemang"
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:534
 #: ../lib/GaletteEvents/Controllers/CsvController.php:93
@@ -262,7 +265,7 @@ msgstr ""
 #: ../lib/GaletteEvents/Controllers/CsvController.php:136
 #: ../templates/default/booking.html.twig:115
 msgid "Amount"
-msgstr ""
+msgstr "Belopp"
 
 #: ../lib/GaletteEvents/Controllers/CsvController.php:138
 #: ../templates/default/booking.html.twig:127
@@ -294,7 +297,7 @@ msgstr ""
 
 #: ../lib/GaletteEvents/Event.php:143 ../templates/default/event.html.twig:88
 msgid "End date"
-msgstr ""
+msgstr "Slutdatum"
 
 #: ../lib/GaletteEvents/Event.php:160
 msgid "End date must be later or equal to begin date"
@@ -358,7 +361,7 @@ msgstr ""
 #: ../templates/default/booking.html.twig:78 ../templates/default/event.html.twig:213
 #: ../templates/default/public_events.html.twig:132
 msgid "Activities"
-msgstr ""
+msgstr "Aktiviteter"
 
 #. TRANS: %1$s is the group name, %2$s the number of events
 #: ../lib/GaletteEvents/PluginEventProvider.php:58
@@ -376,11 +379,11 @@ msgstr[1] ""
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:172
 #: ../templates/default/public_events.html.twig:20
 msgid "Calendar"
-msgstr ""
+msgstr "Kalender"
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:82
 msgid "Bookings"
-msgstr ""
+msgstr "Bokningar"
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:193
 msgid "New event booking"
@@ -424,21 +427,21 @@ msgstr ""
 #, php-format
 msgid "%1$s activity"
 msgid_plural "%1$s activities"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$s aktivitet"
+msgstr[1] "%1$s aktiviteter"
 
 #: ../templates/default/activities.html.twig:35
 msgid "New activity"
-msgstr ""
+msgstr "Ny aktivitet"
 
 #: ../templates/default/activities.html.twig:41 ../templates/default/activity.html.twig:26
 #: ../templates/default/event.html.twig:26 ../templates/default/events.html.twig:41
 msgid "Name"
-msgstr ""
+msgstr "Namn"
 
 #: ../templates/default/activities.html.twig:41 ../templates/default/activities.html.twig:73
 msgid "Creation date"
-msgstr ""
+msgstr "Skapandedatum"
 
 #: ../templates/default/activities.html.twig:41 ../templates/default/activities.html.twig:75
 #: ../templates/default/activity.html.twig:19
@@ -456,25 +459,25 @@ msgstr ""
 #: ../templates/default/activities.html.twig:86 ../templates/default/events.html.twig:126
 #, php-format
 msgid "%1$s: edit information"
-msgstr ""
+msgstr "%1$s: redigera uppgifter"
 
 #: ../templates/default/activities.html.twig:91 ../templates/default/events.html.twig:139
 #, php-format
 msgid "%1$s: remove from database"
-msgstr ""
+msgstr "%1$s: ta bort från databasen"
 
 #: ../templates/default/activities.html.twig:113
 msgid "No activity has been found"
-msgstr ""
+msgstr "Ingen aktivitet hittades"
 
 #: ../templates/default/activity.html.twig:14 ../templates/default/event.html.twig:14
 msgid "General information"
-msgstr ""
+msgstr "Allmän information"
 
 #: ../templates/default/activity.html.twig:32 ../templates/default/booking.html.twig:69
 #: ../templates/default/event.html.twig:49
 msgid "Comment"
-msgstr ""
+msgstr "Kommentar"
 
 #: ../templates/default/booking.html.twig:14
 msgid "Booking information"
@@ -495,13 +498,13 @@ msgstr ""
 
 #: ../templates/default/booking.html.twig:103
 msgid "Financial information"
-msgstr ""
+msgstr "Ekonomiska uppgifter"
 
 #: ../templates/default/booking.html.twig:108 ../templates/default/bookings.html.twig:53
 #: ../templates/default/bookings.html.twig:120 ../templates/default/bookings.html.twig:182
 #: ../templates/default/bookings.html.twig:183 ../templates/default/bookings.html.twig:186
 msgid "Paid"
-msgstr ""
+msgstr "Betald"
 
 #: ../templates/default/bookings.html.twig:237
 msgid "No booking selected"
@@ -554,13 +557,13 @@ msgstr ""
 
 #: ../templates/default/bookings.html.twig:92
 msgid "All payment types"
-msgstr ""
+msgstr "Alla betalningstyper"
 
 #: ../templates/default/bookings.html.twig:98
 #: ../templates/default/event.html.twig:154 ../templates/default/events.html.twig:41
 #: ../templates/default/events.html.twig:79
 msgid "Group"
-msgstr ""
+msgstr "Grupp"
 
 #: ../templates/default/bookings.html.twig:110
 msgid "Paid bookings:"
@@ -569,7 +572,7 @@ msgstr ""
 #: ../templates/default/bookings.html.twig:126 ../templates/default/bookings.html.twig:182
 #: ../templates/default/bookings.html.twig:183 ../templates/default/bookings.html.twig:188
 msgid "Not paid"
-msgstr ""
+msgstr "Obetald"
 
 #: ../templates/default/bookings.html.twig:151
 #, php-format
@@ -582,7 +585,7 @@ msgstr ""
 
 #: ../templates/default/bookings.html.twig:211
 msgid "Remove from database"
-msgstr ""
+msgstr "Ta bort från databasen"
 
 #: ../templates/default/bookings.html.twig:231
 msgid "No booking has been found"
@@ -640,7 +643,7 @@ msgstr ""
 
 #: ../templates/default/calendar.html.twig:89
 msgid "Download"
-msgstr ""
+msgstr "Hämta"
 
 #: ../templates/default/calendar.html.twig:106
 msgid "Daily list"
