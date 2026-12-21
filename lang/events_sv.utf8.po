@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-11-12 00:28+0100\n"
-"PO-Revision-Date: 2026-12-21 09:59+0000\n"
+"PO-Revision-Date: 2026-12-21 21:58+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/galette/events-"
@@ -218,7 +218,7 @@ msgstr "Evenemang"
 #: ../templates/default/booking.html.twig:33 ../templates/default/booking.html.twig:39
 #: ../templates/default/bookings.html.twig:53 ../templates/default/bookings.html.twig:81
 msgid "Event"
-msgstr "Evenemang"
+msgstr "Händelse"
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:599
 msgid "Activity has been attached to event."
