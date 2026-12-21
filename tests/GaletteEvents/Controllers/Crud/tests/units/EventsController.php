@@ -1051,7 +1051,8 @@ class EventsController extends GaletteRoutingTestCase
         $this->assertStringNotContainsString('id="event_management"', $this->getEventPage($closed));
         $this->login->logout();
 
-        //visitors are sent to the login page
+        //visitors are sent to the login page; language of the last member remains after logout
+        $this->i18n->changeLanguage('en_US');
         $this->expectLogin(
             $this->app->handle($this->createRequest('events_event_show', ['id' => (string)$closed]))
         );
