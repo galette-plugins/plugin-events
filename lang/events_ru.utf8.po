@@ -8,13 +8,14 @@
 # MrSliv69 <mrsliv6969@gmail.com>, 2025, 2026.
 # Johan Cwiklinski <trasher@x-tnd.be>, 2026.
 # vanapro1 <law820314@gmail.com>, 2026.
+# Dmitry Barandov <nebiurg@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-11-12 00:28+0100\n"
-"PO-Revision-Date: 2026-09-03 10:59+0000\n"
-"Last-Translator: Johan Cwiklinski <trasher@x-tnd.be>\n"
+"PO-Revision-Date: 2026-12-21 21:58+0000\n"
+"Last-Translator: Dmitry Barandov <nebiurg@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/galette/events-"
 "plugin/ru/>\n"
 "Language: ru\n"
@@ -23,7 +24,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.9\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: ../lib/GaletteEvents/Activity.php:86 ../lib/GaletteEvents/Event.php:168
 msgid "Name is mandatory"
@@ -530,7 +531,7 @@ msgstr "Финансовая информация"
 #: ../templates/default/bookings.html.twig:183
 #: ../templates/default/bookings.html.twig:186
 msgid "Paid"
-msgstr "Оплачивается"
+msgstr "Оплачено"
 
 #: ../templates/default/bookings.html.twig:237
 msgid "No booking selected"
