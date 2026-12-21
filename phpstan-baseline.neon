@@ -133,7 +133,7 @@ parameters:
 			path: lib/GaletteEvents/Repository/Events.php
 
 		-
-			message: '#^Cognitive complexity for "GaletteEvents\\Repository\\Events\:\:getList\(\)" is 37, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteEvents\\Repository\\Events\:\:getList\(\)" is 36, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteEvents/Repository/Events.php

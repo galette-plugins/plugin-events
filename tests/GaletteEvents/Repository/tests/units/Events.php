@@ -161,7 +161,7 @@ class Events extends GaletteTestCase
         $this->insertEvent('public');
         $this->insertEvent('public closed', ['is_open' => false]);
         //bookings are closed, but event is shown in calendar
-        $this->insertEvent('public late', ['booking_deadline' => date('Y-m-d', strtotime('-1 day'))]);
+        $this->insertEvent('public late', ['booking_deadline' => date('Y-m-d', time() - 86400)]);
         $this->insertBooking($this->insertEvent('public past', $past), $member_one->id);
         $this->insertEvent(
             'public far',
