@@ -382,16 +382,12 @@ class Booking implements AccessSubjectInterface
      *
      * Two members may book the last place at the same time: the second one waits here for
      * the first booking to be stored. Bookings are read with a lock, to get their current state
-     * and not the one from the beginning of the transaction.
+     * and not the one from the beginning of the transaction, nor the one the booking was loaded with.
      *
      * @throws FullEventException
      */
     private function lockPlaces(): void
     {
-        if (!$this->takesPlaces()) {
-            return;
-        }
-
         $event = $this->zdb->qb()
             ->select('capacity')
             ->from(PREFIX_DB . EVENTS_PREFIX . Event::TABLE)
@@ -403,20 +399,22 @@ class Booking implements AccessSubjectInterface
             return;
         }
 
-        $others = $this->zdb->qb()
-            ->select('number_people')
+        $places = $this->zdb->qb()
+            ->select(self::PK, 'number_people')
             ->from(PREFIX_DB . EVENTS_PREFIX . self::TABLE)
             ->where(Event::PK . ' = :event')
-            ->andWhere(self::PK . ' <> :booking')
             ->setParameter('event', $this->event)
-            ->setParameter('booking', $this->id ?? 0)
             ->forUpdate()
-            ->fetchFirstColumn();
+            ->fetchAllKeyValue();
+        $places = array_map(fn(mixed $people): int => (int)($people ?? 1), $places);
+        //places the booking currently takes on the event, that may have changed since it has been loaded
+        $stored = $this->id !== null ? ($places[$this->id] ?? 0) : 0;
+        if ($this->number_people <= $stored) {
+            return;
+        }
+
         //places already booked can be kept, even if capacity is exceeded
-        $left = max(
-            $this->stored_places[(int)$this->event] ?? 0,
-            (int)$event['capacity'] - array_sum(array_map(fn(mixed $people): int => (int)($people ?? 1), $others))
-        );
+        $left = max($stored, (int)$event['capacity'] - (array_sum($places) - $stored));
         if ($this->number_people > $left) {
             throw new FullEventException($this->getFullMessage($left));
         }

@@ -123,6 +123,7 @@ class Events extends AbstractRepository
                         [
                             new Predicate\Operator('e.is_open', '=', 1),
                             new Predicate\Operator('e.begin_date', '>=', date('Y-m-d')),
+                            $this->getDeadlinePredicate(date('Y-m-d')),
                             $visible
                         ]
                     )];
@@ -132,8 +133,6 @@ class Events extends AbstractRepository
                             $set[] = new Predicate\In('e.' . Group::PK, $managed);
                         }
                         $set[] = $booked;
-                    } else {
-                        $select->where($this->getDeadlinePredicate(date('Y-m-d')));
                     }
                 }
 

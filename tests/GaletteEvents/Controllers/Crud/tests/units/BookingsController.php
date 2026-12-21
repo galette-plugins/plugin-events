@@ -1333,4 +1333,39 @@ class BookingsController extends GaletteRoutingTestCase
         $this->assertSame(1, $this->countBookings($event));
         $this->assertSame([], $this->container->make(Bookings::class)->getMemberBookings($member_one->id));
     }
+
+    /**
+     * Places a booking takes are read again when it is stored, not taken from when it has been loaded
+     */
+    public function testPlacesReleasedMeanwhile(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $event = $this->insertEvent('Event', ['capacity' => 4]);
+        $id = $this->insertBooking($event, $member_one->id, ['number_people' => 4]);
+        $this->logMember($this->dataAdherentOne());
+
+        $booking = $this->container->make(Booking::class, ['args' => $id]);
+        //places released, and taken by another member, after the booking has been loaded
+        $update = $this->zdb->update(EVENTS_PREFIX . Booking::TABLE);
+        $update->set(['number_people' => 1])->where([Booking::PK => $id]);
+        $this->zdb->execute($update);
+        $this->insertBooking($event, $member_two->id, ['number_people' => 3]);
+
+        try {
+            $booking->store();
+            $this->fail('Booking should not be stored');
+        } catch (\GaletteEvents\FullEventException $e) {
+            $this->assertSame('There is only 1 place left on this event.', $e->getMessage());
+        }
+        $this->assertSame(1, (int)$this->getBookingRow($id)['number_people']);
+
+        //unchanged places are kept, even if capacity is exceeded
+        $update = $this->zdb->update(EVENTS_PREFIX . \GaletteEvents\Event::TABLE);
+        $update->set(['capacity' => 2])->where([\GaletteEvents\Event::PK => $event]);
+        $this->zdb->execute($update);
+        $booking = $this->container->make(Booking::class, ['args' => $id]);
+        $booking->store();
+        $this->assertSame(1, (int)$this->getBookingRow($id)['number_people']);
+    }
 }
