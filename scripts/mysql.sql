@@ -29,6 +29,8 @@ CREATE TABLE galette_events_events (
   summary varchar(255) default NULL,
   comment text,
   color varchar(7),
+  capacity int unsigned default NULL,
+  booking_deadline date default NULL,
   PRIMARY KEY (id_event),
   CONSTRAINT galette_events_events_id_group_fkey FOREIGN KEY (id_group)
     REFERENCES galette_groups (id_group) ON DELETE RESTRICT ON UPDATE CASCADE

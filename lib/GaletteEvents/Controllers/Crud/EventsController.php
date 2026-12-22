@@ -605,6 +605,7 @@ class EventsController extends AbstractController
                 'page_title'    => $event->getName(),
                 'event'         => $event,
                 'booking'       => $this->login->id ? $bookings->getMemberBooking($event, $this->login->id) : null,
+                'places_left'   => $event->getPlacesLeft(),
                 'can_book'      => $this->factory->make(Booking::class)->canBook($event),
                 'summary'       => $this->accessControl->can('events:bookings', $event) ? $bookings->getSummary() : null,
             ]

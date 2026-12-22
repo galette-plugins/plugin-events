@@ -160,6 +160,8 @@ class Events extends GaletteTestCase
 
         $this->insertEvent('public');
         $this->insertEvent('public closed', ['is_open' => false]);
+        //bookings are closed, but event is shown in calendar
+        $this->insertEvent('public late', ['booking_deadline' => date('Y-m-d', time() - 86400)]);
         $this->insertBooking($this->insertEvent('public past', $past), $member_one->id);
         $this->insertEvent(
             'public far',
@@ -173,7 +175,7 @@ class Events extends GaletteTestCase
         $this->logMember($this->dataAdherentOne());
         $this->assertSame(['own group', 'public', 'public far', 'public past'], $this->getListed());
         $this->assertSame(['own group', 'public', 'public far'], $this->getListed(bookable: true));
-        $this->assertSame(['own group', 'public', 'public closed', 'public past'], $this->getCalendar());
+        $this->assertSame(['own group', 'public', 'public closed', 'public late', 'public past'], $this->getCalendar());
         $this->login->logout();
 
         //member two manages a group, and belongs to another one
@@ -184,7 +186,7 @@ class Events extends GaletteTestCase
         );
         $this->assertSame(['managed', 'other group', 'public', 'public far'], $this->getListed(bookable: true));
         $this->assertSame(
-            ['managed', 'managed past closed', 'other group', 'public', 'public closed', 'public past'],
+            ['managed', 'managed past closed', 'other group', 'public', 'public closed', 'public late', 'public past'],
             $this->getCalendar()
         );
         $this->login->logout();
@@ -192,7 +194,7 @@ class Events extends GaletteTestCase
         $this->logSuperAdmin();
         $all = [
             'managed', 'managed past closed', 'other group', 'own group',
-            'public', 'public closed', 'public far', 'public past'
+            'public', 'public closed', 'public far', 'public late', 'public past'
         ];
         $this->assertSame($all, $this->getListed());
         $this->assertSame($all, $this->getListed(bookable: true));

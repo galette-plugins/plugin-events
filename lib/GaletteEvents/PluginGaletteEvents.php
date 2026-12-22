@@ -347,7 +347,8 @@ class PluginGaletteEvents extends GalettePlugin implements
      * Version of tables installed before plugins versions were recorded
      *
      * Since 1.1, amounts are no longer floating point numbers on PostgreSQL,
-     * and foreign keys are named on MySQL. Since 1.2, events have times.
+     * and foreign keys are named on MySQL. Since 1.2, events have times;
+     * since 1.3, they have a capacity.
      */
     public function getLegacyDbVersion(): ?float
     {
@@ -371,6 +372,10 @@ class PluginGaletteEvents extends GalettePlugin implements
             }
         }
 
-        return in_array('begin_time', $metadata->getColumnNames($table), strict: true) ? null : 1.1;
+        $columns = $metadata->getColumnNames($table);
+        if (!in_array('begin_time', $columns, strict: true)) {
+            return 1.1;
+        }
+        return in_array('capacity', $columns, strict: true) ? null : 1.2;
     }
 }

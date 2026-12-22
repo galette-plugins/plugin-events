@@ -785,7 +785,6 @@ class BookingsController extends AbstractController
         }
 
         $success_detected = [];
-        $warning_detected = [];
         $error_detected = [];
         $goto_list = true;
 
@@ -805,10 +804,11 @@ class BookingsController extends AbstractController
             );
         }
 
+        $warning_detected = $this->getCapacityWarnings($booking, $success_detected);
         if (!isset($post['save'])) {
             $error_detected = [];
             $goto_list = false;
-            $warning_detected[] = _T('Do not forget to store the booking', 'events');
+            $warning_detected = [_T('Do not forget to store the booking', 'events')];
         }
 
         if (count($error_detected) == 0 && $goto_list) {
@@ -895,4 +895,20 @@ class BookingsController extends AbstractController
 
     // /CRUD - Delete
     // /CRUD
+
+    /**
+     * Warn those who manage bookings when the stored one exceeds the capacity of its event
+     *
+     * @param Booking      $booking   Booking
+     * @param list<string> $successes Success messages, none if booking has not been stored
+     *
+     * @return list<string>
+     */
+    private function getCapacityWarnings(Booking $booking, array $successes): array
+    {
+        if ($successes === [] || $booking->getEvent()?->isOverbooked() !== true) {
+            return [];
+        }
+        return [_T("There are more attendees than the event allows.", "events")];
+    }
 }
