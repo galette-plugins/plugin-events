@@ -129,7 +129,7 @@ class Booking implements AccessSubjectInterface
         } else {
             $event_changed = $this->getId() === null || $this->getEventId() !== (int)$values['event'];
             try {
-                $event = $this->factory->make(Event::class, ['args' => (int)$values['event']]);
+                $event = $this->loadChosenEvent((int)$values['event'], $event_changed);
             } catch (NotFoundException) {
                 $event = null;
             }
@@ -208,13 +208,9 @@ class Booking implements AccessSubjectInterface
             $this->comment = $values['comment'];
         }
 
-        if (!isset($values['booking_date']) || empty($values['booking_date'])) {
-            $this->errors[] = _T('Booking date is mandatory!', 'events');
-        } else {
-            $date = $this->parseDate((string)$values['booking_date'], __('booking date', 'events'));
-            if ($date !== null) {
-                $this->date = $date;
-            }
+        //members do not choose the date of their bookings
+        if ($scope !== []) {
+            $this->checkDate((string)($values['booking_date'] ?? ''));
         }
 
         if (count($this->errors) == 0) {
@@ -255,6 +251,26 @@ class Booking implements AccessSubjectInterface
             );
             return true;
         }
+    }
+
+    /**
+     * Load the posted event
+     *
+     * One that current logged-in user cannot see is as a missing one: nothing about it is
+     * to be displayed in the form.
+     *
+     * @param int  $id      Event ID
+     * @param bool $changed Is it another event than the current one?
+     *
+     * @throws NotFoundException
+     */
+    private function loadChosenEvent(int $id, bool $changed): Event
+    {
+        $event = $this->factory->make(Event::class, ['args' => $id]);
+        if ($changed && !$event->canShow($this->login)) {
+            throw new NotFoundException(sprintf('Event #%1$s is not visible', $id));
+        }
+        return $event;
     }
 
     /**
@@ -310,6 +326,23 @@ class Booking implements AccessSubjectInterface
             _T("Booking updated", "events")
         );
         return true;
+    }
+
+    /**
+     * Check booking date
+     *
+     * @param string $value Posted date
+     */
+    private function checkDate(string $value): void
+    {
+        if ($value === '') {
+            $this->errors[] = _T('Booking date is mandatory!', 'events');
+            return;
+        }
+        $date = $this->parseDate($value, __('booking date', 'events'));
+        if ($date !== null) {
+            $this->date = $date;
+        }
     }
 
     /**
@@ -749,7 +782,55 @@ class Booking implements AccessSubjectInterface
      */
     public function canEdit(Login $login): bool
     {
-        return $this->isGranted('events:bookings', $login);
+        if (!$this->isGranted('events:bookings', $login)) {
+            return false;
+        }
+        //granted as the owner only: booking can still be changed
+        return $this->accessControl->can(
+            permission: 'events:bookings',
+            subject: $this->getEvent(),
+            login: $login
+        ) || $this->isChangeable();
+    }
+
+    /**
+     * Can login cancel the booking: members cancel their own ones, as long as they can change them
+     *
+     * @param Login $login Login instance
+     */
+    public function canCancel(Login $login): bool
+    {
+        return $this->id !== null
+            && $login->id !== null
+            && $this->member === $login->id
+            && $this->isChangeable();
+    }
+
+    /**
+     * Can a member change or cancel the booking: event is open, and booking has not been paid
+     */
+    private function isChangeable(): bool
+    {
+        return !$this->paid && $this->getEvent()?->isOpen() === true;
+    }
+
+    /**
+     * Cancel the booking, unless it has been paid, or given to another member, in the meantime
+     *
+     * @return bool False when booking has not been cancelled
+     */
+    public function cancel(): bool
+    {
+        $delete = $this->zdb->delete($this->getTableName());
+        $delete->where([self::PK => $this->id, Adherent::PK => $this->member, 'is_paid' => 0]);
+        if ($this->zdb->execute($delete)->count() === 0) {
+            return false;
+        }
+        $this->history->add(
+            _T("Booking cancelled", "events"),
+            $this->getMember()->sfullname . ' - ' . $this->getEvent()?->getName()
+        );
+        return true;
     }
 
     /**

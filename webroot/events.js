@@ -147,10 +147,55 @@ var _eventsPublicDetails = function() {
     });
 };
 
-/* Booking form: choosing another event reloads the form with its activities */
+/* Booking form: choosing another event loads its activities, the rest of the form is left as is */
 var _eventsBookingEvent = function() {
+    var $activities = $('#booking_activities');
+    if (!$activities.length) {
+        return;
+    }
+    var request = 0;
+    //whole form is reloaded instead, as without script
+    var reload = function($event) {
+        $event.closest('form')[0].submit();
+    };
     $('#modifform #event').on('change', function() {
-        $(this).closest('form').trigger('submit');
+        var $event = $(this);
+        var id = parseInt($event.val(), 10);
+        //answers may come in another order
+        var current = ++request;
+        //activities on screen are not the ones of the chosen event until they are loaded
+        var $save = $event.closest('form').find('[name="save"]');
+        $save.prop('disabled', id > 0);
+        if (!(id > 0)) {
+            $activities.empty();
+            return;
+        }
+        var checked = $activities.find('input:checked').map(function() {
+            return this.value;
+        }).get();
+        $activities.attr('aria-busy', 'true');
+        $.get($activities.data('url').replace(/0$/, id))
+            .done(function(html) {
+                if (current !== request) {
+                    return;
+                }
+                if (/<html[\s>]/i.test(html)) {
+                    //session has expired: answer is the login page
+                    reload($event);
+                    return;
+                }
+                $activities.html(html).removeAttr('aria-busy');
+                $save.prop('disabled', false);
+                //activities both events have stay checked
+                $activities.find('input[type="checkbox"]:enabled').each(function() {
+                    this.checked = this.checked || checked.indexOf(this.value) !== -1;
+                });
+            })
+            .fail(function() {
+                if (current === request) {
+                    reload($event);
+                }
+            });
     });
 };
 

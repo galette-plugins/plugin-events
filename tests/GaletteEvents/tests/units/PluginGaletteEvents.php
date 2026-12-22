@@ -106,6 +106,24 @@ class PluginGaletteEvents extends GaletteTestCase
     }
 
     /**
+     * Members get their bookings from their dashboard
+     */
+    public function testMyDashboards(): void
+    {
+        $this->getMemberOne();
+        $this->logMember($this->dataAdherentOne());
+        $this->assertSame(
+            [['name' => 'events_my_bookings']],
+            array_map(fn($item) => $item['route'], $this->getPlugin()->getMyDashboards())
+        );
+        $this->login->logout();
+
+        //super administrator is not a member
+        $this->logSuperAdmin();
+        $this->assertSame([], $this->getPlugin()->getMyDashboards());
+    }
+
+    /**
      * Dashboards and actions
      */
     public function testDashboardsAndActions(): void

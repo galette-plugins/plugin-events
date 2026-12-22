@@ -41,10 +41,16 @@
             {% endif %}
                     <div class="item">{{ booking.isPaid() ? _T("Paid", "events") : _T("Not paid", "events") }}</div>
                 </div>
-            {% if can('events:bookings', booking) %}
+            {% if booking.canEdit(login) %}
                 <a href="{{ url_for("events_booking_edit", {"id": booking.getId()}) }}" class="ui labeled icon button">
                     <i class="edit icon" aria-hidden="true"></i>
                     {{ _T("Edit my booking", "events") }}
+                </a>
+            {% endif %}
+            {% if booking.canCancel(login) %}
+                <a href="{{ url_for("events_cancel_booking", {"id": booking.getId()}) }}" class="ui labeled icon button">
+                    <i class="calendar times red icon" aria-hidden="true"></i>
+                    {{ _T("Cancel my booking", "events") }}
                 </a>
             {% endif %}
         {% elseif can_book %}

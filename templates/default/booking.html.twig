@@ -14,12 +14,19 @@
                 {{ _T("Booking information", "events") }}
             </div>
             <div class="active content">
+                {% if can('events:bookings') %}
                 {% include "components/forms/date.html.twig" with {
                     id: 'booking_date',
                     value: booking.getDate()|date(_T("Y-m-d")),
                     label: _T("Booking date", "events"),
                     required: true
                 } %}
+                {% else %}
+                <div class="inline field">
+                    <label>{{ _T("Booking date", "events") }}</label>
+                    <span id="booking_date">{{ booking.getDate()|date(_T("Y-m-d")) }}</span>
+                </div>
+                {% endif %}
 
                 {% if permission_scope('events:bookings') == 'all' or not booking.getId() %}
                     {% set event_list_values = {(-1): _T("Select an event", "events")} %}
@@ -34,6 +41,9 @@
                         label: _T("Event", "events"),
                         required: true
                     } %}
+                    <noscript>
+                        <button type="submit" name="reload" class="ui button" formnovalidate="formnovalidate">{{ _T("Show activities", "events") }}</button>
+                    </noscript>
                 {% else %}
                 <div class="inline field">
                     <label class="required">{{ _T("Event", "events") }}</label>
@@ -78,21 +88,9 @@
                 {{ _T("Activities", "events") }}
             </div>
             <div class="active content">
-                {% if booking.getEvent() %}
-                {% for aid, item in booking.getEvent().getActivities() %}
-                    {% include "components/forms/checkbox.html.twig" with {
-                        id: 'activity_' ~ aid,
-                        name: 'activities[]',
-                        value: aid,
-                        label: item.activity.getName(),
-                        checked: booking.has(aid),
-                        disabled: booking.getEventId() and not booking.getEvent().hasActivity(aid),
-                        required: booking.getEventId() and booking.getEvent().isActivityRequired(aid)
-                    } %}
-                {% else %}
-                    <p>{{ _T("No activity for selected event", "events") }}</p>
-                {% endfor %}
-                {% endif %}
+                <div id="booking_activities" aria-live="polite" data-url="{{ url_for("ajax-events_booking_activities", {"id": 0}) }}">
+                    {% include "@PluginGaletteEvents/booking_activities.html.twig" with {booking: booking} only %}
+                </div>
             </div>
         </div>
 

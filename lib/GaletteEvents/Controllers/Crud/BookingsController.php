@@ -334,6 +334,174 @@ class BookingsController extends AbstractController
     }
 
     /**
+     * Bookings of current logged-in member
+     */
+    #[Route(
+        name: 'events_my_bookings',
+        pattern: '/bookings/mine'
+    )]
+    public function myBookings(Request $request, Response $response): Response
+    {
+        $this->view->render(
+            $response,
+            $this->getTemplate('my_bookings'),
+            [
+                'page_title'    => _T("My bookings", "events"),
+                'bookings_list' => $this->login->id === null
+                    ? []
+                    : $this->factory->make(Bookings::class)->getMemberBookings($this->login->id)
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Cancellation confirmation page, for the member who has booked
+     *
+     * @param int $id Booking ID
+     */
+    #[Route(
+        name: 'events_cancel_booking',
+        pattern: '/booking/cancel/{id:\d+}'
+    )]
+    public function confirmCancel(Request $request, Response $response, int $id): Response
+    {
+        $booking = $this->getCancellable($id);
+        if ($booking === null) {
+            return $this->redirectNotCancellable($response, $id);
+        }
+
+        $this->view->render(
+            $response,
+            'modals/confirm_removal.html.twig',
+            [
+                'mode'          => $request->getHeaderLine('X-Requested-With') === 'XMLHttpRequest' ? 'ajax' : '',
+                'page_title'    => sprintf(
+                    //TRANS: %1$s is the event name
+                    _T('Cancel my booking on %1$s', 'events'),
+                    $booking->getEvent()?->getName()
+                ),
+                'form_url'      => $this->routeparser->urlFor('events_do_cancel_booking', ['id' => (string)$id]),
+                'cancel_uri'    => $this->routeparser->urlFor('events_my_bookings'),
+                'approve_text'  => _T("Cancel my booking", "events"),
+                'data'          => ['id' => $id]
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Cancel a booking, for the member who has booked
+     *
+     * @param int $id Booking ID
+     */
+    #[Route(
+        name: 'events_do_cancel_booking',
+        pattern: '/booking/cancel/{id:\d+}',
+        methods: 'POST'
+    )]
+    public function cancel(Request $request, Response $response, int $id): Response
+    {
+        $booking = $this->getCancellable($id);
+        if ($booking === null || !$booking->cancel()) {
+            return $this->redirectNotCancellable($response, $id);
+        }
+
+        return $this->redirect(
+            response: $response,
+            redirect_url: $this->routeparser->urlFor('events_my_bookings'),
+            successes: [_T("Your booking has been cancelled.", "events")]
+        );
+    }
+
+    /**
+     * Get a booking current logged-in member can cancel
+     *
+     * @param int $id Booking ID
+     */
+    private function getCancellable(int $id): ?Booking
+    {
+        try {
+            $booking = $this->factory->make(Booking::class, ['args' => $id]);
+        } catch (NotFoundException) {
+            return null;
+        }
+        return $booking->canCancel($this->login) ? $booking : null;
+    }
+
+    /**
+     * Redirect when a booking cannot be cancelled
+     *
+     * Same answer for a missing booking, not to disclose the ones of other members.
+     *
+     * @param int $id Booking ID
+     */
+    private function redirectNotCancellable(Response $response, int $id): Response
+    {
+        Analog::log(
+            'Member ' . $this->login->login . ' cannot cancel booking #' . $id . '.',
+            Analog::INFO
+        );
+        return $this->redirectWithErrors(
+            response: $response,
+            errors: [_T("This booking cannot be cancelled: it is not yours, it has been paid, or event is closed.", "events")],
+            redirect_url: $this->routeparser->urlFor('events_my_bookings')
+        );
+    }
+
+    /**
+     * Get an event current logged-in user can see
+     *
+     * Same answer for a missing event, not to disclose the others exist.
+     *
+     * @param int $id Event ID
+     */
+    private function getVisibleEvent(int $id): ?Event
+    {
+        try {
+            $event = $this->factory->make(Event::class, ['args' => $id]);
+        } catch (NotFoundException) {
+            return null;
+        }
+        return $event->canShow($this->login) ? $event : null;
+    }
+
+    /**
+     * Choose the event of a new booking, if current logged-in user can see it
+     *
+     * @param Booking $booking Booking
+     * @param int     $id      Event ID
+     */
+    private function chooseEvent(Booking $booking, int $id): void
+    {
+        $event = $this->getVisibleEvent($id);
+        if ($event !== null) {
+            $booking->useEvent($event);
+        }
+    }
+
+    /**
+     * Activities of an event, to update the booking form
+     *
+     * @param int $id Event ID
+     */
+    #[Route(
+        name: 'ajax-events_booking_activities',
+        pattern: '/ajax/booking/activities/{id:\d+}'
+    )]
+    public function activities(Request $request, Response $response, int $id): Response
+    {
+        $event = $this->getVisibleEvent($id);
+        if ($event === null) {
+            return $response->withStatus(404);
+        }
+
+        $booking = $this->factory->make(Booking::class)->useEvent($event);
+        $this->view->render($response, $this->getTemplate('booking_activities'), ['booking' => $booking]);
+        return $response;
+    }
+
+    /**
      * Payment page of selected bookings
      */
     #[Route(
@@ -525,7 +693,7 @@ class BookingsController extends AbstractController
         $books_others = $this->accessControl->can('events:bookings');
         if ($action === 'add') {
             if (isset($get['event'])) {
-                $booking->setEvent((int)$get['event']);
+                $this->chooseEvent($booking, (int)$get['event']);
             }
             if ($id_adh !== null && $books_others) {
                 $booking->setMember($id_adh);

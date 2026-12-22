@@ -136,6 +136,32 @@ class Bookings extends AbstractRepository
     }
 
     /**
+     * Get all the bookings of a member, last events first
+     *
+     * @param int $member Member ID
+     *
+     * @return array<Booking>
+     */
+    public function getMemberBookings(int $member): array
+    {
+        $select = $this->zdb->select(EVENTS_PREFIX . Booking::TABLE, 'b');
+        $select->join(
+            ['e' => PREFIX_DB . EVENTS_PREFIX . Event::TABLE],
+            'b.' . Event::PK . '= e.' . Event::PK,
+            []
+        );
+        $select->where(['b.' . Adherent::PK => $member]);
+        $select->order(['e.begin_date DESC', 'b.' . Booking::PK . ' DESC']);
+
+        $bookings = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $bookings[] = $this->factory->make(Booking::class, ['args' => $row]);
+        }
+        $this->loadEvents($bookings);
+        return $bookings;
+    }
+
+    /**
      * Get figures of filtered bookings
      *
      * @return array{bookings: int, people: int, paid: int, amount: float, received: float}
