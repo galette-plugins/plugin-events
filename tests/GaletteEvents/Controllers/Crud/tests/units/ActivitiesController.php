@@ -183,4 +183,44 @@ class ActivitiesController extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => ['No activity #' . $id . '.']]);
         $this->expectNoLogEntry();
     }
+
+    /**
+     * Add an activity to an event, from activities list
+     */
+    public function testAttach(): void
+    {
+        $this->logSuperAdmin();
+        $dinner = $this->insertActivity('Dinner');
+        $lodging = $this->insertActivity('Lodging');
+        $event = $this->insertEvent('Event');
+        $linked = $this->insertEvent('Linked event');
+        $past = $this->insertEvent('Past event', ['begin_date' => '2020-01-01', 'end_date' => '2020-01-01']);
+        $this->linkActivity($linked, $dinner);
+        $this->linkActivity($event, $lodging);
+
+        $test_response = $this->app->handle($this->createRequest('events_activity_attach', ['id' => (string)$dinner]));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertMatchesRegularExpression('/<option[^>]* value="' . $event . '"/', $body);
+        //no event is chosen by default
+        $this->assertMatchesRegularExpression('/<option[^>]* value=""[^>]*>\s*Select an event/', $body);
+        $this->assertStringNotContainsString('Linked event', $body);
+        $this->assertStringNotContainsString('Past event', $body);
+
+        $post = fn(int $activity, int $event) => $this->app->handle(
+            $this->createRequest('events_do_activity_attach', ['id' => (string)$activity], 'POST')
+                ->withParsedBody(['event' => (string)$event, 'required' => '1'])
+        );
+        foreach ([$linked, $past, $past + 100] as $refused) {
+            $post($dinner, $refused);
+            $this->expectFlashData(['error_detected' => ['Please choose an event from the list.']]);
+        }
+        $post($dinner + $lodging, $event);
+        $this->expectFlashData(['error_detected' => ['This activity does not exist, or is not active.']]);
+
+        $post($dinner, $event);
+        $this->expectFlashData(['success_detected' => ['Activity has been attached to event.']]);
+        $this->assertEquals([$lodging => Activity::YES, $dinner => Activity::REQUIRED], $this->getEventActivities($event));
+        $this->expectNoLogEntry();
+    }
 }

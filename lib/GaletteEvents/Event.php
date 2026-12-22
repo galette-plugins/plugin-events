@@ -202,15 +202,10 @@ class Event implements AccessSubjectInterface
             }
         }
 
-        if (empty($values['town'])) {
-            $this->errors[] = _T('Town is mandatory', 'events');
-        } else {
-            $this->town = $values['town'];
-        }
-
         $otherfields = [
             'address',
             'zip',
+            'town',
             'country',
             'comment',
             'color'
@@ -436,6 +431,36 @@ class Event implements AccessSubjectInterface
 
             $this->storeActivities();
         });
+    }
+
+    /**
+     * Turn the event into a new one, with the same information and activities, but without bookings
+     */
+    public function duplicate(): self
+    {
+        $this->id = null;
+        $this->creation_date = null;
+        //deactivated activities cannot be attached to a new event
+        $this->activities = array_filter(
+            $this->activities,
+            fn(array $entry): bool => $entry['activity']->isActive()
+        );
+        return $this;
+    }
+
+    /**
+     * Attach an activity to the event; it has to be stored
+     *
+     * @param Activity $activity Activity
+     * @param int      $status   One of Activity::NO, Activity::YES or Activity::REQUIRED
+     */
+    public function attachActivity(Activity $activity, int $status = Activity::YES): self
+    {
+        $this->activities[(int)$activity->getId()] = [
+            'activity'  => $activity,
+            'status'    => $status
+        ];
+        return $this;
     }
 
     /**

@@ -6,9 +6,9 @@
 
 /* Event form: activities are attached or detached once one has been chosen */
 var _eventsActivities = function() {
-    $('#add_activity, #remove_activity').on('click', function(e) {
+    $('#add_activity, #remove_activity, #create_activity').on('click', function(e) {
         var $button = $(this);
-        if ($('#' + $button.attr('aria-controls')).val() !== '') {
+        if ($.trim($('#' + $button.attr('aria-controls')).val()) !== '') {
             return;
         }
         e.preventDefault();
@@ -21,6 +21,13 @@ var _eventsActivities = function() {
                 class: 'icon labeled cancel'
             }]
         }).modal('show');
+    });
+    //enter key creates the activity that has been typed
+    $('#new_activity').on('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            $('#create_activity').trigger('click');
+        }
     });
 };
 

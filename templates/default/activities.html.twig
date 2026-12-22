@@ -93,6 +93,14 @@
                         'icon': 'edit'
                     },
                     {
+                        'label': _T("%1$s: add to an event", "events")|replace({"%1$s": activity.getName()}),
+                        'route': {
+                        'name': 'events_activity_attach',
+                            'args': {'id': aid}
+                        },
+                        'icon': 'calendar plus grey'
+                    },
+                    {
                         'label': _T("%1$s: remove from database", "events")|replace({"%1$s": activity.getName()}),
                         'route': {
                         'name': 'events_remove_activity',

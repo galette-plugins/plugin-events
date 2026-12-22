@@ -54,17 +54,42 @@ test.describe('Events', () => {
       id = await rowId(row, '/event/edit/');
     });
 
-    test('A missing town is refused', async ({ loggedInAs }) => {
+    test('A missing name is refused, town is optional', async ({ loggedInAs }) => {
       const page = await loggedInAs('admin');
       await page.goto('/plugins/events/event/add');
 
-      await page.locator('#name').fill(uniqueName('Sans ville'));
+      await expect(page.locator('#town')).not.toHaveAttribute('required');
       //the field is required in the browser: go past it to check the server
-      await page.locator('#town').evaluate(input => input.removeAttribute('required'));
+      await page.locator('#name').evaluate(input => input.removeAttribute('required'));
       await page.locator('button[name="save"]').click();
 
       await page.waitForURL(/\/plugins\/events\/event\/add$/);
       await FlashMessageHelper.expectError(page);
+    });
+
+    test('Enter key stores the event', async ({ loggedInAs }) => {
+      const page = await loggedInAs('admin');
+      await page.goto(`/plugins/events/event/edit/${id}`);
+
+      await page.locator('#town').fill('Crest');
+      await page.locator('#town').press('Enter');
+
+      await page.waitForURL(/\/plugins\/events\/events$/);
+      await FlashMessageHelper.expectSuccess(page);
+      await expect(listRow(page, name)).toContainText('Crest');
+    });
+
+    test('Enter key creates the typed activity', async ({ loggedInAs }) => {
+      const page = await loggedInAs('admin');
+      await page.goto(`/plugins/events/event/edit/${id}`);
+
+      const activity = uniqueName('Activité e2e');
+      await page.locator('#new_activity').fill(activity);
+      await page.locator('#new_activity').press('Enter');
+
+      await page.waitForURL(/\/plugins\/events\/event\/edit\/\d+$/);
+      await FlashMessageHelper.expectSuccess(page);
+      await expect(page.locator('#detach_activity option', { hasText: activity })).toHaveCount(1);
     });
 
     test('Edit the event', async ({ loggedInAs }) => {

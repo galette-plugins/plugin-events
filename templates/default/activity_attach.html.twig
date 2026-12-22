@@ -1,0 +1,45 @@
+{#
+ # This file is part of Galette Events plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2018-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends "page.html.twig" %}
+
+{% block content %}
+    {% if events|length == 0 %}
+    <div class="ui info message">
+        <p>{{ _T("There is no current or upcoming event this activity could be added to.", "events") }}</p>
+    </div>
+    {% else %}
+    <form action="{{ url_for("events_do_activity_attach", {"id": activity.getId()}) }}" method="post" class="ui form">
+        {% set event_values = {'': _T("Select an event", "events")} %}
+        {% for event in events %}
+            {% set event_values = event_values + {(event.getId()): event.getName() ~ ' (' ~ event.getPeriod() ~ ')'} %}
+        {% endfor %}
+        {% include "components/forms/select.html.twig" with {
+            id: 'event',
+            value: '',
+            values: event_values,
+            label: _T("Event", "events"),
+            required: true
+        } %}
+        {% include "components/forms/checkbox.html.twig" with {
+            id: 'required',
+            value: 1,
+            label: _T("Required", "events"),
+            checked: false
+        } %}
+        <div class="ui basic center aligned fitted segment">
+            <button type="submit" class="action ui labeled icon primary button">
+                <i class="add icon" aria-hidden="true"></i>
+                {{ _T("Add") }}
+            </button>
+            <a href="{{ url_for("events_activities") }}" class="ui labeled icon button">
+                <i class="times icon" aria-hidden="true"></i>
+                {{ _T("Cancel") }}
+            </a>
+        </div>
+    </form>
+    {% endif %}
+{% endblock %}
