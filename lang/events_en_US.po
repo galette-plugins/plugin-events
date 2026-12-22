@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-11-12 00:28+0100\n"
-"PO-Revision-Date: 2026-11-12 00:28+0100\n"
+"POT-Creation-Date: 2026-12-22 15:26+0100\n"
+"PO-Revision-Date: 2026-12-22 15:26+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: en_US\n"
@@ -17,181 +17,308 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: ../lib/GaletteEvents/Activity.php:86 ../lib/GaletteEvents/Event.php:168
+#: ../lib/GaletteEvents/Activity.php:88 ../lib/GaletteEvents/Event.php:198
 msgid "Name is mandatory"
 msgstr "Name is mandatory"
 
-#: ../lib/GaletteEvents/Activity.php:138
+#: ../lib/GaletteEvents/Activity.php:140
 msgid "Fail to add new activity."
 msgstr "Fail to add new activity."
 
-#: ../lib/GaletteEvents/Activity.php:147
+#: ../lib/GaletteEvents/Activity.php:149
 msgid "Activity added"
 msgstr "Activity added"
 
-#: ../lib/GaletteEvents/Activity.php:163
+#: ../lib/GaletteEvents/Activity.php:165
 msgid "Activity updated"
 msgstr "Activity updated"
 
-#: ../lib/GaletteEvents/Booking.php:109
+#: ../lib/GaletteEvents/Booking.php:137
 msgid "Event is mandatory"
 msgstr "Event is mandatory"
 
-#: ../lib/GaletteEvents/Booking.php:123
+#: ../lib/GaletteEvents/Booking.php:146
 msgid "This event cannot be booked."
 msgstr "This event cannot be booked."
 
-#: ../lib/GaletteEvents/Booking.php:147
-msgid "Amount must be a number."
-msgstr "Amount must be a number."
-
-#: ../lib/GaletteEvents/Booking.php:152
-msgid "Please specify amount if booking has been paid ;)"
-msgstr "Please specify amount if booking has been paid ;)"
-
-#: ../lib/GaletteEvents/Booking.php:173
+#: ../lib/GaletteEvents/Booking.php:160
 msgid "Member is mandatory"
 msgstr "Member is mandatory"
 
-#: ../lib/GaletteEvents/Booking.php:187
+#: ../lib/GaletteEvents/Booking.php:173
 msgid "You can only book other members on events of groups you manage."
 msgstr "You can only book other members on events of groups you manage."
 
-#: ../lib/GaletteEvents/Booking.php:197
+#: ../lib/GaletteEvents/Booking.php:183
 msgid "There must be at least one person"
 msgstr "There must be at least one person"
 
-#: ../lib/GaletteEvents/Booking.php:206
-msgid "Booking date is mandatory!"
-msgstr "Booking date is mandatory!"
-
-#: ../lib/GaletteEvents/Booking.php:208
-msgid "booking date"
-msgstr "booking date"
-
 #. TRANS: first replacement is member name, second is event name
-#: ../lib/GaletteEvents/Booking.php:231
+#: ../lib/GaletteEvents/Booking.php:216
 #, php-format
 msgid "A booking already exists for %1$s in %2$s"
 msgstr "A booking already exists for %1$s in %2$s"
 
+#: ../lib/GaletteEvents/Booking.php:286
+msgid "Please specify amount if booking has been paid ;)"
+msgstr "Please specify amount if booking has been paid ;)"
+
+#: ../lib/GaletteEvents/Booking.php:468 ../lib/GaletteEvents/Booking.php:690
+msgid "Booking updated"
+msgstr "Booking updated"
+
+#: ../lib/GaletteEvents/Booking.php:523
+msgid "Event is full, it cannot be booked anymore."
+msgstr "Event is full, it cannot be booked anymore."
+
+#: ../lib/GaletteEvents/Booking.php:529
+#, php-format
+msgid "There is only %1$s place left on this event."
+msgid_plural "There are only %1$s places left on this event."
+msgstr[0] "There is only %1$s place left on this event."
+msgstr[1] "There are only %1$s places left on this event."
+
+#: ../lib/GaletteEvents/Booking.php:588
+msgid "Booking date is mandatory!"
+msgstr "Booking date is mandatory!"
+
+#: ../lib/GaletteEvents/Booking.php:591
+msgid "booking date"
+msgstr "booking date"
+
 #. TRANS: %1$s is activity name
-#: ../lib/GaletteEvents/Booking.php:270
+#: ../lib/GaletteEvents/Booking.php:613
 #, php-format
 msgid "%1$s is mandatory for this event!"
 msgstr "%1$s is mandatory for this event!"
 
-#: ../lib/GaletteEvents/Booking.php:316
+#: ../lib/GaletteEvents/Booking.php:661
 msgid "Fail to add new booking."
 msgstr "Fail to add new booking."
 
-#: ../lib/GaletteEvents/Booking.php:325
+#: ../lib/GaletteEvents/Booking.php:670
 msgid "Booking added"
 msgstr "Booking added"
 
-#: ../lib/GaletteEvents/Booking.php:341
-msgid "Booking updated"
-msgstr "Booking updated"
+#: ../lib/GaletteEvents/Booking.php:841
+msgid "Amount must be a number."
+msgstr "Amount must be a number."
+
+#: ../lib/GaletteEvents/Booking.php:1088 ../lib/GaletteEvents/Notifier.php:92
+msgid "Booking cancelled"
+msgstr "Booking cancelled"
 
 #. TRANS: %1$s is the activity identifier
-#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:64
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:85
 #, php-format
 msgid "No activity #%1$s."
 msgstr "No activity #%1$s."
 
-#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:112
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:140
 msgid "Activities management"
 msgstr "Activities management"
 
-#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:147
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:180
 msgid "Activity"
 msgstr "Activity"
 
-#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:191
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:181
+#: ../templates/default/activities.html.twig:35
+msgid "New activity"
+msgstr "New activity"
+
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:225
 msgid "New activity has been successfully added."
 msgstr "New activity has been successfully added."
 
-#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:192
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:226
 msgid "Activity has been modified."
 msgstr "Activity has been modified."
 
-#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:193
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:227
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:978
 msgid "An error occurred while storing the activity."
 msgstr "An error occurred while storing the activity."
 
+#. TRANS: %1$s is the activity name
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:274
+#, php-format
+msgid "Add %1$s to an event"
+msgstr "Add %1$s to an event"
+
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:306
+msgid "Please choose an event from the list."
+msgstr "Please choose an event from the list."
+
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:316
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:869
+msgid "Activity has been attached to event."
+msgstr "Activity has been attached to event."
+
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:317
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:885
+msgid "An error occurred while storing the event."
+msgstr "An error occurred while storing the event."
+
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:353
+msgid "This activity does not exist, or is not active."
+msgstr "This activity does not exist, or is not active."
+
 #. TRANS %1$s is activity name
-#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:258
+#: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:418
 #, php-format
 msgid "Remove activity %1$s"
 msgstr "Remove activity %1$s"
 
 #. TRANS: %1$s is the booking identifier
-#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:71
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:94
 #, php-format
 msgid "No booking #%1$s."
 msgstr "No booking #%1$s."
 
 #. TRANS: %1$s is the event identifier
-#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:133
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:79
-#: ../lib/GaletteEvents/Controllers/CsvController.php:121
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:164
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:106
+#: ../lib/GaletteEvents/Controllers/CsvController.php:118
+#: ../lib/GaletteEvents/Controllers/PdfController.php:62
 #, php-format
 msgid "No event #%1$s."
 msgstr "No event #%1$s."
 
-#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:168
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:188
 msgid "Bookings management"
 msgstr "Bookings management"
 
-#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:252
-#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:307
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:276
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:557
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:648
+#: ../lib/GaletteEvents/Controllers/PdfController.php:102
 msgid "No booking was selected, please check at least one."
 msgstr "No booking was selected, please check at least one."
 
-#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:305
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:277
 msgid "No action was matching."
 msgstr "No action was matching."
 
-#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:372
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:350
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:257
+msgid "My bookings"
+msgstr "My bookings"
+
+#. TRANS: %1$s is the event name
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:382
+#, php-format
+msgid "Cancel my booking on %1$s"
+msgstr "Cancel my booking on %1$s"
+
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:387
+#: ../templates/default/bookings.html.twig:234
+#: ../templates/default/event_show.html.twig:76
+#: ../templates/default/my_bookings.html.twig:45
+msgid "Cancel my booking"
+msgstr "Cancel my booking"
+
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:415
+msgid "Your booking has been cancelled."
+msgstr "Your booking has been cancelled."
+
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:449
+msgid ""
+"This booking cannot be cancelled: it is not yours, it has been paid, or "
+"event is closed."
+msgstr ""
+"This booking cannot be cancelled: it is not yours, it has been paid, or "
+"event is closed."
+
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:558
+msgid "Selected bookings are already paid, or have no amount."
+msgstr "Selected bookings are already paid, or have no amount."
+
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:568
+msgid "Mark bookings as paid"
+msgstr "Mark bookings as paid"
+
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:592
+msgid "Please select a payment type."
+msgstr "Please select a payment type."
+
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:614
+msgid "An error occurred, no booking has been marked as paid."
+msgstr "An error occurred, no booking has been marked as paid."
+
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:629
+#, php-format
+msgid "%1$s booking has been marked as paid."
+msgid_plural "%1$s bookings have been marked as paid."
+msgstr[0] "%1$s booking has been marked as paid."
+msgstr[1] "%1$s bookings have been marked as paid."
+
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:641
+#, php-format
+msgid ""
+"%1$s booking has been skipped: already paid, without amount, or changed in "
+"the meantime."
+msgid_plural ""
+"%1$s bookings have been skipped: already paid, without amount, or changed in "
+"the meantime."
+msgstr[0] ""
+"%1$s booking has been skipped: already paid, without amount, or changed in "
+"the meantime."
+msgstr[1] ""
+"%1$s bookings have been skipped: already paid, without amount, or changed in "
+"the meantime."
+
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:724
 msgid "Booking"
 msgstr "Booking"
 
-#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:499
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:725
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:632
+#: ../templates/default/bookings.html.twig:47
+#: ../templates/default/event_show.html.twig:125
+msgid "New booking"
+msgstr "New booking"
+
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:837
 msgid "New booking has been successfully added."
 msgstr "New booking has been successfully added."
 
-#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:500
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:838
 msgid "Booking has been modified."
 msgstr "Booking has been modified."
 
-#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:501
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:839
 msgid "An error occurred while storing the booking."
 msgstr "An error occurred while storing the booking."
 
-#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:510
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:850
 msgid "Do not forget to store the booking"
 msgstr "Do not forget to store the booking"
 
 #. TRANS: %1$s is the member name, %2$s the event name.
-#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:581
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:916
 #, php-format
 msgid "Remove booking for %1$s on %2$s"
 msgstr "Remove booking for %1$s on %2$s"
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:127
+#: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:973
+msgid "There are more attendees than the event allows."
+msgstr "There are more attendees than the event allows."
+
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:187
 msgid "Events management"
 msgstr "Events management"
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:150
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:217
 msgid "Javascript libraries has not been built!"
 msgstr "Javascript libraries has not been built!"
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:163
-#: ../lib/GaletteEvents/PluginGaletteEvents.php:173
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:231
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:277
 msgid "Events calendar"
 msgstr "Events calendar"
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:251
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:329
 msgid ""
 "Your subscription address has been changed: calendar applications subscribed "
 "to the previous one no longer get updates."
@@ -199,173 +326,430 @@ msgstr ""
 "Your subscription address has been changed: calendar applications subscribed "
 "to the previous one no longer get updates."
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:306
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:342
-#: ../lib/GaletteEvents/PluginGaletteEvents.php:65
-#: ../lib/GaletteEvents/PluginGaletteEvents.php:69
-#: ../lib/GaletteEvents/PluginGaletteEvents.php:122
-#: ../lib/GaletteEvents/PluginGaletteEvents.php:150
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:384
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:438
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:140
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:144
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:190
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:212
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:240
 #: ../templates/default/activities.html.twig:41
 #: ../templates/default/activities.html.twig:74
+#: ../templates/default/my_bookings.html.twig:59
 msgid "Events"
 msgstr "Events"
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:534
-#: ../lib/GaletteEvents/Controllers/CsvController.php:93
-#: ../templates/default/booking.html.twig:33
-#: ../templates/default/booking.html.twig:39
+#. TRANS: %1$s is the number of paid attendees
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:603
+#, php-format
+msgid "%1$s paid"
+msgstr "%1$s paid"
+
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:637
+#: ../templates/default/event_show.html.twig:70
+#: ../templates/default/my_bookings.html.twig:42
+msgid "Edit my booking"
+msgstr "Edit my booking"
+
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:641
+#: ../templates/default/event_show.html.twig:84
+msgid "Book"
+msgstr "Book"
+
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:757
+#: ../lib/GaletteEvents/Controllers/CsvController.php:95
+#: ../templates/default/activity_attach.html.twig:23
+#: ../templates/default/booking.html.twig:40
+#: ../templates/default/booking.html.twig:49
 #: ../templates/default/bookings.html.twig:53
-#: ../templates/default/bookings.html.twig:81
+#: ../templates/default/bookings.html.twig:82
+#: ../templates/default/bookings_payment.html.twig:25
+#: ../templates/default/bookings_payment.html.twig:33
+#: ../templates/default/my_bookings.html.twig:20
 msgid "Event"
 msgstr "Event"
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:599
-msgid "Activity has been attached to event."
-msgstr "Activity has been attached to event."
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:758
+#: ../templates/default/events.html.twig:35
+msgid "New event"
+msgstr "New event"
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:600
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:606
+#. TRANS: %1$s is the name of the event that is duplicated
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:787
+#, php-format
+msgid "New event, from %1$s"
+msgstr "New event, from %1$s"
+
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:870
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:876
 msgid "Do not forget to store the event"
 msgstr "Do not forget to store the event"
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:602
-#: ../templates/default/event.html.twig:233
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:872
+#: ../templates/default/event.html.twig:268
 msgid "Please choose an activity to add"
 msgstr "Please choose an activity to add"
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:605
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:875
 msgid "Activity has been detached from event."
 msgstr "Activity has been detached from event."
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:613
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:883
 msgid "New event has been successfully added."
 msgstr "New event has been successfully added."
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:614
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:884
 msgid "Event has been modified."
 msgstr "Event has been modified."
 
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:615
-msgid "An error occurred while storing the event."
-msgstr "An error occurred while storing the event."
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:938
+#, php-format
+msgid "%1$s member has been told by email about the new dates or place."
+msgid_plural ""
+"%1$s members have been told by email about the new dates or place."
+msgstr[0] "%1$s member has been told by email about the new dates or place."
+msgstr[1] "%1$s members have been told by email about the new dates or place."
 
 #. TRANS: %1$s is the event name
-#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:686
+#: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:1025
 #, php-format
 msgid "Remove event '%1$s'"
 msgstr "Remove event '%1$s'"
 
-#: ../lib/GaletteEvents/Controllers/CsvController.php:97
-#: ../templates/default/event.html.twig:191
+#: ../lib/GaletteEvents/Controllers/CsvController.php:99
+#: ../templates/default/event.html.twig:227
 msgid "Zip code"
 msgstr "Zip code"
 
-#: ../lib/GaletteEvents/Controllers/CsvController.php:103
-#: ../templates/default/booking.html.twig:63
+#: ../lib/GaletteEvents/Controllers/CsvController.php:105
+#: ../templates/default/booking.html.twig:73
 msgid "Number of persons"
 msgstr "Number of persons"
 
-#: ../lib/GaletteEvents/Controllers/CsvController.php:136
+#: ../lib/GaletteEvents/Controllers/CsvController.php:133
 #: ../templates/default/booking.html.twig:115
+#: ../templates/default/bookings_payment.html.twig:27
+#: ../templates/default/bookings_payment.html.twig:35
+#: ../templates/default/my_bookings.html.twig:24
+#: ../templates/default/my_bookings.html.twig:36
 msgid "Amount"
 msgstr "Amount"
 
-#: ../lib/GaletteEvents/Controllers/CsvController.php:138
-#: ../templates/default/booking.html.twig:127
+#: ../lib/GaletteEvents/Controllers/CsvController.php:135
+#: ../templates/default/booking.html.twig:130
 msgid "Bank name"
 msgstr "Bank name"
 
 #. TRANS: Bank check number
-#: ../lib/GaletteEvents/Controllers/CsvController.php:140
-#: ../templates/default/booking.html.twig:133
+#: ../lib/GaletteEvents/Controllers/CsvController.php:137
+#: ../templates/default/booking.html.twig:136
 msgid "Check number"
 msgstr "Check number"
 
+#: ../lib/GaletteEvents/Controllers/CsvController.php:138
+#: ../lib/GaletteEvents/Notifier.php:264
+#: ../templates/default/booking.html.twig:109
+#: ../templates/default/booking_summary.html.twig:15
+#: ../templates/default/bookings.html.twig:53
+#: ../templates/default/bookings.html.twig:130
+#: ../templates/default/bookings.html.twig:203
+#: ../templates/default/bookings.html.twig:204
+#: ../templates/default/bookings.html.twig:207
+#: ../templates/default/my_bookings.html.twig:37
+msgid "Paid"
+msgstr "Paid"
+
+#: ../lib/GaletteEvents/Controllers/CsvController.php:139
+#: ../templates/default/booking.html.twig:20
+#: ../templates/default/booking.html.twig:26
+#: ../templates/default/bookings.html.twig:53
+#: ../templates/default/bookings.html.twig:202
+msgid "Booking date"
+msgstr "Booking date"
+
+#: ../lib/GaletteEvents/Controllers/CsvController.php:140
+#: ../templates/default/activity.html.twig:32
+#: ../templates/default/booking.html.twig:79
+#: ../templates/default/event.html.twig:51
+#: ../templates/default/event_details.html.twig:34
+msgid "Comment"
+msgstr "Comment"
+
 #. TRANS: this is a filename: all lowercase, no special character, no space.
-#: ../lib/GaletteEvents/Controllers/CsvController.php:195
+#: ../lib/GaletteEvents/Controllers/CsvController.php:185
 msgid "bookingslist"
 msgstr "bookingslist"
 
-#: ../lib/GaletteEvents/Event.php:126
+#: ../lib/GaletteEvents/Controllers/PdfController.php:127
+#: ../templates/default/bookings.html.twig:271
+msgid "No booking has been found"
+msgstr "No booking has been found"
+
+#: ../lib/GaletteEvents/Controllers/PreferencesController.php:49
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:191
+msgid "Events preferences"
+msgstr "Events preferences"
+
+#: ../lib/GaletteEvents/Controllers/PreferencesController.php:78
+msgid "Preferences have been stored."
+msgstr "Preferences have been stored."
+
+#: ../lib/GaletteEvents/Event.php:152
 msgid "Please choose the group that can see the event"
 msgstr "Please choose the group that can see the event"
 
-#: ../lib/GaletteEvents/Event.php:139
+#: ../lib/GaletteEvents/Event.php:165
 msgid "Begin date is mandatory"
 msgstr "Begin date is mandatory"
 
-#: ../lib/GaletteEvents/Event.php:142 ../templates/default/event.html.twig:72
+#: ../lib/GaletteEvents/Event.php:168 ../templates/default/event.html.twig:74
 msgid "Begin date"
 msgstr "Begin date"
 
-#: ../lib/GaletteEvents/Event.php:143 ../templates/default/event.html.twig:88
+#: ../lib/GaletteEvents/Event.php:169 ../templates/default/event.html.twig:90
 msgid "End date"
 msgstr "End date"
 
-#: ../lib/GaletteEvents/Event.php:160
+#: ../lib/GaletteEvents/Event.php:186
 msgid "End date must be later or equal to begin date"
 msgstr "End date must be later or equal to begin date"
 
-#: ../lib/GaletteEvents/Event.php:184
+#: ../lib/GaletteEvents/Event.php:216
 msgid "Please select a group you own!"
 msgstr "Please select a group you own!"
 
-#: ../lib/GaletteEvents/Event.php:191
-msgid "Town is mandatory"
-msgstr "Town is mandatory"
-
 #. TRANS: %1$s is the maximum number of characters
-#: ../lib/GaletteEvents/Event.php:214
+#: ../lib/GaletteEvents/Event.php:241
 #, php-format
 msgid "Summary cannot be longer than %1$s characters"
 msgstr "Summary cannot be longer than %1$s characters"
 
-#: ../lib/GaletteEvents/Event.php:276
+#: ../lib/GaletteEvents/Event.php:258
 msgid "An event restricted to a group cannot be public"
 msgstr "An event restricted to a group cannot be public"
 
-#: ../lib/GaletteEvents/Event.php:312 ../templates/default/event.html.twig:78
+#: ../lib/GaletteEvents/Event.php:294 ../templates/default/event.html.twig:80
 msgid "Begin time"
 msgstr "Begin time"
 
-#: ../lib/GaletteEvents/Event.php:313 ../templates/default/event.html.twig:94
+#: ../lib/GaletteEvents/Event.php:295 ../templates/default/event.html.twig:96
 msgid "End time"
 msgstr "End time"
 
 #. TRANS: %1$s is the expected time format, %2$s is the field label
-#: ../lib/GaletteEvents/Event.php:328
+#: ../lib/GaletteEvents/Event.php:310
 #, php-format
 msgid "- Wrong time format (%1$s) for %2$s!"
 msgstr "- Wrong time format (%1$s) for %2$s!"
 
-#: ../lib/GaletteEvents/Event.php:338
+#: ../lib/GaletteEvents/Event.php:320
 msgid "End time requires a begin time"
 msgstr "End time requires a begin time"
 
-#: ../lib/GaletteEvents/Event.php:344
+#: ../lib/GaletteEvents/Event.php:326
 msgid "End time must be later or equal to begin time"
 msgstr "End time must be later or equal to begin time"
 
-#: ../lib/GaletteEvents/Event.php:391
+#: ../lib/GaletteEvents/Event.php:344
+msgid "Maximum number of attendees must be a positive number"
+msgstr "Maximum number of attendees must be a positive number"
+
+#: ../lib/GaletteEvents/Event.php:353 ../templates/default/event.html.twig:126
+msgid "Booking deadline"
+msgstr "Booking deadline"
+
+#: ../lib/GaletteEvents/Event.php:356
+msgid "Booking deadline must be earlier or equal to begin date"
+msgstr "Booking deadline must be earlier or equal to begin date"
+
+#: ../lib/GaletteEvents/Event.php:434
+msgid "Prices must be positive numbers"
+msgstr "Prices must be positive numbers"
+
+#: ../lib/GaletteEvents/Event.php:571
 msgid "Fail to add new event."
 msgstr "Fail to add new event."
 
-#: ../lib/GaletteEvents/Event.php:400
+#: ../lib/GaletteEvents/Event.php:580
 msgid "Event added"
 msgstr "Event added"
 
-#: ../lib/GaletteEvents/Event.php:416
+#: ../lib/GaletteEvents/Event.php:596
 msgid "Event updated"
 msgstr "Event updated"
 
-#: ../lib/GaletteEvents/Ics.php:162
-#: ../lib/GaletteEvents/PluginGaletteEvents.php:100
-#: ../lib/GaletteEvents/Repository/Events.php:209
-#: ../templates/default/booking.html.twig:78
-#: ../templates/default/event.html.twig:213
-#: ../templates/default/public_events.html.twig:132
+#: ../lib/GaletteEvents/IO/PdfBookingsSheet.php:134
+#: ../templates/default/bookings.html.twig:53
+#: ../templates/default/bookings.html.twig:213
+#: ../templates/default/event_details.html.twig:78
+#: ../templates/default/event_show.html.twig:103
+#: ../templates/default/my_bookings.html.twig:22
+#: ../templates/default/my_bookings.html.twig:34
+msgid "Attendees"
+msgstr "Attendees"
+
+#: ../lib/GaletteEvents/IO/PdfBookingsSheet.php:135
+#: ../lib/GaletteEvents/Ics.php:143
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:175
+#: ../templates/default/booking.html.twig:88
+#: ../templates/default/bookings.html.twig:53
+#: ../templates/default/bookings.html.twig:214
+#: ../templates/default/event.html.twig:248
+#: ../templates/default/event_details.html.twig:46
+#: ../templates/default/event_show.html.twig:64
+#: ../templates/default/my_bookings.html.twig:23
+#: ../templates/default/my_bookings.html.twig:35
 msgid "Activities"
 msgstr "Activities"
+
+#: ../lib/GaletteEvents/IO/PdfBookingsSheet.php:142
+#: ../lib/GaletteEvents/Notifier.php:257
+#: ../templates/default/booking_summary.html.twig:8
+#: ../templates/default/bookings.html.twig:167
+msgid "Attendees:"
+msgstr "Attendees:"
+
+#: ../lib/GaletteEvents/Notifier.php:78
+msgid "[{ASSO_NAME}] Your booking for {EVENT_NAME}"
+msgstr "[{ASSO_NAME}] Your booking for {EVENT_NAME}"
+
+#: ../lib/GaletteEvents/Notifier.php:79
+msgid ""
+"Hello {NAME_ADH},{NEWLINE}Your booking for {EVENT_NAME} is confirmed."
+"{NEWLINE}{NEWLINE}{EVENT_PERIOD}{NEWLINE}{EVENT_LOCATION}{NEWLINE}"
+"{BOOKING_DETAILS}{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Hello {NAME_ADH},{NEWLINE}Your booking for {EVENT_NAME} is confirmed."
+"{NEWLINE}{NEWLINE}{EVENT_PERIOD}{NEWLINE}{EVENT_LOCATION}{NEWLINE}"
+"{BOOKING_DETAILS}{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+
+#: ../lib/GaletteEvents/Notifier.php:80
+msgid "Event booked"
+msgstr "Event booked"
+
+#: ../lib/GaletteEvents/Notifier.php:84
+msgid "[{ASSO_NAME}] Your booking for {EVENT_NAME} has been changed"
+msgstr "[{ASSO_NAME}] Your booking for {EVENT_NAME} has been changed"
+
+#: ../lib/GaletteEvents/Notifier.php:85
+msgid ""
+"Hello {NAME_ADH},{NEWLINE}Your booking for {EVENT_NAME} has been changed. It "
+"is now:{NEWLINE}{NEWLINE}{EVENT_PERIOD}{NEWLINE}{EVENT_LOCATION}{NEWLINE}"
+"{BOOKING_DETAILS}{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Hello {NAME_ADH},{NEWLINE}Your booking for {EVENT_NAME} has been changed. It "
+"is now:{NEWLINE}{NEWLINE}{EVENT_PERIOD}{NEWLINE}{EVENT_LOCATION}{NEWLINE}"
+"{BOOKING_DETAILS}{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+
+#: ../lib/GaletteEvents/Notifier.php:86
+msgid "Booking changed"
+msgstr "Booking changed"
+
+#: ../lib/GaletteEvents/Notifier.php:90
+msgid "[{ASSO_NAME}] Your booking for {EVENT_NAME} has been cancelled"
+msgstr "[{ASSO_NAME}] Your booking for {EVENT_NAME} has been cancelled"
+
+#: ../lib/GaletteEvents/Notifier.php:91
+msgid ""
+"Hello {NAME_ADH},{NEWLINE}Your booking for {EVENT_NAME} ({EVENT_PERIOD}) has "
+"been cancelled.{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}(this email "
+"was sent automatically)"
+msgstr ""
+"Hello {NAME_ADH},{NEWLINE}Your booking for {EVENT_NAME} ({EVENT_PERIOD}) has "
+"been cancelled.{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}(this email "
+"was sent automatically)"
+
+#: ../lib/GaletteEvents/Notifier.php:96
+msgid "[{ASSO_NAME}] {EVENT_NAME}: dates or place have changed"
+msgstr "[{ASSO_NAME}] {EVENT_NAME}: dates or place have changed"
+
+#: ../lib/GaletteEvents/Notifier.php:97
+msgid ""
+"Hello {NAME_ADH},{NEWLINE}Dates or place of {EVENT_NAME}, that you booked, "
+"have changed. Please note the new ones:{NEWLINE}{NEWLINE}{EVENT_PERIOD}"
+"{NEWLINE}{EVENT_LOCATION}{NEWLINE}{NEWLINE}Your booking is kept; you can "
+"change or cancel it from the event page:{NEWLINE}{EVENT_URL}{NEWLINE}"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Hello {NAME_ADH},{NEWLINE}Dates or place of {EVENT_NAME}, that you booked, "
+"have changed. Please note the new ones:{NEWLINE}{NEWLINE}{EVENT_PERIOD}"
+"{NEWLINE}{EVENT_LOCATION}{NEWLINE}{NEWLINE}Your booking is kept; you can "
+"change or cancel it from the event page:{NEWLINE}{EVENT_URL}{NEWLINE}"
+"{NEWLINE}(this email was sent automatically)"
+
+#: ../lib/GaletteEvents/Notifier.php:98
+msgid "Event dates or place changed"
+msgstr "Event dates or place changed"
+
+#: ../lib/GaletteEvents/Notifier.php:102
+msgid "[{ASSO_NAME}] {EVENT_NAME} has been cancelled"
+msgstr "[{ASSO_NAME}] {EVENT_NAME} has been cancelled"
+
+#: ../lib/GaletteEvents/Notifier.php:103
+msgid ""
+"Hello {NAME_ADH},{NEWLINE}We are sorry: {EVENT_NAME} ({EVENT_PERIOD}), that "
+"you booked, has been cancelled.{NEWLINE}{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Hello {NAME_ADH},{NEWLINE}We are sorry: {EVENT_NAME} ({EVENT_PERIOD}), that "
+"you booked, has been cancelled.{NEWLINE}{NEWLINE}(this email was sent "
+"automatically)"
+
+#: ../lib/GaletteEvents/Notifier.php:104
+msgid "Event removed"
+msgstr "Event removed"
+
+#: ../lib/GaletteEvents/Notifier.php:108
+msgid "[{ASSO_NAME}] {EVENT_NAME} is coming soon"
+msgstr "[{ASSO_NAME}] {EVENT_NAME} is coming soon"
+
+#: ../lib/GaletteEvents/Notifier.php:109
+msgid ""
+"Hello {NAME_ADH},{NEWLINE}{EVENT_NAME} is coming soon, and you booked it:"
+"{NEWLINE}{NEWLINE}{EVENT_PERIOD}{NEWLINE}{EVENT_LOCATION}{NEWLINE}"
+"{BOOKING_DETAILS}{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Hello {NAME_ADH},{NEWLINE}{EVENT_NAME} is coming soon, and you booked it:"
+"{NEWLINE}{NEWLINE}{EVENT_PERIOD}{NEWLINE}{EVENT_LOCATION}{NEWLINE}"
+"{BOOKING_DETAILS}{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+
+#: ../lib/GaletteEvents/Notifier.php:110
+msgid "Event reminder"
+msgstr "Event reminder"
+
+#: ../lib/GaletteEvents/Notifier.php:124
+msgid "Event name"
+msgstr "Event name"
+
+#: ../lib/GaletteEvents/Notifier.php:128
+msgid "Dates and times of the event"
+msgstr "Dates and times of the event"
+
+#: ../lib/GaletteEvents/Notifier.php:132
+msgid "Place of the event"
+msgstr "Place of the event"
+
+#: ../lib/GaletteEvents/Notifier.php:136
+msgid "Event page address"
+msgstr "Event page address"
+
+#: ../lib/GaletteEvents/Notifier.php:140
+msgid "Attendees, activities and amount of the booking"
+msgstr "Attendees, activities and amount of the booking"
+
+#: ../lib/GaletteEvents/Notifier.php:260
+msgid "Activities:"
+msgstr "Activities:"
+
+#: ../lib/GaletteEvents/Notifier.php:263
+msgid "Amount:"
+msgstr "Amount:"
 
 #. TRANS: %1$s is the group name, %2$s the number of events
 #: ../lib/GaletteEvents/PluginEventProvider.php:58
@@ -383,53 +767,55 @@ msgstr[1] ""
 "Group \"%1$s\" is used by %2$s events, it cannot be deleted. Remove the "
 "events or change their group first."
 
-#: ../lib/GaletteEvents/PluginGaletteEvents.php:76
-#: ../lib/GaletteEvents/PluginGaletteEvents.php:172
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:85
+msgid "Create and edit events"
+msgstr "Create and edit events"
+
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:91
+msgid "Remove events"
+msgstr "Remove events"
+
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:97
+msgid "Book for other members and edit their bookings"
+msgstr "Book for other members and edit their bookings"
+
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:104
+msgid "Remove bookings"
+msgstr "Remove bookings"
+
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:110
+msgid "Manage bookings payments"
+msgstr "Manage bookings payments"
+
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:116
+msgid "Manage activities"
+msgstr "Manage activities"
+
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:151
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:276
 #: ../templates/default/public_events.html.twig:20
 msgid "Calendar"
 msgstr "Calendar"
 
-#: ../lib/GaletteEvents/PluginGaletteEvents.php:82
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:157
+#: ../templates/default/event.html.twig:113
+#: ../templates/default/event_details.html.twig:72
+#: ../templates/default/event_show.html.twig:98
+#: ../templates/default/events.html.twig:205
 msgid "Bookings"
 msgstr "Bookings"
 
-#: ../lib/GaletteEvents/PluginGaletteEvents.php:193
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:258
+msgid "Events I have booked"
+msgstr "Events I have booked"
+
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:297
 msgid "New event booking"
 msgstr "New event booking"
 
-#: ../lib/GaletteEvents/PluginGaletteEvents.php:255
+#: ../lib/GaletteEvents/PluginGaletteEvents.php:354
 msgid "Upcoming events"
 msgstr "Upcoming events"
-
-#: ../lib/GaletteEvents/Repository/Events.php:179
-msgid "Event information"
-msgstr "Event information"
-
-#: ../lib/GaletteEvents/Repository/Events.php:183
-msgid "Start date:"
-msgstr "Start date:"
-
-#: ../lib/GaletteEvents/Repository/Events.php:184
-msgid "End date:"
-msgstr "End date:"
-
-#: ../lib/GaletteEvents/Repository/Events.php:185
-msgid "Location:"
-msgstr "Location:"
-
-#: ../lib/GaletteEvents/Repository/Events.php:187
-msgid "Comment:"
-msgstr "Comment:"
-
-#. TRANS: %1$s is the number of paid attendees
-#: ../lib/GaletteEvents/Repository/Events.php:196
-#, php-format
-msgid "%1$s paid"
-msgstr "%1$s paid"
-
-#: ../lib/GaletteEvents/Repository/Events.php:201
-msgid "Attendees:"
-msgstr "Attendees:"
 
 #: ../templates/default/activities.html.twig:19
 #, php-format
@@ -438,14 +824,10 @@ msgid_plural "%1$s activities"
 msgstr[0] "%1$s activity"
 msgstr[1] "%1$s activities"
 
-#: ../templates/default/activities.html.twig:35
-msgid "New activity"
-msgstr "New activity"
-
 #: ../templates/default/activities.html.twig:41
 #: ../templates/default/activity.html.twig:26
-#: ../templates/default/event.html.twig:26
-#: ../templates/default/events.html.twig:41
+#: ../templates/default/event.html.twig:28
+#: ../templates/default/events.html.twig:130
 msgid "Name"
 msgstr "Name"
 
@@ -471,68 +853,96 @@ msgid "Inactive"
 msgstr "Inactive"
 
 #: ../templates/default/activities.html.twig:86
-#: ../templates/default/events.html.twig:126
+#: ../templates/default/events.html.twig:227
 #, php-format
 msgid "%1$s: edit information"
 msgstr "%1$s: edit information"
 
-#: ../templates/default/activities.html.twig:91
-#: ../templates/default/events.html.twig:139
+#: ../templates/default/activities.html.twig:92
+msgid "Add to an event"
+msgstr "Add to an event"
+
+#: ../templates/default/activities.html.twig:92
+#, php-format
+msgid "%1$s: add to an event"
+msgstr "%1$s: add to an event"
+
+#: ../templates/default/activities.html.twig:101
+#: ../templates/default/events.html.twig:250
 #, php-format
 msgid "%1$s: remove from database"
 msgstr "%1$s: remove from database"
 
-#: ../templates/default/activities.html.twig:113
+#: ../templates/default/activities.html.twig:127
 msgid "No activity has been found"
 msgstr "No activity has been found"
 
 #: ../templates/default/activity.html.twig:14
-#: ../templates/default/event.html.twig:14
+#: ../templates/default/event.html.twig:16
 msgid "General information"
 msgstr "General information"
 
-#: ../templates/default/activity.html.twig:32
-#: ../templates/default/booking.html.twig:69
-#: ../templates/default/event.html.twig:49
-msgid "Comment"
-msgstr "Comment"
+#: ../templates/default/activity_attach.html.twig:12
+msgid "There is no current or upcoming event this activity could be added to."
+msgstr "There is no current or upcoming event this activity could be added to."
+
+#: ../templates/default/activity_attach.html.twig:16
+#: ../templates/default/booking.html.twig:32
+msgid "Select an event"
+msgstr "Select an event"
+
+#: ../templates/default/activity_attach.html.twig:27
+#: ../templates/default/event.html.twig:296
+#: ../templates/default/event_details.html.twig:53
+msgid "Required"
+msgstr "Required"
 
 #: ../templates/default/booking.html.twig:14
 msgid "Booking information"
 msgstr "Booking information"
 
-#: ../templates/default/booking.html.twig:19
-#: ../templates/default/bookings.html.twig:53
-#: ../templates/default/bookings.html.twig:181
-msgid "Booking date"
-msgstr "Booking date"
+#: ../templates/default/booking.html.twig:34
+msgid "full"
+msgstr "full"
 
-#: ../templates/default/booking.html.twig:25
-msgid "Select an event"
-msgstr "Select an event"
+#: ../templates/default/booking.html.twig:45
+msgid "Show activities"
+msgstr "Show activities"
 
-#: ../templates/default/booking.html.twig:93
-msgid "No activity for selected event"
-msgstr "No activity for selected event"
-
-#: ../templates/default/booking.html.twig:103
+#: ../templates/default/booking.html.twig:104
 msgid "Financial information"
 msgstr "Financial information"
 
-#: ../templates/default/booking.html.twig:108
-#: ../templates/default/bookings.html.twig:53
-#: ../templates/default/bookings.html.twig:120
-#: ../templates/default/bookings.html.twig:182
-#: ../templates/default/bookings.html.twig:183
-#: ../templates/default/bookings.html.twig:186
-msgid "Paid"
-msgstr "Paid"
+#: ../templates/default/booking_activities.html.twig:13
+msgid "free"
+msgstr "free"
 
-#: ../templates/default/bookings.html.twig:237
+#: ../templates/default/booking_activities.html.twig:19
+msgid "No activity for selected event"
+msgstr "No activity for selected event"
+
+#: ../templates/default/booking_amount.html.twig:15
+msgid "Amount calculated from prices:"
+msgstr "Amount calculated from prices:"
+
+#: ../templates/default/booking_amount.html.twig:15
+msgid "Amount to pay:"
+msgstr "Amount to pay:"
+
+#: ../templates/default/booking_summary.html.twig:15
+#: ../templates/default/bookings.html.twig:136
+#: ../templates/default/bookings.html.twig:203
+#: ../templates/default/bookings.html.twig:204
+#: ../templates/default/bookings.html.twig:209
+#: ../templates/default/my_bookings.html.twig:37
+msgid "Not paid"
+msgstr "Not paid"
+
+#: ../templates/default/bookings.html.twig:277
 msgid "No booking selected"
 msgstr "No booking selected"
 
-#: ../templates/default/bookings.html.twig:237
+#: ../templates/default/bookings.html.twig:277
 msgid ""
 "Please make sure to select at least one booking from the list to perform "
 "this action."
@@ -540,21 +950,28 @@ msgstr ""
 "Please make sure to select at least one booking from the list to perform "
 "this action."
 
-#: ../templates/default/bookings.html.twig:262
+#: ../templates/default/bookings.html.twig:302
 msgid "Members as CSV"
 msgstr "Members as CSV"
 
-#: ../templates/default/bookings.html.twig:262
+#: ../templates/default/bookings.html.twig:302
 msgid "Export selected reservation members as CSV"
 msgstr "Export selected reservation members as CSV"
 
-#: ../templates/default/bookings.html.twig:262
+#: ../templates/default/bookings.html.twig:302
+#: ../templates/default/event_show.html.twig:40
+#: ../templates/default/events.html.twig:177
 msgid "Bookings as CSV"
 msgstr "Bookings as CSV"
 
-#: ../templates/default/bookings.html.twig:262
+#: ../templates/default/bookings.html.twig:302
 msgid "Export selected reservations as CSV"
 msgstr "Export selected reservations as CSV"
+
+#: ../templates/default/bookings.html.twig:334
+#: ../templates/default/bookings_payment.html.twig:59
+msgid "Mark as paid"
+msgstr "Mark as paid"
 
 #: ../templates/default/bookings.html.twig:29
 #, php-format
@@ -563,62 +980,56 @@ msgid_plural "%1$s bookings"
 msgstr[0] "%1$s booking"
 msgstr[1] "%1$s bookings"
 
-#: ../templates/default/bookings.html.twig:47
-#: ../templates/default/calendar.html.twig:93
-msgid "New booking"
-msgstr "New booking"
-
 #: ../templates/default/bookings.html.twig:48
 msgid "current event"
 msgstr "current event"
 
-#: ../templates/default/bookings.html.twig:53
-#: ../templates/default/bookings.html.twig:192
-msgid "Attendees"
-msgstr "Attendees"
-
-#: ../templates/default/bookings.html.twig:83
+#: ../templates/default/bookings.html.twig:84
 msgid "Select..."
 msgstr "Select..."
 
-#: ../templates/default/bookings.html.twig:92
+#: ../templates/default/bookings.html.twig:93
 msgid "All payment types"
 msgstr "All payment types"
 
-#: ../templates/default/bookings.html.twig:98
-#: ../templates/default/event.html.twig:154
-#: ../templates/default/events.html.twig:41
-#: ../templates/default/events.html.twig:79
-msgid "Group"
-msgstr "Group"
+#: ../templates/default/bookings.html.twig:99
+msgid "Event group"
+msgstr "Event group"
 
-#: ../templates/default/bookings.html.twig:110
+#: ../templates/default/bookings.html.twig:108
+msgid "Member group"
+msgstr "Member group"
+
+#: ../templates/default/bookings.html.twig:120
 msgid "Paid bookings:"
 msgstr "Paid bookings:"
 
-#: ../templates/default/bookings.html.twig:126
-#: ../templates/default/bookings.html.twig:182
-#: ../templates/default/bookings.html.twig:183
-#: ../templates/default/bookings.html.twig:188
-msgid "Not paid"
-msgstr "Not paid"
+#: ../templates/default/bookings.html.twig:142
+msgid "Without amount"
+msgstr "Without amount"
 
-#: ../templates/default/bookings.html.twig:151
+#: ../templates/default/bookings.html.twig:169
 #, php-format
 msgid "Found bookings total %1$s"
 msgstr "Found bookings total %1$s"
 
-#: ../templates/default/bookings.html.twig:197
+#: ../templates/default/bookings.html.twig:219
 msgid "Edit booking"
 msgstr "Edit booking"
 
-#: ../templates/default/bookings.html.twig:211
+#: ../templates/default/bookings.html.twig:247
 msgid "Remove from database"
 msgstr "Remove from database"
 
-#: ../templates/default/bookings.html.twig:231
-msgid "No booking has been found"
-msgstr "No booking has been found"
+#: ../templates/default/bookings_payment.html.twig:12
+msgid ""
+"These bookings will be skipped: they are already paid, or have no amount."
+msgstr ""
+"These bookings will be skipped: they are already paid, or have no amount."
+
+#: ../templates/default/bookings_payment.html.twig:44
+msgid "Total"
+msgstr "Total"
 
 #: ../templates/default/calendar.html.twig:14
 #: ../templates/default/calendar.html.twig:19
@@ -681,8 +1092,8 @@ msgid "Change the address"
 msgstr "Change the address"
 
 #: ../templates/default/calendar.html.twig:89
-msgid "Download"
-msgstr "Download"
+msgid "See event"
+msgstr "See event"
 
 #: ../templates/default/calendar.html.twig:106
 msgid "Daily list"
@@ -693,33 +1104,33 @@ msgid "Weekly list"
 msgstr "Weekly list"
 
 #: ../templates/default/calendar.html.twig:106
-#: ../templates/default/public_events.html.twig:178
+#: ../templates/default/public_events.html.twig:148
 msgid "Monthly list"
 msgstr "Monthly list"
 
 #: ../templates/default/calendar.html.twig:106
-#: ../templates/default/public_events.html.twig:178
+#: ../templates/default/public_events.html.twig:148
 msgid "Month calendar"
 msgstr "Month calendar"
 
 #: ../templates/default/calendar.html.twig:106
-#: ../templates/default/public_events.html.twig:178
+#: ../templates/default/public_events.html.twig:148
 msgid "Today"
 msgstr "Today"
 
-#: ../templates/default/event.html.twig:17
+#: ../templates/default/event.html.twig:19
 msgid "Is open"
 msgstr "Is open"
 
-#: ../templates/default/event.html.twig:33
+#: ../templates/default/event.html.twig:35
 msgid "Color"
 msgstr "Color"
 
-#: ../templates/default/event.html.twig:40
+#: ../templates/default/event.html.twig:42
 msgid "Summary"
 msgstr "Summary"
 
-#: ../templates/default/event.html.twig:40
+#: ../templates/default/event.html.twig:42
 msgid ""
 "Presents the event in lists and on public pages. When empty, the beginning "
 "of the comment is used."
@@ -727,48 +1138,72 @@ msgstr ""
 "Presents the event in lists and on public pages. When empty, the beginning "
 "of the comment is used."
 
-#: ../templates/default/event.html.twig:49
+#: ../templates/default/event.html.twig:51
 msgid "Shown in full in the event details."
 msgstr "Shown in full in the event details."
 
-#: ../templates/default/event.html.twig:59
+#: ../templates/default/event.html.twig:61
 msgid "When"
 msgstr "When"
 
-#: ../templates/default/event.html.twig:65
+#: ../templates/default/event.html.twig:67
 msgid "All day"
 msgstr "All day"
 
-#: ../templates/default/event.html.twig:102
+#: ../templates/default/event.html.twig:104
 msgid "Displayed as:"
 msgstr "Displayed as:"
 
-#: ../templates/default/event.html.twig:111
-#: ../templates/default/event.html.twig:141
+#: ../templates/default/event.html.twig:119
+msgid "Maximum number of attendees"
+msgstr "Maximum number of attendees"
+
+#: ../templates/default/event.html.twig:119
+msgid "Leave empty when there is no limit."
+msgstr "Leave empty when there is no limit."
+
+#: ../templates/default/event.html.twig:126
+msgid "Last day to book, up to the beginning of the event when empty."
+msgstr "Last day to book, up to the beginning of the event when empty."
+
+#: ../templates/default/event.html.twig:133
+msgid "Price per person, without activities"
+msgstr "Price per person, without activities"
+
+#: ../templates/default/event.html.twig:138
+msgid ""
+"0 for a free event; leave empty not to display any price. Bookings already "
+"made keep their amount."
+msgstr ""
+"0 for a free event; leave empty not to display any price. Bookings already "
+"made keep their amount."
+
+#: ../templates/default/event.html.twig:147
+#: ../templates/default/event.html.twig:177
 msgid "Who can see it"
 msgstr "Who can see it"
 
-#: ../templates/default/event.html.twig:126
+#: ../templates/default/event.html.twig:162
 msgid "Every member"
 msgstr "Every member"
 
-#: ../templates/default/event.html.twig:126
+#: ../templates/default/event.html.twig:162
 msgid "Shown to every logged-in member, in the list and the calendar."
 msgstr "Shown to every logged-in member, in the list and the calendar."
 
-#: ../templates/default/event.html.twig:126
+#: ../templates/default/event.html.twig:162
 msgid "A group"
 msgstr "A group"
 
-#: ../templates/default/event.html.twig:126
+#: ../templates/default/event.html.twig:162
 msgid "Shown only to the members of the chosen group and of its subgroups."
 msgstr "Shown only to the members of the chosen group and of its subgroups."
 
-#: ../templates/default/event.html.twig:126
+#: ../templates/default/event.html.twig:162
 msgid "Public"
 msgstr "Public"
 
-#: ../templates/default/event.html.twig:126
+#: ../templates/default/event.html.twig:162
 msgid ""
 "Shown to every member, and to anyone on public pages and in their calendar "
 "subscription."
@@ -776,60 +1211,172 @@ msgstr ""
 "Shown to every member, and to anyone on public pages and in their calendar "
 "subscription."
 
-#: ../templates/default/event.html.twig:167
+#: ../templates/default/event.html.twig:190
+#: ../templates/default/event_details.html.twig:67
+#: ../templates/default/events.html.twig:68
+#: ../templates/default/events.html.twig:130
+#: ../templates/default/events.html.twig:163
+msgid "Group"
+msgstr "Group"
+
+#: ../templates/default/event.html.twig:203
 msgid "Limit to group"
 msgstr "Limit to group"
 
-#: ../templates/default/event.html.twig:167
+#: ../templates/default/event.html.twig:203
 msgid "Restrict event to selected group (and its subgroups)."
 msgstr "Restrict event to selected group (and its subgroups)."
 
-#: ../templates/default/event.html.twig:180
+#: ../templates/default/event.html.twig:216
+#: ../templates/default/event_details.html.twig:24
 msgid "Location"
 msgstr "Location"
 
-#: ../templates/default/event.html.twig:185
+#: ../templates/default/event.html.twig:221
 msgid "Address"
 msgstr "Address"
 
-#: ../templates/default/event.html.twig:197
-#: ../templates/default/events.html.twig:41
-#: ../templates/default/events.html.twig:78
+#: ../templates/default/event.html.twig:233
+#: ../templates/default/events.html.twig:130
+#: ../templates/default/events.html.twig:162
 msgid "Town"
 msgstr "Town"
 
-#: ../templates/default/event.html.twig:204
+#: ../templates/default/event.html.twig:239
 msgid "Country"
 msgstr "Country"
 
-#: ../templates/default/event.html.twig:220
+#: ../templates/default/event.html.twig:255
 msgid "Choose an activity to add"
 msgstr "Choose an activity to add"
 
-#: ../templates/default/event.html.twig:228
+#: ../templates/default/event.html.twig:263
 msgid "Add selected activity to event"
 msgstr "Add selected activity to event"
 
-#: ../templates/default/event.html.twig:241
+#: ../templates/default/event.html.twig:276
 msgid "Choose an activity to remove"
 msgstr "Choose an activity to remove"
 
-#: ../templates/default/event.html.twig:249
+#: ../templates/default/event.html.twig:284
 msgid "Remove selected activity from event"
 msgstr "Remove selected activity from event"
 
-#: ../templates/default/event.html.twig:254
+#: ../templates/default/event.html.twig:289
 msgid "Please choose an activity to remove"
 msgstr "Please choose an activity to remove"
 
-#: ../templates/default/event.html.twig:261
-#: ../templates/default/public_events.html.twig:138
-msgid "Required"
-msgstr "Required"
+#: ../templates/default/event.html.twig:313
+#: ../templates/default/event_details.html.twig:40
+msgid "Price per person"
+msgstr "Price per person"
 
-#: ../templates/default/event.html.twig:278
+#: ../templates/default/event.html.twig:324
 msgid "No activity available in the database."
 msgstr "No activity available in the database."
+
+#: ../templates/default/event.html.twig:329
+msgid "Create an activity, and add it to event"
+msgstr "Create an activity, and add it to event"
+
+#: ../templates/default/event.html.twig:333
+msgid "Please enter the name of the activity to create"
+msgstr "Please enter the name of the activity to create"
+
+#: ../templates/default/event.html.twig:335
+msgid "Create"
+msgstr "Create"
+
+#: ../templates/default/event_details.html.twig:19
+#: ../templates/default/events.html.twig:130
+#: ../templates/default/events.html.twig:161
+#: ../templates/default/my_bookings.html.twig:21
+#: ../templates/default/my_bookings.html.twig:33
+msgid "Date"
+msgstr "Date"
+
+#: ../templates/default/event_details.html.twig:28
+msgid "See on a map"
+msgstr "See on a map"
+
+#: ../templates/default/event_details.html.twig:41
+#: ../templates/default/event_details.html.twig:56
+msgid "Free"
+msgstr "Free"
+
+#: ../templates/default/event_details.html.twig:84
+#: ../templates/default/event_show.html.twig:58
+msgid "My booking"
+msgstr "My booking"
+
+#: ../templates/default/event_popup.html.twig:30
+msgid "You have booked this event"
+msgstr "You have booked this event"
+
+#: ../templates/default/event_show.html.twig:25
+#: ../templates/default/event_show.html.twig:34
+#: ../templates/default/public_events.html.twig:132
+msgid "Add to my calendar"
+msgstr "Add to my calendar"
+
+#: ../templates/default/event_show.html.twig:43
+#: ../templates/default/events.html.twig:233
+msgid "Duplicate"
+msgstr "Duplicate"
+
+#: ../templates/default/event_show.html.twig:81
+msgid "You have not booked yet."
+msgstr "You have not booked yet."
+
+#: ../templates/default/event_show.html.twig:87
+#: ../templates/default/event_state.html.twig:13
+msgid "Event is full"
+msgstr "Event is full"
+
+#: ../templates/default/event_show.html.twig:87
+msgid "You cannot book this event."
+msgstr "You cannot book this event."
+
+#: ../templates/default/event_show.html.twig:87
+#: ../templates/default/event_state.html.twig:10
+#: ../templates/default/events.html.twig:165
+#: ../templates/default/events.html.twig:170
+msgid "Event is closed"
+msgstr "Event is closed"
+
+#: ../templates/default/event_show.html.twig:107
+msgid "Paid bookings"
+msgstr "Paid bookings"
+
+#: ../templates/default/event_show.html.twig:112
+msgid "Received amount"
+msgstr "Received amount"
+
+#: ../templates/default/event_show.html.twig:120
+msgid "Show bookings"
+msgstr "Show bookings"
+
+#: ../templates/default/event_show.html.twig:139
+msgid "Event information"
+msgstr "Event information"
+
+#: ../templates/default/event_state.html.twig:17
+#: ../templates/default/events.html.twig:165
+#: ../templates/default/events.html.twig:168
+msgid "Event is open"
+msgstr "Event is open"
+
+#: ../templates/default/event_state.html.twig:17
+#, php-format
+msgid "%1$s place left out of %2$s"
+msgid_plural "%1$s places left out of %2$s"
+msgstr[0] "%1$s place left out of %2$s"
+msgstr[1] "%1$s places left out of %2$s"
+
+#: ../templates/default/event_state.html.twig:20
+#, php-format
+msgid "Bookings are possible until %1$s"
+msgstr "Bookings are possible until %1$s"
 
 #: ../templates/default/events.html.twig:19
 #, php-format
@@ -838,48 +1385,104 @@ msgid_plural "%1$s events"
 msgstr[0] "%1$s event"
 msgstr[1] "%1$s events"
 
-#: ../templates/default/events.html.twig:35
-msgid "New event"
-msgstr "New event"
+#: ../templates/default/events.html.twig:45
+msgid "Name or town"
+msgstr "Name or town"
 
-#: ../templates/default/events.html.twig:41
-#: ../templates/default/events.html.twig:77
-msgid "Date"
-msgstr "Date"
+#: ../templates/default/events.html.twig:79
+msgid "Period:"
+msgstr "Period:"
 
-#: ../templates/default/events.html.twig:41
-#: ../templates/default/events.html.twig:80
+#: ../templates/default/events.html.twig:79
+msgid "Upcoming"
+msgstr "Upcoming"
+
+#: ../templates/default/events.html.twig:79
+msgid "Past"
+msgstr "Past"
+
+#: ../templates/default/events.html.twig:87
+msgid "Bookings:"
+msgstr "Bookings:"
+
+#: ../templates/default/events.html.twig:87
+#: ../templates/default/events.html.twig:130
+#: ../templates/default/events.html.twig:164
 msgid "Open"
 msgstr "Open"
 
-#: ../templates/default/events.html.twig:81
-#: ../templates/default/events.html.twig:84
-msgid "Event is open"
-msgstr "Event is open"
+#: ../templates/default/events.html.twig:87
+msgid "Closed"
+msgstr "Closed"
 
-#: ../templates/default/events.html.twig:81
-#: ../templates/default/events.html.twig:86
-msgid "Event is closed"
-msgstr "Event is closed"
-
-#: ../templates/default/events.html.twig:93
+#: ../templates/default/events.html.twig:177
 #, php-format
 msgid "%1$s: export bookings as CSV"
 msgstr "%1$s: export bookings as CSV"
 
-#: ../templates/default/events.html.twig:106
+#: ../templates/default/events.html.twig:192
+#, php-format
+msgid "%1$s: print attendance sheet"
+msgstr "%1$s: print attendance sheet"
+
+#: ../templates/default/events.html.twig:205
 #, php-format
 msgid "%1$s: show bookings"
 msgstr "%1$s: show bookings"
 
-#: ../templates/default/events.html.twig:111
+#: ../templates/default/events.html.twig:211
+msgid "Download"
+msgstr "Download"
+
+#: ../templates/default/events.html.twig:211
 #, php-format
 msgid "%1$s: download for calendar applications"
 msgstr "%1$s: download for calendar applications"
 
-#: ../templates/default/events.html.twig:160
+#: ../templates/default/events.html.twig:233
+#, php-format
+msgid "%1$s: duplicate"
+msgstr "%1$s: duplicate"
+
+#: ../templates/default/events.html.twig:275
 msgid "No event has been found"
 msgstr "No event has been found"
+
+#: ../templates/default/my_bookings.html.twig:14
+msgid "You have not booked any event yet."
+msgstr "You have not booked any event yet."
+
+#: ../templates/default/preferences.html.twig:12
+msgid "Emails to members"
+msgstr "Emails to members"
+
+#: ../templates/default/preferences.html.twig:13
+msgid "Send emails to members about their bookings"
+msgstr "Send emails to members about their bookings"
+
+#: ../templates/default/preferences.html.twig:20
+msgid ""
+"Members are told when their booking is made, changed or cancelled, and when "
+"dates or place of the event change, or it is removed."
+msgstr ""
+"Members are told when their booking is made, changed or cancelled, and when "
+"dates or place of the event change, or it is removed."
+
+#: ../templates/default/preferences.html.twig:23
+msgid "Edit emails content"
+msgstr "Edit emails content"
+
+#: ../templates/default/preferences.html.twig:28
+msgid "Remind attendees, in days before the event"
+msgstr "Remind attendees, in days before the event"
+
+#: ../templates/default/preferences.html.twig:28
+msgid ""
+"0 not to send reminders. They need the events:reminders command to run every "
+"day."
+msgstr ""
+"0 not to send reminders. They need the events:reminders command to run every "
+"day."
 
 #: ../templates/default/public_events.html.twig:13
 msgid "Display"
@@ -906,14 +1509,6 @@ msgstr "Copy subscription address"
 #: ../templates/default/public_events.html.twig:59
 msgid "No upcoming event"
 msgstr "No upcoming event"
-
-#: ../templates/default/public_events.html.twig:122
-msgid "See on a map"
-msgstr "See on a map"
-
-#: ../templates/default/public_events.html.twig:162
-msgid "Add to my calendar"
-msgstr "Add to my calendar"
 
 #: ../templates/default/subscription_help.html.twig:13
 msgid "Google Calendar"
