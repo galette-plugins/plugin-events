@@ -49,7 +49,7 @@ For one group only. The others do not see it.
 
 ## Open your events to everyone
 
-New in version 3.0, for Galette 1.4.
+New in version 3.0, for Galette 2.0.
 
 * **A public page** Choose the events to announce, and visitors find them without an account. Bookings are never shown there.
 * **In the calendar of your phone** Subscribe once, and events appear there with their changes.

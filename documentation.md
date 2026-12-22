@@ -34,7 +34,7 @@ And this is finished; Events plugin is installed :)
 
 ## Upgrade to 3.0.0
 
-Version 3.0.0 requires Galette 1.4. Back up your database, replace the plugin files, then update the plugin database from the plugins management page, as for the installation.
+Version 3.0.0 requires Galette 2.0. Back up your database, replace the plugin files, then update the plugin database from the plugins management page, as for the installation.
 
 Your events and bookings are kept as they are: events have no limit of attendees, no booking deadline and no price until you set them, and amounts of existing bookings do not change.
 
