@@ -1,0 +1,39 @@
+{#
+ # This file is part of Galette Events plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2018-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends "page.html.twig" %}
+
+{% block content %}
+    <form action="{{ url_for("events_store_preferences") }}" method="post" class="ui form">
+        <div class="ui segment">
+            <h2 class="ui small dividing header">{{ _T("Emails to members", "events") }}</h2>
+            {% include "components/forms/checkbox.html.twig" with {
+                id: 'notify_members',
+                value: 1,
+                label: _T("Send emails to members about their bookings", "events"),
+                checked: notify_members
+            } %}
+            <p>
+                {{ _T("Members are told when their booking is made, changed or cancelled, and when dates or place of the event change, or it is removed.", "events") }}
+            </p>
+            <p>
+                <a href="{{ url_for("texts") }}">{{ _T("Edit emails content", "events") }}</a>
+            </p>
+
+            {% include "components/forms/number.html.twig" with {
+                id: 'reminder_days',
+                value: reminder_days,
+                label: _T("Remind attendees, in days before the event", "events"),
+                description: _T("0 not to send reminders. They need the events:reminders command to run every day.", "events")
+            } %}
+        </div>
+        <div class="ui basic center aligned fitted segment">
+            <button type="submit" class="action ui labeled icon primary button">
+                <i class="save icon" aria-hidden="true"></i> {{ _T("Save") }}
+            </button>
+        </div>
+    </form>
+{% endblock %}

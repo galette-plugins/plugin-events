@@ -18,13 +18,16 @@ use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
+use Galette\Core\Plugins\ConsoleCommandsProviderInterface;
 use Galette\Core\Plugins\DashboardProviderInterface;
 use Galette\Core\Plugins\InstallableInterface;
 use Galette\Core\Plugins\MemberActionProviderInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
 use Galette\Core\Plugins\NewsProviderInterface;
 use Galette\Core\Plugins\PermissionsProviderInterface;
+use Galette\Core\Plugins\PreferencesProviderInterface;
 use Galette\Core\Plugins\PublicPagesProviderInterface;
+use Galette\Core\Plugins\TextsProviderInterface;
 use Galette\Entity\Adherent;
 use Galette\Entity\Group;
 use Galette\Core\GalettePlugin;
@@ -49,7 +52,10 @@ class PluginGaletteEvents extends GalettePlugin implements
     DashboardProviderInterface,
     MemberActionProviderInterface,
     PublicPagesProviderInterface,
-    PermissionsProviderInterface
+    PermissionsProviderInterface,
+    PreferencesProviderInterface,
+    TextsProviderInterface,
+    ConsoleCommandsProviderInterface
 {
     #[Inject]
     protected Db $zdb;
@@ -174,6 +180,21 @@ class PluginGaletteEvents extends GalettePlugin implements
                     ]
                 ]
             );
+        }
+
+        //settings go to the configuration menu, among other plugins ones
+        if ($this->login->isAdmin()) {
+            $menus['configuration'] = [
+                'items' => [
+                    [
+                        'label' => _T('Events', 'events'),
+                        'title' => _T('Events preferences', 'events'),
+                        'route' => [
+                            'name' => 'events_preferences'
+                        ]
+                    ]
+                ]
+            ];
         }
 
         return $menus;
@@ -377,5 +398,45 @@ class PluginGaletteEvents extends GalettePlugin implements
             return 1.1;
         }
         return in_array('capacity', $columns, strict: true) ? null : 1.2;
+    }
+
+    /**
+     * Get the preferences the plugin declares
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function getPreferences(): array
+    {
+        return EventsPreferences::getSchema();
+    }
+
+    /**
+     * Get default emails texts
+     *
+     * @return list<array{tref: string, tsubject: string, tbody: string, tcomment: string}>
+     */
+    public function getTexts(): array
+    {
+        return Notifier::getTexts();
+    }
+
+    /**
+     * Get patterns emails texts may use
+     *
+     * @return array<string, array{title: string, pattern: string}>
+     */
+    public function getTextsPatterns(): array
+    {
+        return Notifier::getPatterns();
+    }
+
+    /**
+     * Get console commands
+     *
+     * @return list<class-string<\Galette\Console\Command\AbstractCommand>>
+     */
+    public function getConsoleCommands(): array
+    {
+        return [Console\Reminders::class];
     }
 }

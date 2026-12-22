@@ -29,6 +29,7 @@ use GaletteEvents\Feeds;
 use GaletteEvents\Ics;
 use GaletteEvents\Viewer;
 use GaletteEvents\NotFoundException;
+use GaletteEvents\Notifier;
 use GaletteEvents\Repository\Events;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
@@ -787,6 +788,7 @@ class EventsController extends AbstractController
             $post = $this->createActivity($post, $error_detected);
         }
 
+        $known = $event->getAnnounced();
         // Validation
         $valid = $event->check($post);
 
@@ -815,6 +817,7 @@ class EventsController extends AbstractController
                 successes: $success_detected,
                 errors: $error_detected
             );
+            $success_detected = $this->notifyAttendees($event, $known, $success_detected);
         } else {
             $goto_list = false;
         }
@@ -839,6 +842,39 @@ class EventsController extends AbstractController
 
     // /CRUD - Update
     // CRUD - Delete
+
+    /**
+     * Tell attendees when dates or place of a stored event have changed
+     *
+     * @param Event                 $event     Event
+     * @param array{string, string} $known     What attendees know
+     * @param list<string>          $successes Success messages, none if event has not been stored
+     *
+     * @return list<string> Success messages
+     */
+    private function notifyAttendees(Event $event, array $known, array $successes): array
+    {
+        if ($successes === [] || $known === $event->getAnnounced()) {
+            return $successes;
+        }
+        $sent = $this->notifier->notifyAll(
+            Notifier::TEXT_EVENT_CHANGED,
+            $this->factory->make(Bookings::class)->getEventBookings($event)
+        );
+        if ($sent > 0) {
+            $successes[] = str_replace(
+                '%1$s',
+                (string)$sent,
+                _Tn(
+                    singular: '%1$s member has been told by email about the new dates or place.',
+                    plural: '%1$s members have been told by email about the new dates or place.',
+                    count: $sent,
+                    domain: 'events'
+                )
+            );
+        }
+        return $successes;
+    }
 
     /**
      * Create the activity typed in event form, and have it attached to the event
@@ -931,7 +967,10 @@ class EventsController extends AbstractController
     protected function doDelete(array $args, array $post): bool
     {
         $event = $this->factory->make(Event::class, ['args' => (int)$post['id']]);
+        //bookings are removed along with the event
+        $bookings = $this->factory->make(Bookings::class)->getEventBookings($event);
         $event->remove();
+        $this->notifier->notifyAll(Notifier::TEXT_EVENT_REMOVED, $bookings);
         return true;
     }
 

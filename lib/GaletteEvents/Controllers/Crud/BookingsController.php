@@ -24,6 +24,7 @@ use GaletteEvents\Booking;
 use GaletteEvents\Controllers\PdfController;
 use GaletteEvents\Event;
 use GaletteEvents\NotFoundException;
+use GaletteEvents\Notifier;
 use GaletteEvents\Repository\Bookings;
 use GaletteEvents\Repository\Events;
 use Slim\Psr7\Request;
@@ -406,6 +407,7 @@ class BookingsController extends AbstractController
         if ($booking === null || !$booking->cancel()) {
             return $this->redirectNotCancellable($response, $id);
         }
+        $this->notifier->notify(Notifier::TEXT_CANCELLED, $booking);
 
         return $this->redirect(
             response: $response,
@@ -823,6 +825,7 @@ class BookingsController extends AbstractController
         $error_detected = [];
         $goto_list = true;
 
+        $former = clone $booking;
         // Validation
         if (!$booking->check($post)) {
             $error_detected = array_merge($error_detected, $booking->getErrors());
@@ -839,6 +842,7 @@ class BookingsController extends AbstractController
             );
         }
 
+        $this->notifyMember($booking, $former, $success_detected);
         $warning_detected = $this->getCapacityWarnings($booking, $success_detected);
         if (!isset($post['save'])) {
             $error_detected = [];
@@ -925,11 +929,33 @@ class BookingsController extends AbstractController
     {
         $booking = $this->factory->make(Booking::class, ['args' => (int)$post['id']]);
         $booking->remove();
+        $this->notifier->notify(Notifier::TEXT_CANCELLED, $booking);
         return true;
     }
 
     // /CRUD - Delete
     // /CRUD
+
+    /**
+     * Tell the member about a booking that has been stored; comments and payments are not worth an email
+     *
+     * @param Booking      $booking   Booking
+     * @param Booking      $former    Booking before it has been changed, without id for a new one
+     * @param list<string> $successes Success messages, none if booking has not been stored
+     */
+    private function notifyMember(Booking $booking, Booking $former, array $successes): void
+    {
+        if ($successes === []) {
+            return;
+        }
+        if ($former->getId() !== null && $former->getMemberId() !== $booking->getMemberId()) {
+            //booking has been given to someone else
+            $this->notifier->notify(Notifier::TEXT_CANCELLED, $former);
+            $this->notifier->notify(Notifier::TEXT_BOOKED, $booking);
+        } elseif ($former->getAnnounced() !== $booking->getAnnounced()) {
+            $this->notifier->notify($former->getId() === null ? Notifier::TEXT_BOOKED : Notifier::TEXT_CHANGED, $booking);
+        }
+    }
 
     /**
      * Warn those who manage bookings when the stored one exceeds the capacity of its event

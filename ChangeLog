@@ -14,6 +14,8 @@
 - Town is no longer mandatory on events
 - Limit the number of attendees, and set a booking deadline on events
 - Set prices per person on events and activities, amounts of bookings are calculated from them
+- Send emails to members when their booking is made, changed or cancelled, and when the event changes or is removed
+- Remind members of the events they booked, with the events:reminders command
 
 * Unreleased - 2.4.0
 - Galette 2.0 compatible

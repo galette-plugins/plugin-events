@@ -14,3 +14,7 @@ ALTER TABLE galette_events_events
   ADD COLUMN price numeric(15,2) default NULL;
 ALTER TABLE galette_events_activitiesevents
   ADD COLUMN price numeric(15,2) default NULL;
+
+-- Day the member was reminded of the event
+ALTER TABLE galette_events_bookings
+  ADD COLUMN reminder_date date default NULL;

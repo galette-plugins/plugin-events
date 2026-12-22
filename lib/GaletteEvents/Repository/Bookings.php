@@ -27,6 +27,8 @@ use GaletteEvents\Booking;
 use GaletteEvents\Filters\BookingsList;
 use Laminas\Db\Sql\Select;
 
+use function Safe\strtotime;
+
 /**
  * Bookings
  *
@@ -152,6 +154,60 @@ class Bookings extends AbstractRepository
         );
         $select->where(['b.' . Adherent::PK => $member]);
         $select->order(['e.begin_date DESC', 'b.' . Booking::PK . ' DESC']);
+
+        $bookings = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $bookings[] = $this->factory->make(Booking::class, ['args' => $row]);
+        }
+        $this->loadEvents($bookings);
+        return $bookings;
+    }
+
+    /**
+     * Get every booking of an event
+     *
+     * @param Event $event Event
+     *
+     * @return list<Booking>
+     */
+    public function getEventBookings(Event $event): array
+    {
+        $select = $this->zdb->select(EVENTS_PREFIX . Booking::TABLE);
+        $select->where([Event::PK => $event->getId()]);
+        $bookings = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $bookings[] = $this->factory->make(Booking::class, ['args' => $row])->useEvent($event);
+        }
+        return $bookings;
+    }
+
+    /**
+     * Get bookings whose member has to be reminded of the event
+     *
+     * Events begin within given days; those who booked today already know.
+     *
+     * @param int $days Number of days before events, 0 for no reminder
+     *
+     * @return list<Booking>
+     */
+    public function getToRemind(int $days): array
+    {
+        if ($days <= 0) {
+            return [];
+        }
+
+        $today = date('Y-m-d');
+        $select = $this->zdb->select(EVENTS_PREFIX . Booking::TABLE, 'b');
+        $select->join(
+            ['e' => PREFIX_DB . EVENTS_PREFIX . Event::TABLE],
+            'b.' . Event::PK . '= e.' . Event::PK,
+            []
+        );
+        $select->where->isNull('b.reminder_date')
+            ->greaterThan('e.begin_date', $today)
+            ->lessThanOrEqualTo('e.begin_date', date('Y-m-d', strtotime('+' . $days . ' days')))
+            ->lessThan('b.creation_date', $today);
+        $select->order(['e.begin_date', 'b.' . Booking::PK]);
 
         $bookings = [];
         foreach ($this->zdb->execute($select) as $row) {

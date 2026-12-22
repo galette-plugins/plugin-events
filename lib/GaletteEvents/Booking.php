@@ -23,6 +23,7 @@ use Galette\Interfaces\AccessSubjectInterface;
 use Galette\Util\Currency;
 use Analog\Analog;
 use GaletteEvents\Repository\Events;
+use Laminas\Db\Sql\Expression;
 
 /**
  * Booking entity
@@ -62,6 +63,7 @@ class Booking implements AccessSubjectInterface
     private array $stored_places = [];
     /** @var ?array{?int, int, list<int>} Event, number of persons and activities, as stored */
     private ?array $stored_selection = null;
+    private ?int $stored_member = null;
 
     /**
      * Default constructor
@@ -117,6 +119,7 @@ class Booking implements AccessSubjectInterface
         $this->stored_places = [$this->event => $this->number_people];
         $this->loadActivities();
         $this->stored_selection = $this->getSelection();
+        $this->stored_member = $this->member;
     }
 
     /**
@@ -348,6 +351,26 @@ class Booking implements AccessSubjectInterface
         }
         $event = $id === $this->event ? $this->getEvent() : $this->factory->make(Event::class, ['args' => $id]);
         return $event?->getAmount($people, $activities) !== null;
+    }
+
+    /**
+     * Get what the member is told about when it changes: event, persons, activities and amount
+     *
+     * @return ?array{?int, int, list<int>, ?float} null for a booking that is not stored
+     */
+    public function getAnnounced(): ?array
+    {
+        return $this->id === null ? null : [...$this->getSelection(), $this->amount];
+    }
+
+    /**
+     * Store that the member has been reminded of the event today
+     */
+    public function storeReminder(): void
+    {
+        $update = $this->zdb->update($this->getTableName());
+        $update->set(['reminder_date' => date('Y-m-d')])->where([self::PK => $this->id]);
+        $this->zdb->execute($update);
     }
 
     /**
@@ -649,6 +672,10 @@ class Booking implements AccessSubjectInterface
                 );
             } else {
                 //we're editing an existing booking
+                if ($this->event !== ($this->stored_selection[0] ?? null) || $this->member !== $this->stored_member) {
+                    //whoever has been reminded, it was of something else
+                    $values['reminder_date'] = new Expression('NULL');
+                }
                 $update = $this->zdb->update($this->getTableName());
                 $update
                     ->set($values)
@@ -670,6 +697,7 @@ class Booking implements AccessSubjectInterface
         $this->stored_amount = $this->amount;
         $this->stored_places = [(int)$this->event => $this->number_people];
         $this->stored_selection = $this->getSelection();
+        $this->stored_member = $this->member;
     }
 
     /**
