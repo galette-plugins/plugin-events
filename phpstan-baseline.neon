@@ -1,7 +1,7 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Cognitive complexity for "GaletteEvents\\Booking\:\:check\(\)" is 52, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteEvents\\Booking\:\:check\(\)" is 37, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteEvents/Booking.php
@@ -67,7 +67,7 @@ parameters:
 			path: lib/GaletteEvents/Event.php
 
 		-
-			message: '#^Cognitive complexity for "GaletteEvents\\Event\:\:check\(\)" is 62, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteEvents\\Event\:\:check\(\)" is 51, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteEvents/Event.php
@@ -109,7 +109,7 @@ parameters:
 			path: lib/GaletteEvents/Fixtures.php
 
 		-
-			message: '#^Cognitive complexity for "GaletteEvents\\Fixtures\:\:addBookings\(\)" is 24, keep it under 15$#'
+			message: '#^Cognitive complexity for "GaletteEvents\\Fixtures\:\:addBookings\(\)" is 21, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: lib/GaletteEvents/Fixtures.php

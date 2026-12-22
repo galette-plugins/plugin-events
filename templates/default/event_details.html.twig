@@ -22,6 +22,12 @@
         </div>
     </div>
 {% endif %}
+{% if event.getPrice() is not null %}
+    <div class="item">
+        <i class="ticket alternate icon" aria-hidden="true"></i>
+        <div class="content">{{ event.getPrice() > 0 ? _T("%1$s per person", "events")|replace({"%1$s": event.getPrice()|amount}) : _T("Free", "events") }}</div>
+    </div>
+{% endif %}
 </div>
 {% if event.getComment() is not empty %}
 <p>{{ event.getComment()|nl2br }}</p>
@@ -36,6 +42,9 @@
         {{ activity.activity.getName() }}
         {% if activity.status == constant('GaletteEvents\\Activity::REQUIRED') %}
         <span class="detail">{{ _T("Required", "events") }}</span>
+        {% endif %}
+        {% if activity.price is not null %}
+        <span class="detail">{{ activity.price > 0 ? activity.price|amount : _T("Free", "events") }}</span>
         {% endif %}
     </span>
     {% endfor %}

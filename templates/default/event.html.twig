@@ -128,6 +128,16 @@
                         description: _T("Last day to book, up to the beginning of the event when empty.", "events")
                     } %}
                 </div>
+                <div class="two fields">
+                    <div class="field">
+                        <label for="price">{{ _T("Price per person, without activities", "events") }}</label>
+                        {% include "components/forms/amount.html.twig" with {
+                            id: 'price',
+                            value: event.getPrice()
+                        } only %}
+                        <div class="field-description">{{ _T("0 for a free event; leave empty not to display any price. Bookings already made keep their amount.", "events") }}</div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -290,13 +300,24 @@
             } %}
             {% for item in activities %}
                 <input type="hidden" name="activities_ids[]" value="{{ item.activity.getId() }}"/>
-                {% include "components/forms/select.html.twig" with {
-                    id: 'activities_status_' ~ item.activity.getId(),
-                    name: 'activities_status[]',
-                    value: item.status,
-                    values: status_values,
-                    label: item.activity.getName()
-                } %}
+                <div class="fields">
+                    {% include "components/forms/select.html.twig" with {
+                        id: 'activities_status_' ~ item.activity.getId(),
+                        name: 'activities_status[]',
+                        value: item.status,
+                        values: status_values,
+                        label: item.activity.getName(),
+                        component_class: 'twelve wide field'
+                    } %}
+                    <div class="four wide field">
+                        <label for="activities_prices_{{ item.activity.getId() }}">{{ _T("Price per person", "events") }}</label>
+                        {% include "components/forms/amount.html.twig" with {
+                            id: 'activities_prices_' ~ item.activity.getId(),
+                            name: 'activities_prices[]',
+                            value: item.price
+                        } only %}
+                    </div>
+                </div>
             {% endfor %}
         {% endif %}
     {% else %}

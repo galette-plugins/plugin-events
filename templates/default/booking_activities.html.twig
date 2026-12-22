@@ -10,7 +10,7 @@
         id: 'activity_' ~ aid,
         name: 'activities[]',
         value: aid,
-        label: item.activity.getName(),
+        label: item.activity.getName() ~ (item.price is null ? '' : ' (' ~ (item.price > 0 ? item.price|amount : _T("free", "events")) ~ ')'),
         checked: booking.has(aid),
         disabled: booking.getEventId() and not booking.getEvent().hasActivity(aid),
         required: booking.getEventId() and booking.getEvent().isActivityRequired(aid)

@@ -8,3 +8,9 @@
 ALTER TABLE galette_events_events
   ADD COLUMN capacity integer default NULL,
   ADD COLUMN booking_deadline date default NULL;
+
+-- Prices per person, of events and of each of their activities; none when they are not set
+ALTER TABLE galette_events_events
+  ADD COLUMN price numeric(15,2) default NULL;
+ALTER TABLE galette_events_activitiesevents
+  ADD COLUMN price numeric(15,2) default NULL;

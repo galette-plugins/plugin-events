@@ -175,6 +175,7 @@ var _eventsBookingEvent = function() {
         $save.prop('disabled', id > 0);
         if (!(id > 0)) {
             $activities.empty();
+            $('#booking_amount').empty();
             return;
         }
         var checked = $activities.find('input:checked').map(function() {
@@ -197,6 +198,7 @@ var _eventsBookingEvent = function() {
                 $activities.find('input[type="checkbox"]:enabled').each(function() {
                     this.checked = this.checked || checked.indexOf(this.value) !== -1;
                 });
+                $activities.trigger('galette-events:loaded');
             })
             .fail(function() {
                 if (current === request) {
@@ -204,6 +206,48 @@ var _eventsBookingEvent = function() {
                 }
             });
     });
+};
+
+/* Booking form: amount follows attendees and activities, unless another one has been entered */
+var _eventsBookingAmount = function() {
+    var $amount = $('#booking_amount');
+    if (!$amount.length) {
+        return;
+    }
+    var $form = $amount.closest('form');
+    var $field = $form.find('#amount');
+    var getProposed = function() {
+        return String($amount.find('[data-amount]').attr('data-amount') || '');
+    };
+    var proposed = getProposed();
+    var request = 0;
+    var update = function() {
+        var id = parseInt($form.find('[name="event"]').val(), 10);
+        var current = ++request;
+        if (!(id > 0)) {
+            return;
+        }
+        $.get($amount.data('url').replace(/0$/, id), {
+            booking: $amount.data('booking'),
+            people: $form.find('#number_people').val(),
+            activities: $form.find('#booking_activities input:checked').map(function() {
+                return this.value;
+            }).get()
+        }).done(function(html) {
+            //answers may come in another order
+            if (current !== request) {
+                return;
+            }
+            $amount.html(html);
+            var entered = $.trim($field.val()).replace(',', '.');
+            if (!$form.find('#paid').is(':checked') && (entered === '' || Number(entered) === Number(proposed || NaN))) {
+                $field.val(getProposed());
+            }
+            proposed = getProposed();
+        });
+    };
+    $form.on('change', '#number_people, #booking_activities input', update);
+    $form.on('galette-events:loaded', update);
 };
 
 /* Bookings list: mailing to the members of selected bookings */
@@ -225,6 +269,7 @@ var _eventsPayment = function() {
 $(function() {
     _eventsActivities();
     _eventsBookingEvent();
+    _eventsBookingAmount();
     _eventsWhen();
     _eventsVisibility();
     _eventsSubscription();

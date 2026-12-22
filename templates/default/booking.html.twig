@@ -91,6 +91,9 @@
                 <div id="booking_activities" aria-live="polite" data-url="{{ url_for("ajax-events_booking_activities", {"id": 0}) }}">
                     {% include "@PluginGaletteEvents/booking_activities.html.twig" with {booking: booking} only %}
                 </div>
+                <div id="booking_amount" aria-live="polite" data-url="{{ url_for("ajax-events_booking_amount", {"id": 0}) }}" data-booking="{{ booking.getId() }}">
+                    {% include "@PluginGaletteEvents/booking_amount.html.twig" with {booking: booking} only %}
+                </div>
             </div>
         </div>
 
@@ -112,7 +115,7 @@
                     <label for="amount">{{ _T("Amount", "events") }}</label>
                     {% include "components/forms/amount.html.twig" with {
                         id: 'amount',
-                        value: booking.getAmount()
+                        value: booking.getId() ? booking.getAmount() : booking.getAmount() ?? booking.getProposedAmount()
                     } only %}
                 </div>
 
