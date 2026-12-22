@@ -2,6 +2,8 @@
 - Filter events on name, town, dates, group, period, and whether they are open
 - Filter bookings on the group of their members, and on missing amounts; events are listed with their dates
 - Show activities and total attendees in bookings list
+- Print the attendance sheet of an event, or of selected bookings
+- Export payment state, booking date and comment of bookings
 
 * Unreleased - 2.4.0
 - Galette 2.0 compatible

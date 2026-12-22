@@ -210,11 +210,7 @@
                         </span>
                     </td>
                     <td class="{{ rclass }} collapsing" data-col-label="{{ _T("Attendees", "events") }}">{{ booking.getNumberPeople() }}</td>
-                    <td class="{{ rclass }}" data-col-label="{{ _T("Activities", "events") }}">
-        {%- for item in booking.getActivities()|filter(item => item.checked) -%}
-                        {{ item.activity.getName() }}{% if not loop.last %}, {% endif %}
-        {%- endfor -%}
-                    </td>
+                    <td class="{{ rclass }}" data-col-label="{{ _T("Activities", "events") }}">{{ booking.getCheckedActivities()|join(', ') }}</td>
     {% if not no_action %}
                     <td class="{{ rclass }} center actions_row collapsing">
             {% set actions = [] %}
@@ -302,6 +298,11 @@
 
         {% if can('member:print') %}
             {% set batch_actions = (batch_actions ?? [])|merge([
+                {
+                    'name': 'attendance__directdownload',
+                    'label': _T("Attendance sheet"),
+                    'icon': 'file pdf'
+                },
                 {
                     'name': 'labels__directdownload',
                     'label': _T("Generate labels"),

@@ -652,6 +652,22 @@ class Booking implements AccessSubjectInterface
     }
 
     /**
+     * Get names of checked activities
+     *
+     * @return list<string>
+     */
+    public function getCheckedActivities(): array
+    {
+        $names = [];
+        foreach ($this->activities as $entry) {
+            if ($entry['checked']) {
+                $names[] = $entry['activity']->getName();
+            }
+        }
+        return $names;
+    }
+
+    /**
      * Can current logged-in user book an event
      *
      * Members managing bookings of every group can book any event, others

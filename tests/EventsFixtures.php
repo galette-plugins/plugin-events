@@ -18,6 +18,8 @@ use GaletteEvents\Booking;
 use GaletteEvents\Event;
 use GaletteEvents\Feeds;
 
+use function Safe\strtotime;
+
 /**
  * Events, bookings and groups for plugin tests
  *
