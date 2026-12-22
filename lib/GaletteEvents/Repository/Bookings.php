@@ -122,6 +122,45 @@ class Bookings extends AbstractRepository
     }
 
     /**
+     * Get the booking of a member on an event, if any
+     *
+     * @param Event $event  Event
+     * @param int   $member Member ID
+     */
+    public function getMemberBooking(Event $event, int $member): ?Booking
+    {
+        $select = $this->zdb->select(EVENTS_PREFIX . Booking::TABLE);
+        $select->where([Event::PK => $event->getId(), Adherent::PK => $member]);
+        $row = $this->zdb->execute($select)->current();
+        return $row === null ? null : $this->factory->make(Booking::class, ['args' => $row])->useEvent($event);
+    }
+
+    /**
+     * Get figures of filtered bookings
+     *
+     * @return array{bookings: int, people: int, paid: int, amount: float, received: float}
+     */
+    public function getSummary(): array
+    {
+        $select = $this->buildSelect();
+        $select->columns([
+            'bookings'  => new Expression('COUNT(*)'),
+            'people'    => new Expression('SUM(COALESCE(b.number_people, 1))'),
+            'paid'      => new Expression('SUM(CASE WHEN b.is_paid = true THEN 1 ELSE 0 END)'),
+            'amount'    => new Expression('SUM(b.payment_amount)'),
+            'received'  => new Expression('SUM(CASE WHEN b.is_paid = true THEN b.payment_amount ELSE 0 END)')
+        ]);
+        $row = $this->zdb->execute($select)->current();
+        return [
+            'bookings'  => (int)$row['bookings'],
+            'people'    => (int)$row['people'],
+            'paid'      => (int)$row['paid'],
+            'amount'    => (float)$row['amount'],
+            'received'  => (float)$row['received']
+        ];
+    }
+
+    /**
      * Mark bookings as paid: all of them, or none if one fails
      *
      * Bookings that have been paid, changed or removed since they have been loaded are skipped.

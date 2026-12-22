@@ -20,6 +20,7 @@ return new PluginDefinition(
     date: '2026-11-10',         //Release date
     acls: [                     //Permissions needed
         'events_events'             => 'member',
+        'events_event_show'         => 'member',
         'events_event_ics'          => 'member',
         'events_bookings'           => 'member',
         'filter-eventslist'         => 'member',

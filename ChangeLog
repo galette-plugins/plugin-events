@@ -5,6 +5,7 @@
 - Print the attendance sheet of an event, or of selected bookings
 - Export payment state, booking date and comment of bookings
 - Mark selected bookings as paid
+- Event page, linked from lists, calendars and news
 
 * Unreleased - 2.4.0
 - Galette 2.0 compatible

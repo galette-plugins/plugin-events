@@ -20,6 +20,7 @@ $(function() {
   var options = JSON.parse(document.getElementById('calendar_options').textContent);
   //modal is written in the page, only its content changes
   var $modal = $('#calendar_event');
+  var $show = $modal.find('[data-action="show"]');
   var $edit = $modal.find('[data-action="edit"]');
   var $booking = $modal.find('[data-action="booking"]');
   var $ics = $modal.find('[data-action="ics"]');
@@ -48,7 +49,9 @@ $(function() {
       }
       var infos = info.event.extendedProps;
       //description is built and escaped server side, other values must be displayed as text
-      $modal.find('.header').text(infos.name + ' (' + infos.period + ')');
+      $show
+        .text(infos.name + ' (' + infos.period + ')')
+        .attr('href', infos.show_url);
       $modal.find('.content').html(infos.description);
       //links are given with the event, edit one only when current user can edit it
       $edit

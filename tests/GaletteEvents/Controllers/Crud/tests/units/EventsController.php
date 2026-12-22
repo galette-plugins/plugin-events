@@ -537,7 +537,7 @@ class EventsController extends GaletteRoutingTestCase
             $test_response = $this->app->handle($this->createRequest('events_events', $args));
             $this->assertSame(200, $test_response->getStatusCode());
             $this->expectNoLogEntry();
-            \Safe\preg_match_all('#/event/edit/\d+">([^<]+)</a>#', (string)$test_response->getBody(), $matches);
+            \Safe\preg_match_all('#/event/\d+">([^<]+)</a>#', (string)$test_response->getBody(), $matches);
             $orders[] = $matches[1];
         }
 
@@ -972,5 +972,98 @@ class EventsController extends GaletteRoutingTestCase
         $filter(['clear_filter' => '1']);
         $body = (string)$this->app->handle($this->createRequest('events_events'))->getBody();
         $this->assertStringContainsString('Hidden event', $body);
+    }
+
+    /**
+     * Get an event page
+     *
+     * @param int $id Event ID
+     */
+    private function getEventPage(int $id): string
+    {
+        $test_response = $this->app->handle($this->createRequest('events_event_show', ['id' => (string)$id]));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $this->expectNoLogEntry();
+        return (string)$test_response->getBody();
+    }
+
+    /**
+     * Event page is shown to those who can see the event; management to those who manage its bookings
+     */
+    public function testShow(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $other = $this->createGroup('Other group', [], [$member_two]);
+
+        $event = $this->insertEvent('Managed <event>', [
+            'id_group'  => $managed->getId(),
+            'comment'   => 'Bring <b>water</b>',
+            'zip'       => '59000'
+        ]);
+        $this->linkActivity($event, $this->insertActivity('Meal'), \GaletteEvents\Activity::REQUIRED);
+        $this->linkActivity($event, $this->insertActivity('Not offered'), \GaletteEvents\Activity::NO);
+        $closed = $this->insertEvent('Closed event', ['is_open' => false]);
+        $managed_closed = $this->insertEvent('Closed managed event', ['is_open' => false, 'id_group' => $managed->getId()]);
+        $hidden = $this->insertEvent('Other event', ['id_group' => $other->getId()]);
+
+        $this->logMember($this->dataAdherentOne());
+        $body = $this->getEventPage($event);
+        $this->assertStringContainsString('Managed &lt;event&gt;', $body);
+        $this->assertStringContainsString('Bring &lt;b&gt;water&lt;/b&gt;', $body);
+        $this->assertStringContainsString('59000 Lille', $body);
+        $this->assertStringContainsString('Meal', $body);
+        $this->assertStringNotContainsString('Not offered', $body);
+        $this->assertStringNotContainsString('id="event_management"', $body);
+        $booking_url = $this->routeparser->urlFor('events_booking_add') . '?event=';
+        $this->assertStringContainsString($booking_url . $event, $body);
+        $this->assertStringNotContainsString($booking_url . $closed, $this->getEventPage($closed));
+
+        //same answer for an event that is not visible, and for a missing one
+        foreach ([$hidden, $hidden + 100] as $id) {
+            $test_response = $this->app->handle($this->createRequest('events_event_show', ['id' => (string)$id]));
+            $this->assertSame([$this->routeparser->urlFor('events_events')], $test_response->getHeader('Location'));
+            $this->expectFlashData(['error_detected' => ['No event #' . $id . '.']]);
+        }
+
+        $booking = $this->insertBooking($event, $member_one->id, ['payment_amount' => 10, 'number_people' => 3]);
+        $this->insertBooking($event, $member_two->id, [
+            'payment_amount'    => 5,
+            'is_paid'           => $this->zdb->isPostgres() ? 'true' : 1
+        ]);
+        $body = $this->getEventPage($event);
+        $this->assertStringContainsString(
+            $this->routeparser->urlFor('events_booking_edit', ['id' => (string)$booking]),
+            $body
+        );
+        $this->assertStringNotContainsString($booking_url . $event, $body);
+        $this->login->logout();
+
+        //group manager
+        $this->logMember($this->dataAdherentTwo());
+        $body = $this->getEventPage($event);
+        $this->assertStringContainsString('id="event_management"', $body);
+        $this->assertMatchesRegularExpression('#1 / 2#', $body);
+        $this->assertStringNotContainsString(
+            $this->routeparser->urlFor('events_remove_event', ['id' => (string)$event]),
+            $body
+        );
+        $this->assertStringNotContainsString('id="event_management"', $this->getEventPage($closed));
+        //nor can they book closed events, even for members of their groups
+        $body = $this->getEventPage($managed_closed);
+        $this->assertStringContainsString('id="event_management"', $body);
+        $this->assertStringNotContainsString($booking_url . $managed_closed, $body);
+        $this->login->logout();
+
+        $this->logSuperAdmin();
+        $this->assertStringContainsString($booking_url . $managed_closed, $this->getEventPage($managed_closed));
+        $this->login->logout();
+
+        //visitors are sent to the login page; language of the last member remains after logout
+        $this->i18n->changeLanguage('en_US');
+        $this->expectLogin(
+            $this->app->handle($this->createRequest('events_event_show', ['id' => (string)$closed]))
+        );
     }
 }

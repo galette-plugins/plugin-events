@@ -730,7 +730,7 @@ class Booking implements AccessSubjectInterface
      *
      * @param Event $event Event
      */
-    private function canBook(Event $event): bool
+    public function canBook(Event $event): bool
     {
         if ($this->getGroupScope('events:bookings', $this->login) === null) {
             return true;

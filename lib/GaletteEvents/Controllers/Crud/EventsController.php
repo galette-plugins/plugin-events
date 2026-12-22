@@ -19,6 +19,9 @@ use Galette\Core\Pagination;
 use GaletteEvents\Filters\EventsList;
 use Galette\Entity\Adherent;
 use GaletteEvents\CalendarBundle;
+use GaletteEvents\Booking;
+use GaletteEvents\Filters\BookingsList;
+use GaletteEvents\Repository\Bookings;
 use GaletteEvents\Event;
 use GaletteEvents\Feeds;
 use GaletteEvents\Ics;
@@ -559,11 +562,52 @@ class EventsController extends AbstractController
             if ($row['can_edit']) {
                 $row['edit_url'] = $this->routeparser->urlFor('events_event_edit', ['id' => $id]);
             }
+            $row['show_url'] = $this->routeparser->urlFor('events_event_show', ['id' => $id]);
             $row['booking_url'] = $this->routeparser->urlFor('events_booking_add') . '?event=' . $id;
             $row['ics_url'] = $this->routeparser->urlFor('events_event_ics', ['id' => $id]);
         }
 
         return $this->withJson($response, $list);
+    }
+
+    /**
+     * Event page
+     *
+     * @param int $id Event id
+     */
+    #[Route(
+        name: 'events_event_show',
+        pattern: '/event/{id:\d+}'
+    )]
+    public function show(Request $request, Response $response, int $id): Response
+    {
+        try {
+            $event = $this->factory->make(Event::class, ['args' => $id]);
+        } catch (NotFoundException) {
+            return $this->redirectNotFound($response, $id);
+        }
+
+        //same answer as a missing event, not to disclose it exists
+        if (!$event->canShow($this->login)) {
+            return $this->redirectNotFound($response, $id);
+        }
+
+        $filters = new BookingsList($this->preferences);
+        $filters->event_filter = $id;
+        $bookings = $this->factory->make(Bookings::class, ['filters' => $filters]);
+
+        $this->view->render(
+            $response,
+            $this->getTemplate('event_show'),
+            [
+                'page_title'    => $event->getName(),
+                'event'         => $event,
+                'booking'       => $this->login->id ? $bookings->getMemberBooking($event, $this->login->id) : null,
+                'can_book'      => $this->factory->make(Booking::class)->canBook($event),
+                'summary'       => $this->accessControl->can('events:bookings', $event) ? $bookings->getSummary() : null,
+            ]
+        );
+        return $response;
     }
 
     /**

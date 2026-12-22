@@ -34,6 +34,7 @@ use GaletteEvents\Filters\EventsList;
 use GaletteEvents\Repository\Events;
 use Laminas\Db\Metadata\Object\ConstraintObject;
 use Laminas\Db\Metadata\Source\Factory;
+use Slim\Routing\RouteParser;
 
 /**
  * Galette Events plugin
@@ -116,6 +117,9 @@ class PluginGaletteEvents extends GalettePlugin implements
     #[Inject]
     protected Preferences $preferences;
 
+    #[Inject]
+    protected RouteParser $routeparser;
+
     /**
      * Extra menus entries
      *
@@ -134,7 +138,7 @@ class PluginGaletteEvents extends GalettePlugin implements
                         'label' => _T('Events', 'events'),
                         'route' => [
                             'name' => 'events_events',
-                            'aliases' => ['events_event_add', 'events_event_edit']
+                            'aliases' => ['events_event_add', 'events_event_edit', 'events_event_show']
                         ]
                     ],
                     [
@@ -306,6 +310,7 @@ class PluginGaletteEvents extends GalettePlugin implements
         foreach ($list as $event) {
             $posts[] = new Post(
                 title: $event->getName(),
+                url: $this->routeparser->urlFor('events_event_show', ['id' => (string)$event->getId()]),
                 date: $event->getPeriod()
             );
         }

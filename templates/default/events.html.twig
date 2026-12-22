@@ -156,12 +156,7 @@
         </td>
         <td class="username_row" data-scope="row">
             {% set eid = event.getId() %}
-            {% if can('events:edit', event) %}
-                {#<input type="checkbox" name="entries_sel[]" value="{$id}"/>#}
-                <a href="{{ url_for("events_event_edit", {"id": eid}) }}">{{ event.getName() }}</a>
-            {% else %}
-                {{ event.getName() }}
-            {% endif %}
+            <a href="{{ url_for("events_event_show", {"id": eid}) }}">{{ event.getName() }}</a>
         </td>
         <td class="collapsing" data-col-label="{{ _T("Date", "events") }}">{{ event.getPeriod() }}</td>
         <td data-col-label="{{ _T("Town", "events") }}">{{ event.getTown() }}</td>
