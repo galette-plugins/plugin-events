@@ -163,6 +163,13 @@ var _sendmail = function() {
         .trigger('submit');
 };
 
+/* Bookings list: payment type of selected bookings is chosen on next page */
+var _eventsPayment = function() {
+    $('#listform')
+        .append('<input type="hidden" name="payment" value="true"/>')
+        .trigger('submit');
+};
+
 $(function() {
     _eventsActivities();
     _eventsBookingEvent();

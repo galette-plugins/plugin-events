@@ -1,0 +1,67 @@
+{#
+ # This file is part of Galette Events plugin (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2018-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends "page.html.twig" %}
+
+{% block content %}
+    {% if skipped|length > 0 %}
+    <div class="ui warning message">
+        <p>{{ _T("These bookings will be skipped: they are already paid, or have no amount.", "events") }}</p>
+        <ul>
+        {% for booking in skipped %}
+            <li>{{ booking.getEvent().getName() }} – {{ booking.getMember().sfullname }}</li>
+        {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <form class="ui form" action="{{ url_for("events_do_bookings_payment") }}" method="post">
+        <table class="ui celled striped table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ _T("Event", "events") }}</th>
+                    <th scope="col">{{ _T("Member") }}</th>
+                    <th scope="col" class="right aligned">{{ _T("Amount", "events") }}</th>
+                </tr>
+            </thead>
+            <tbody>
+    {% for booking in payable %}
+                <tr>
+                    <td data-label="{{ _T("Event", "events") }}">{{ booking.getEvent().getName() }}</td>
+                    <td data-label="{{ _T("Member") }}">{{ booking.getMember().sfullname }}</td>
+                    <td data-label="{{ _T("Amount", "events") }}" class="right aligned">
+                        {{ booking.getAmount()|amount }}
+                        <input type="hidden" name="amounts[{{ booking.getId() }}]" value="{{ booking.getAmount() }}"/>
+                    </td>
+                </tr>
+    {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row" colspan="2">{{ _T("Total", "events") }}</th>
+                    <td class="right aligned">{{ total|amount }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        {% include "components/forms/payment_types.html.twig" with {
+            current: constant('Galette\\Entity\\PaymentType::CASH'),
+            varname: "payment_method",
+            required: true
+        } %}
+
+        <div class="ui basic center aligned fitted segment">
+            <button type="submit" class="action ui labeled icon primary button">
+                <i class="check icon" aria-hidden="true"></i>
+                {{ _T("Mark as paid", "events") }}
+            </button>
+            <a href="{{ url_for("events_bookings", {"event": "guess"}) }}" class="ui labeled icon button">
+                <i class="times icon" aria-hidden="true"></i>
+                {{ _T("Cancel") }}
+            </a>
+        </div>
+    </form>
+{% endblock %}

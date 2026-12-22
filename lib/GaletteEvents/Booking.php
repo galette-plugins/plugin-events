@@ -258,6 +258,61 @@ class Booking implements AccessSubjectInterface
     }
 
     /**
+     * Can the booking be marked as paid: it has an amount, and is not paid yet
+     */
+    public function isPayable(): bool
+    {
+        return !$this->paid && $this->amount !== null;
+    }
+
+    /**
+     * Mark the booking as paid; it has to be stored
+     *
+     * @param int $payment_method Payment type ID
+     */
+    public function markPaid(int $payment_method): self
+    {
+        if (!$this->isPayable()) {
+            throw new \LogicException('Booking #' . $this->id . ' cannot be marked as paid.');
+        }
+        $this->paid = true;
+        $this->payment_method = $payment_method;
+        return $this;
+    }
+
+    /**
+     * Store payment of the booking, unless it has been paid, changed or removed since it has been loaded
+     *
+     * Other fields are left as is: they may have been changed in the meantime.
+     *
+     * @return bool False when booking has not been marked as paid
+     */
+    public function storePayment(): bool
+    {
+        if (!$this->paid || $this->amount === null) {
+            throw new \LogicException('Booking #' . $this->id . ' has not been marked as paid.');
+        }
+        $update = $this->zdb->update($this->getTableName());
+        $update
+            ->set([
+                'is_paid'           => 1,
+                'payment_method'    => $this->payment_method
+            ])
+            ->where([
+                self::PK            => $this->id,
+                'is_paid'           => 0,
+                'payment_amount'    => $this->amount
+            ]);
+        if ($this->zdb->execute($update)->count() === 0) {
+            return false;
+        }
+        $this->history->add(
+            _T("Booking updated", "events")
+        );
+        return true;
+    }
+
+    /**
      * Check activities of the booking against the ones of its event
      *
      * @param Event        $event   Booked event

@@ -15,6 +15,8 @@ use Analog\Analog;
 use Galette\Entity\Adherent;
 use Galette\Repository\Groups;
 use Galette\Repository\Members;
+use Galette\Repository\PaymentTypes;
+use Galette\Core\Logs;
 use Galette\Core\Pagination;
 use Galette\Filters\MembersList;
 use GaletteEvents\Filters\BookingsList;
@@ -26,6 +28,7 @@ use GaletteEvents\Repository\Bookings;
 use GaletteEvents\Repository\Events;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
+use Throwable;
 
 /**
  * Bookings controller
@@ -49,7 +52,10 @@ use Slim\Psr7\Response;
 class BookingsController extends AbstractController
 {
     /** @var list<string> Batch actions, as posted by the bookings list */
-    private const array BATCH_ACTIONS = ['mailing', 'csv', 'csvbooking', 'labels', 'attendance'];
+    private const array BATCH_ACTIONS = ['mailing', 'csv', 'csvbooking', 'labels', 'attendance', 'payment'];
+
+    /** Session key of the bookings selected to be marked as paid */
+    private const string PAYMENT_VAR = 'plugin-events-payment';
 
     /**
      * Entity name, for session keys and logs
@@ -300,6 +306,20 @@ class BookingsController extends AbstractController
                 ->withHeader('Location', $this->routeparser->urlFor('mailing') . '?mailing_new=true');
         }
 
+        if ($action === 'payment') {
+            //selected bookings that no longer match list filters once paid by someone else have to be reported
+            $filters->event_filter = null;
+            $filters->paid_filter = Bookings::FILTER_DC_PAID;
+            $filters->payment_type_filter = -1;
+            $filters->group_filter = null;
+            $filters->member_group_filter = null;
+            $filters->selected = array_map(fn(Booking $booking): ?int => $booking->getId(), $bookings);
+            $this->session->{self::PAYMENT_VAR} = $filters;
+            return $response
+                ->withStatus(303)
+                ->withHeader('Location', $this->routeparser->urlFor('events_bookings_payment'));
+        }
+
         [$session_var, $selection, $route] = match ($action) {
             'csv' => ['plugin-events-members', $members, 'csv-memberslist'],
             'csvbooking' => ['plugin-events-bookings', $filters, 'events_bookings_export'],
@@ -314,6 +334,131 @@ class BookingsController extends AbstractController
     }
 
     /**
+     * Payment page of selected bookings
+     */
+    #[Route(
+        name: 'events_bookings_payment',
+        pattern: '/bookings/payment'
+    )]
+    public function payment(Request $request, Response $response): Response
+    {
+        $bookings = $this->getPaymentSelection();
+        $payable = array_filter($bookings, fn(Booking $booking): bool => $booking->isPayable());
+        if (count($payable) === 0) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [
+                    count($bookings) === 0
+                        ? _T("No booking was selected, please check at least one.", "events")
+                        : _T("Selected bookings are already paid, or have no amount.", "events")
+                ],
+                redirect_url: $this->routeparser->urlFor('events_bookings', ['event' => 'guess'])
+            );
+        }
+
+        $this->view->render(
+            $response,
+            $this->getTemplate('bookings_payment'),
+            [
+                'page_title'    => _T("Mark bookings as paid", "events"),
+                'payable'       => $payable,
+                'skipped'       => array_filter($bookings, fn(Booking $booking): bool => !$booking->isPayable()),
+                'total'         => array_sum(array_map(fn(Booking $booking): float => (float)$booking->getAmount(), $payable))
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Mark selected bookings as paid
+     */
+    #[Route(
+        name: 'events_do_bookings_payment',
+        pattern: '/bookings/payment',
+        methods: 'POST'
+    )]
+    public function doPayment(Request $request, Response $response): Response
+    {
+        $post = (array)$request->getParsedBody();
+        $method = (int)($post['payment_method'] ?? 0);
+        if (!array_key_exists($method, $this->factory->make(PaymentTypes::class)->getList())) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T("Please select a payment type.", "events")],
+                redirect_url: $this->routeparser->urlFor('events_bookings_payment')
+            );
+        }
+
+        //bookings may have changed since the page was displayed: only those shown, with the same amount, are paid
+        $shown = array_map(floatval(...), (array)($post['amounts'] ?? []));
+        $bookings = $this->getPaymentSelection();
+        $payable = array_filter(
+            $bookings,
+            fn(Booking $booking): bool => $booking->isPayable()
+                && isset($shown[$booking->getId()])
+                && abs($shown[$booking->getId()] - (float)$booking->getAmount()) < 0.001
+        );
+        $list_url = $this->routeparser->urlFor('events_bookings', ['event' => 'guess']);
+
+        try {
+            $paid = count($this->factory->make(Bookings::class)->markPaid($payable, $method));
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to mark bookings as paid', Analog::ERROR);
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T("An error occurred, no booking has been marked as paid.", "events")],
+                redirect_url: $list_url
+            );
+        }
+        unset($this->session->{self::PAYMENT_VAR});
+
+        $skipped = count($bookings) - $paid;
+        return $this->redirect(
+            response: $response,
+            redirect_url: $list_url,
+            successes: $paid === 0 ? [] : [
+                str_replace(
+                    '%1$s',
+                    (string)$paid,
+                    _Tn(
+                        singular: '%1$s booking has been marked as paid.',
+                        plural: '%1$s bookings have been marked as paid.',
+                        count: $paid,
+                        domain: 'events'
+                    )
+                )
+            ],
+            warnings: $skipped === 0 ? [] : [
+                str_replace(
+                    '%1$s',
+                    (string)$skipped,
+                    _Tn(
+                        singular: '%1$s booking has been skipped: already paid, without amount, or changed in the meantime.',
+                        plural: '%1$s bookings have been skipped: already paid, without amount, or changed in the meantime.',
+                        count: $skipped,
+                        domain: 'events'
+                    )
+                )
+            ],
+            errors: $bookings === [] ? [_T("No booking was selected, please check at least one.", "events")] : []
+        );
+    }
+
+    /**
+     * Get bookings selected to be marked as paid, among the ones current logged-in user can list
+     *
+     * @return array<Booking>
+     */
+    private function getPaymentSelection(): array
+    {
+        $filters = $this->session->{self::PAYMENT_VAR} ?? null;
+        if (!$filters instanceof BookingsList || $filters->selected === []) {
+            return [];
+        }
+        return $this->factory->make(Bookings::class, ['filters' => $filters])->getList(full: true);
+    }
+
+    /**
      * Can current logged-in user run a batch action on bookings
      *
      * Mailings, exports and labels follow Galette permissions on members.
@@ -325,6 +470,7 @@ class BookingsController extends AbstractController
         return $this->accessControl->can(match ($action) {
             'mailing' => 'mailing:send',
             'labels', 'attendance' => 'member:print',
+            'payment' => 'events:payments',
             default => 'member:export'
         });
     }
