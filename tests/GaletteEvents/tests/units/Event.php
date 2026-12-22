@@ -13,6 +13,7 @@ namespace GaletteEvents\tests\units;
 use Galette\Tests\GaletteTestCase;
 use GaletteEvents\Activity;
 use GaletteEvents\tests\EventsFixtures;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function Safe\strtotime;
 
@@ -132,6 +133,37 @@ class Event extends GaletteTestCase
         $this->assertSame('', $event->getComment());
         $this->assertNull($event->getGroup());
         $this->assertSame('', $event->getColor());
+    }
+
+    /**
+     * Text over the color of an event is always readable
+     */
+    #[DataProvider('foregroundColors')]
+    public function testForegroundColor(?string $color, string $expected): void
+    {
+        $id = $this->insertEvent('Event', ['color' => $color]);
+
+        $event = $this->container->make(\GaletteEvents\Event::class, ['args' => $id]);
+        $this->assertSame($expected, $event->getForegroundColor());
+    }
+
+    /**
+     * Colors of events, and the one of their text
+     *
+     * @return array<string, array{0: ?string, 1: string}>
+     */
+    public static function foregroundColors(): array
+    {
+        return [
+            'no color'      => [null, ''],
+            'empty color'   => ['', ''],
+            'black'         => ['#000000', 'white'],
+            'white'         => ['#ffffff', 'black'],
+            'dark blue'     => ['#1565c0', 'white'],
+            'light yellow'  => ['#fff59d', 'black'],
+            'medium red'    => ['#e53935', 'black'],
+            'medium grey'   => ['#7f7f7f', 'black'],
+        ];
     }
 
     /**

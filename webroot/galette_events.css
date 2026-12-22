@@ -4,19 +4,52 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/* calendar week numbers and days of other months are readable */
+/* Colors come from the theme: fallbacks are for Galette versions without these
+   variables, and for browsers without color-mix() */
+
+/* calendar: palette of the library, with the colors of the theme */
 #calendar {
-    --fc-classic-faint-foreground: #4b5563;
-    --fc-classic-muted-foreground: #4b5563;
+    --fc-classic-background: var(--galette-bg, #ffffff);
+    --fc-classic-foreground: var(--galette-ink, #030712);
+    /* week numbers and days of other months are readable */
+    --fc-classic-faint-foreground: var(--galette-ink, #4b5563);
+    --fc-classic-muted-foreground: var(--galette-ink, #4b5563);
+    --fc-classic-border: var(--galette-line, #ddd);
+    --fc-classic-strong-border: var(--galette-line, #9ca3af);
+    --fc-classic-primary: var(--galette-link, #3788d8);
+    /* events without a color of their own */
+    --fc-classic-event: var(--galette-link, #3788d8);
+    --fc-classic-event-contrast: var(--galette-bg, #fff);
+    --fc-classic-button: var(--galette-secondary, #334155);
+    --fc-classic-button-border: var(--galette-secondary, #334155);
+    --fc-classic-button-foreground: var(--secondaryTextColor, #fff);
 }
 
+@supports (color: color-mix(in srgb, red, blue)) {
+    #calendar {
+        --fc-classic-faint: color-mix(in srgb, var(--galette-ink, #000) 4%, transparent);
+        --fc-classic-muted: color-mix(in srgb, var(--galette-ink, #000) 8%, transparent);
+        --fc-classic-strong: color-mix(in srgb, var(--galette-ink, #000) 14%, transparent);
+        --fc-classic-faint-foreground: color-mix(in srgb, var(--galette-ink, #30363f) 88%, var(--galette-bg, #fff));
+        --fc-classic-border: color-mix(in srgb, var(--galette-line, #bbb) 50%, var(--galette-bg, #fff));
+        --fc-classic-today: color-mix(in srgb, var(--galette-primary, #facc15) 15%, transparent);
+        --fc-classic-highlight: color-mix(in srgb, var(--galette-link, #3788d8) 20%, transparent);
+        --fc-classic-button-strong: color-mix(in srgb, var(--galette-secondary, #334155) 75%, #000);
+        --fc-classic-button-strong-border: color-mix(in srgb, var(--galette-secondary, #334155) 75%, #000);
+        --fc-classic-button-outline: color-mix(in srgb, var(--galette-secondary, #475569) 50%, transparent);
+    }
+}
+
+/* bookings list: a light tint of red or green over the background of the page */
 .event-notpaid {
     background-color: #FFDDDD!important;
+    background-color: color-mix(in srgb, #f00 13.3%, var(--galette-bg, #fff))!important;
     vertical-align: top;
 }
 
 .event-paid {
     background-color: #DDFFDD!important;
+    background-color: color-mix(in srgb, #0f0 13.3%, var(--galette-bg, #fff))!important;
     vertical-align: top;
 }
 
@@ -51,6 +84,16 @@
 
 #events_list .public-event:hover {
     background-color: rgba(0, 0, 0, .04);
+    background-color: color-mix(in srgb, var(--galette-ink, #606060) 6%, transparent);
+}
+
+#events_list .public-event .meta {
+    color: var(--galette-ink, rgba(0, 0, 0, .6));
+}
+
+/* same contrast as the label itself */
+#public_event .label .detail {
+    opacity: 1;
 }
 
 #events_list .public-event-open {
@@ -74,6 +117,7 @@
     width: 4em;
     margin-right: 1.2em;
     border: 1px solid rgba(34, 36, 38, .15);
+    border-color: color-mix(in srgb, var(--galette-line, #adadad) 50%, transparent);
     border-radius: .3em;
     overflow: hidden;
     text-align: center;
@@ -85,8 +129,8 @@
 }
 
 .public-event-date .weekday {
-    background-color: #4b5563;
-    color: #ffffff;
+    background-color: var(--galette-secondary, #4b5563);
+    color: var(--secondaryTextColor, #ffffff);
     font-size: .8em;
     font-weight: bold;
     text-transform: uppercase;
@@ -109,6 +153,7 @@
     flex-wrap: wrap;
     max-width: 100%;
     border: 1px solid rgba(34, 36, 38, .15);
+    border-color: color-mix(in srgb, var(--galette-line, #adadad) 50%, transparent);
     border-radius: .3rem;
     overflow: hidden;
 }
@@ -125,22 +170,24 @@
 
 .ui.form .event-visibility label + label {
     border-left: 1px solid rgba(34, 36, 38, .15);
+    border-left-color: color-mix(in srgb, var(--galette-line, #adadad) 50%, transparent);
 }
 
 .ui.form .event-visibility label:has(input:checked) {
     background-color: rgba(255, 182, 25, .25);
+    background-color: color-mix(in srgb, var(--galette-primary, #ffb619) 25%, transparent);
     font-weight: bold;
 }
 
 /* one focus ring, on the whole choice and for keyboards only */
 .ui.form .event-visibility label:has(input:focus-visible) {
-    outline: 2px solid rgb(0, 93, 129);
+    outline: 2px solid var(--galette-link, rgb(0, 93, 129));
     outline-offset: -2px;
 }
 
 .ui.form .event-visibility input[type="radio"] {
     margin: 0;
-    accent-color: #ffb619;
+    accent-color: var(--galette-primary, #ffb619);
     outline: none;
 }
 

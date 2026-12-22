@@ -422,9 +422,8 @@ class EventsController extends AbstractController
             $calendar_events[] = [
                 'id'                => (string)$event->getId(),
                 'title'             => $event->getName(),
-                'backgroundColor'   => $event->getColor(),
-                'borderColor'       => $event->getColor(),
-                'textColor'         => $event->getForegroundColor(),
+                'color'             => $event->getColor(),
+                'contrastColor'     => $event->getForegroundColor(),
                 'popup'             => $this->view->fetch($this->getTemplate('event_popup'), ['event' => $event]),
             ] + $event->getCalendarBounds();
         }

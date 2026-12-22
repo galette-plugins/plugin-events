@@ -172,7 +172,8 @@ class Events extends AbstractRepository
                         $row[$key] = $value;
                     }
                     if ($fullcalendar === true) {
-                        $row['textColor'] = $event->getForegroundColor();
+                        $row['color'] = $event->getColor();
+                        $row['contrastColor'] = $event->getForegroundColor();
                     }
 
                     $row['period'] = $event->getPeriod();

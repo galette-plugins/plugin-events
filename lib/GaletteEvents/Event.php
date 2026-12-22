@@ -1173,15 +1173,24 @@ class Event implements AccessSubjectInterface
     }
 
     /**
-     * Get foreground contrasted color for current background color
+     * Get foreground color for current background color: black or white, whichever contrasts most
+     *
+     * @return string Empty if event has no color
      */
     public function getForegroundColor(): string
     {
-        $bgcolor = trim($this->color ?? '#ffffff', '#');
-        $r = hexdec(substr($bgcolor, 0, 2));
-        $g = hexdec(substr($bgcolor, 2, 2));
-        $b = hexdec(substr($bgcolor, 4, 2));
-        $yiq = (($r * 299) + ($g * 587) + ($b * 114)) / 1000;
-        return ($yiq >= 128) ? 'black' : 'white';
+        $color = ltrim($this->getColor(), '#');
+        if ($color === '') {
+            return '';
+        }
+
+        //relative luminance, as defined by WCAG
+        $luminance = 0;
+        foreach ([0.2126, 0.7152, 0.0722] as $position => $weight) {
+            $channel = hexdec(substr($color, $position * 2, 2)) / 255;
+            $luminance += $weight * ($channel <= 0.04045 ? $channel / 12.92 : (($channel + 0.055) / 1.055) ** 2.4);
+        }
+        //contrast is the same with black and white at 0.179: always 4.5 at least
+        return $luminance > 0.179 ? 'black' : 'white';
     }
 }
