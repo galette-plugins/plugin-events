@@ -33,7 +33,7 @@ async function setVisibility(browser: Browser, visibility: number): Promise<void
   await selectValue(page, `#${VISIBILITY_PREF}`, String(visibility));
   await Promise.all([
     page.waitForURL(/\/preferences/),
-    page.locator('form [type="submit"]').first().click(),
+    page.locator('form.ui.form button[type="submit"].action').click(),
   ]);
   await FlashMessageHelper.expectSuccess(page, undefined, 10000);
   await context.close();
