@@ -1256,7 +1256,7 @@ class BookingsController extends GaletteRoutingTestCase
         $this->assertStringContainsString($url('events_booking_edit', $changeable), $body);
         $this->assertStringContainsString($url('events_cancel_booking', $changeable), $body);
         //actions are in the menu of the row, only when there are some
-        $this->assertSame(1, substr_count($body, 'row-actions-menu'));
+        $this->assertSame(1, substr_count($body, ' row-actions"'));
         $this->assertStringContainsString('Closed event', $body);
         $this->assertStringNotContainsString($url('events_booking_edit', $frozen), $body);
         $this->assertStringNotContainsString($url('events_cancel_booking', $frozen), $body);
