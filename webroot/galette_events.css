@@ -160,16 +160,17 @@
     opacity: 1;
 }
 
-.event-details .content a {
+.event-details td a {
     text-decoration: underline;
 }
 
-.event-details {
-    margin-bottom: 1em;
+/* event page: buttons keep their distance when they do not fit on one line */
+.event-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5em;
 }
 
-/* calendar window: its title links to the event page */
-#calendar_event .header a {
-    color: inherit;
-    text-decoration: underline;
+.event-buttons > .ui.button {
+    margin: 0;
 }

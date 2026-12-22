@@ -23,7 +23,6 @@ $(function() {
   var $show = $modal.find('[data-action="show"]');
   var $edit = $modal.find('[data-action="edit"]');
   var $booking = $modal.find('[data-action="booking"]');
-  var $ics = $modal.find('[data-action="ics"]');
 
   var calendar = new Calendar(calendarEl, {
     plugins: [ themePlugin, interactionPlugin, dayGridPlugin, listPlugin ],
@@ -49,27 +48,28 @@ $(function() {
       }
       var infos = info.event.extendedProps;
       //description is built and escaped server side, other values must be displayed as text
-      $show
-        .text(infos.name + ' (' + infos.period + ')')
-        .attr('href', infos.show_url);
-      $modal.find('.content').html(infos.description);
-      //links are given with the event, edit one only when current user can edit it
+      $modal.find('> .header').text(infos.name);
+      $modal.find('> .content').html(infos.description);
+      $show.attr('href', infos.show_url);
+      //links are given with the event, only when current user can use them
       $edit
         .attr('href', infos.edit_url || '#')
         .toggleClass('displaynone', !infos.edit_url);
-      $booking.attr('href', infos.booking_url);
-      $ics.attr('href', infos.ics_url);
+      $booking
+        .attr('href', infos.booking_url || '#')
+        .toggleClass('displaynone', !infos.booking_url)
+        .find('span').text(infos.booking_label || '');
+      $(info.el).popup('hide');
       $modal.modal('show');
     },
     eventMouseEnter: function(info) {
-      if (!info.event.extendedProps.description) {
+      if (!info.event.extendedProps.popup) {
         return;
       }
       $(info.el).popup({
         exclusive: true,
-        hoverable: true,
-        variation: 'basic',
-        html: info.event.extendedProps.description
+        variation: 'basic wide',
+        html: info.event.extendedProps.popup
       }).popup('show');
     }
   });

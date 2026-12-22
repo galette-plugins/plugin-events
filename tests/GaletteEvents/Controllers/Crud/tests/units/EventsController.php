@@ -14,9 +14,11 @@ use Analog\Analog;
 use Galette\Tests\GaletteRoutingTestCase;
 use GaletteEvents\Repository\Events;
 use GaletteEvents\tests\EventsFixtures;
+use Laminas\Db\Sql\Expression;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 use function Safe\strtotime;
+use function Safe\json_decode;
 
 /**
  * Events controller tests
@@ -127,6 +129,8 @@ class EventsController extends GaletteRoutingTestCase
         $this->assertCount(1, $events);
         $description = $events[0]['description'];
 
+        $this->assertStringContainsString('Party &lt;b&gt;name&lt;/b&gt;', $events[0]['popup']);
+        $this->assertStringContainsString('&lt;b&gt;Lille&lt;/b&gt;', $events[0]['popup']);
         $this->assertStringNotContainsString('<img', $description);
         $this->assertStringNotContainsString('<script', $description);
         $this->assertStringNotContainsString('<b>', $description);
@@ -410,8 +414,8 @@ class EventsController extends GaletteRoutingTestCase
             $by_name['Public event']['booking_url']
         );
         $this->assertSame(
-            $this->routeparser->urlFor('events_event_ics', ['id' => $public_id]),
-            $by_name['Public event']['ics_url']
+            $this->routeparser->urlFor('events_event_show', ['id' => $public_id]),
+            $by_name['Public event']['show_url']
         );
     }
 
@@ -441,6 +445,8 @@ class EventsController extends GaletteRoutingTestCase
         $this->insertBooking($first, $member_one->id, ['number_people' => 3, 'is_paid' => $paid]);
         $this->insertBooking($first, $member_two->id, ['number_people' => 2]);
         $this->insertEvent('Second event');
+        //old bookings may have no number of persons
+        $this->insertBooking($this->insertEvent('Old event'), $member_one->id, ['number_people' => new Expression('NULL')]);
         $this->logSuperAdmin();
 
         $request = $this->createRequest(
@@ -453,8 +459,75 @@ class EventsController extends GaletteRoutingTestCase
         $events = json_decode((string)$this->app->handle($request)->getBody(), associative: true);
         $this->assertIsArray($events);
         $descriptions = array_column($events, 'description', 'name');
-        $this->assertStringContainsString('<strong>Attendees:</strong> 5 (3 paid)', $descriptions['First event']);
-        $this->assertStringContainsString('<strong>Attendees:</strong> 0</li>', $descriptions['Second event']);
+        $this->assertStringContainsString('<td>5 (3 paid)</td>', $descriptions['First event']);
+        $this->assertStringContainsString('<td>0</td>', $descriptions['Second event']);
+        $this->assertStringContainsString('<td>1 (0 paid)</td>', $descriptions['Old event']);
+        $this->login->logout();
+
+        //groups managers book for others as long as the event is open
+        $group = $this->createGroup('Managed group', [$member_two], [$member_one]);
+        $this->insertEvent('Managed event', ['id_group' => $group->getId()]);
+        $this->insertEvent('Closed event', ['id_group' => $group->getId(), 'is_open' => false]);
+        $this->logMember($this->dataAdherentTwo());
+        $events = json_decode((string)$this->app->handle($request)->getBody(), associative: true);
+        $this->assertIsArray($events);
+        $labels = array_column($events, 'booking_label', 'name');
+        $this->assertSame('New booking', $labels['Managed event']);
+        $this->assertArrayNotHasKey('Closed event', $labels);
+        $this->assertStringContainsString('<td>0</td>', array_column($events, 'description', 'name')['Closed event']);
+    }
+
+    /**
+     * Calendar only proposes members what they can do, and does not tell them who paid
+     */
+    public function testCalendarMember(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->insertEvent('Open event');
+        $this->insertEvent('Closed event', ['is_open' => false]);
+        $full = $this->insertEvent('Full event', ['capacity' => 2]);
+        $this->insertBooking($full, $member_two->id, ['number_people' => 2]);
+        $booked = $this->insertEvent('Booked event', ['capacity' => 5]);
+        $booking = $this->insertBooking($booked, $member_one->id, ['number_people' => 2]);
+        $paid = $this->insertEvent('Paid event');
+        $this->insertBooking($paid, $member_one->id, [
+            'payment_amount'    => 10,
+            'is_paid'           => $this->zdb->isPostgres() ? 'true' : 1
+        ]);
+        $this->logMember($this->dataAdherentOne());
+
+        $request = $this->createRequest(
+            'ajax-events_calendar',
+            query_params: [
+                'start' => date('Y-m-d'),
+                'end'   => date('Y-m-d', strtotime('+1 month')),
+            ]
+        );
+        $events = json_decode((string)$this->app->handle($request)->getBody(), associative: true);
+        $this->assertIsArray($events);
+        $by_name = array_column($events, column_key: null, index_key: 'name');
+
+        $this->assertSame('Book', $by_name['Open event']['booking_label']);
+        $this->assertSame('Edit my booking', $by_name['Booked event']['booking_label']);
+        $this->assertSame(
+            $this->routeparser->urlFor('events_booking_edit', ['id' => (string)$booking]),
+            $by_name['Booked event']['booking_url']
+        );
+        foreach (['Closed event', 'Full event', 'Paid event'] as $name) {
+            $this->assertArrayNotHasKey('booking_url', $by_name[$name]);
+        }
+
+        $this->assertStringContainsString('Event is closed', $by_name['Closed event']['popup']);
+        $this->assertStringContainsString('Event is full', $by_name['Full event']['popup']);
+        $this->assertStringContainsString('3 places left out of 5', $by_name['Booked event']['popup']);
+        $this->assertStringContainsString('You have booked this event', $by_name['Booked event']['popup']);
+        $this->assertStringNotContainsString('You have booked this event', $by_name['Full event']['popup']);
+        foreach ($by_name as $event) {
+            $this->assertArrayNotHasKey('attendees', $event);
+            $this->assertArrayNotHasKey('paid_attendees', $event);
+            $this->assertDoesNotMatchRegularExpression('#\\d paid#', $event['description']);
+        }
     }
 
     /**
@@ -865,7 +938,14 @@ class EventsController extends GaletteRoutingTestCase
     {
         $public = $this->insertEvent(
             'Public event',
-            ['is_public' => true, 'begin_date' => '2031-03-14', 'end_date' => '2031-03-14', 'comment' => "First line\nSecond <b>line</b>"]
+            [
+                'is_public'     => true,
+                'begin_date'    => '2031-03-14',
+                'end_date'      => '2031-03-14',
+                'comment'       => "First line\nSecond <b>line</b>",
+                'town'          => '<b>Lille</b>',
+                'capacity'      => 5
+            ]
         );
         $this->insertEvent('Summed up event', ['is_public' => true, 'summary' => 'Short <i>presentation</i>']);
         $members = $this->insertEvent('Members event');
@@ -883,6 +963,14 @@ class EventsController extends GaletteRoutingTestCase
         //list shows the summary, or the beginning of the comment
         $this->assertStringContainsString('<p>Short &lt;i&gt;presentation&lt;/i&gt;</p>', $body);
         $this->assertStringContainsString('<p>First line Second &lt;b&gt;line&lt;/b&gt;</p>', $body);
+        //calendar popup is escaped, and tells visitors nothing about bookings
+        $template = $this->container->get(\Slim\Views\Twig::class)->fetch(
+            '@PluginGaletteEvents/event_popup.html.twig',
+            ['event' => $this->container->make(\GaletteEvents\Event::class, ['args' => $public])]
+        );
+        $this->assertStringContainsString('&lt;b&gt;Lille&lt;/b&gt;', $template);
+        $this->assertStringNotContainsString('places left', $template);
+        $this->assertStringNotContainsString('Event is open', $template);
         //events are grouped by month
         $this->assertStringContainsString('<h2 class="ui small dividing header public-events-month">March 2031</h2>', $body);
         $this->assertStringContainsString(
