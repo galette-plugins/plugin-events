@@ -120,7 +120,8 @@ trait FiltersTrait
         if ($value === null || $value === '' || $value === 'all' || $value === 0 || $value === '0') {
             return null;
         }
-        if (is_numeric($value) && (int)$value > 0) {
+        //a greater number would be refused by the database, each time the list is displayed
+        if (is_numeric($value) && (int)$value > 0 && (int)$value <= 2147483647) {
             return (int)$value;
         }
         $this->logInvalid($name, $value);

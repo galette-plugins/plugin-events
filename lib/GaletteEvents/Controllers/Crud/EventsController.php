@@ -102,6 +102,32 @@ class EventsController extends AbstractController
         );
     }
 
+    /**
+     * Apply posted events filters
+     *
+     * @param EventsList          $filters Filters
+     * @param array<string,mixed> $post    Posted values
+     */
+    protected function applyPostedFilters(Pagination $filters, array $post): void
+    {
+        foreach (['name_filter', 'group_filter', 'open_filter', 'period_filter'] as $name) {
+            if (isset($post[$name])) {
+                $filters->$name = $post[$name];
+            }
+        }
+
+        foreach (['start_date_filter', 'end_date_filter'] as $name) {
+            if (isset($post[$name])) {
+                try {
+                    $filters->$name = $post[$name];
+                } catch (\RuntimeException $e) {
+                    // no log: filters have already logged the wrong date
+                    $this->flash->addMessage('error_detected', $e->getMessage());
+                }
+            }
+        }
+    }
+
     // CRUD - Create
 
     /**
@@ -155,6 +181,8 @@ class EventsController extends AbstractController
                 'page_title'            => _T("Events management", "events"),
                 'events'                => $events->getList(),
                 'nb_events'             => $events->getCount(),
+                'groups'                => $this->factory->make(Groups::class)->getList(),
+                'require_calendar'      => true,
             ]
         );
     }

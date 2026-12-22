@@ -1,3 +1,8 @@
+* Unreleased - 3.0.0
+- Filter events on name, town, dates, group, period, and whether they are open
+- Filter bookings on the group of their members, and on missing amounts; events are listed with their dates
+- Show activities and total attendees in bookings list
+
 * Unreleased - 2.4.0
 - Galette 2.0 compatible
 - Permissions to create and edit events and to book for other members, given to staff members and to group managers on their groups; to remove events and bookings, and to manage payments and activities, given to staff members

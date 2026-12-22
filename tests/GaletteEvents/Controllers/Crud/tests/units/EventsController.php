@@ -923,4 +923,54 @@ class EventsController extends GaletteRoutingTestCase
             $this->expectFlashData(['error_detected' => ['Unauthorized']]);
         }
     }
+
+    /**
+     * Events list filters are stored in session, and shown again; a wrong date is reported
+     */
+    public function testFilterList(): void
+    {
+        $this->logSuperAdmin();
+        $group = $this->createGroup('Filtered group');
+        $this->insertEvent('Listed event', ['id_group' => $group->getId()]);
+        $this->insertEvent('Hidden event');
+
+        $filter = fn(array $post): \Psr\Http\Message\ResponseInterface => $this->app->handle(
+            $this->createRequest('filter-eventslist', [], 'POST')->withParsedBody($post)
+        );
+        $test_response = $filter([
+            'name_filter'       => '<b>event',
+            'group_filter'      => (string)$group->getId(),
+            'open_filter'       => (string)\GaletteEvents\Repository\Events::FILTER_OPEN,
+            'period_filter'     => (string)\GaletteEvents\Repository\Events::FILTER_UPCOMING,
+            'start_date_filter' => 'yesterday',
+            'end_date_filter'   => ''
+        ]);
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('events_events')]],
+            $test_response->getHeaders()
+        );
+        $flash = $this->flash_data['slimFlash']['error_detected'] ?? [];
+        $this->assertCount(1, $flash);
+        $this->assertStringContainsString('Unknown date format', $flash[0]);
+        $this->flash_data = [];
+
+        $filters = $this->session->plugin_events_events_filter;
+        $this->assertSame('<b>event', $filters->name_filter);
+        $this->assertSame($group->getId(), $filters->group_filter);
+        $this->assertNull($filters->raw_start_date_filter);
+        $body = (string)$this->app->handle($this->createRequest('events_events'))->getBody();
+        $this->assertStringContainsString('value="&lt;b&gt;event"', $body);
+
+        $filter(['name_filter' => 'EVENT']);
+        $test_response = $this->app->handle($this->createRequest('events_events'));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('Listed event', $body);
+        $this->assertStringNotContainsString('Hidden event', $body);
+        $this->assertMatchesRegularExpression('/id="open_filter_1" value="1" checked="checked"/', $body);
+
+        $filter(['clear_filter' => '1']);
+        $body = (string)$this->app->handle($this->createRequest('events_events'))->getBody();
+        $this->assertStringContainsString('Hidden event', $body);
+    }
 }

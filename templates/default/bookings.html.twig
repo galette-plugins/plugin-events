@@ -69,6 +69,7 @@
             'label': _T("Attendees", "events"),
             'collapse': true
         },
+        {'label': _T("Activities", "events")},
     ] %}
     {{ parent() }}
 {% endblock %}
@@ -76,13 +77,13 @@
 {% block search %}
     <form action="{{ url_for("filter-bookingslist", {"event": eventid}) }}" method="post" id="filtre" class="ui form">
     <div class="ui secondary yellow segment">
-        <div class="ui three fields">
+        <div class="ui four fields">
             <div class="field">
                 <label for="event_filter">{{ _T("Event", "events") }}</label>
                 <select name="event_filter" id="event_filter" required="required">
                     <option value="0">{{ _T("Select...", "events") }}</option>
     {% for event in events %}
-                    <option value="{{ event.getId() }}"{% if filters.event_filter == event.getId() %} selected="selected"{% endif %}>{{ event.getName() }}</option>
+                    <option value="{{ event.getId() }}"{% if filters.event_filter == event.getId() %} selected="selected"{% endif %}>{{ event.getName() }} ({{ event.getPeriod() }})</option>
     {% endfor %}
                 </select>
             </div>
@@ -95,11 +96,20 @@
                 } %}
             </div>
             <div class="field">
-                <label for="group_filter" title="{{ _T("Group", "events") }}">{{ _T("Group", "events") }}</label>
+                <label for="group_filter">{{ _T("Event group", "events") }}</label>
                 <select name="group_filter" id="group_filter">
                     <option value="0">{{ _T("Select a group") }}</option>
         {% for group in groups %}
                     <option value="{{ group.getId() }}"{% if filters.group_filter == group.getId() %} selected="selected"{% endif %}>{{ group.getFullName() }}</option>
+        {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="member_group_filter">{{ _T("Member group", "events") }}</label>
+                <select name="member_group_filter" id="member_group_filter">
+                    <option value="0">{{ _T("Select a group") }}</option>
+        {% for group in groups %}
+                    <option value="{{ group.getId() }}"{% if filters.member_group_filter == group.getId() %} selected="selected"{% endif %}>{{ group.getFullName() }}</option>
         {% endfor %}
                 </select>
             </div>
@@ -126,6 +136,12 @@
                             <label for="filter_not_paid" >{{ _T("Not paid", "events") }}</label>
                         </div>
                     </div>
+                    <div class="field inline">
+                        <div class="ui radio checkbox">
+                            <input type="radio" name="paid_filter" id="filter_no_amount" value="{{ constant('GaletteEvents\\Repository\\Bookings::FILTER_NO_AMOUNT') }}"{% if filters.paid_filter == constant('GaletteEvents\\Repository\\Bookings::FILTER_NO_AMOUNT') %} checked="checked"{% endif %}>
+                            <label for="filter_no_amount">{{ _T("Without amount", "events") }}</label>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -148,6 +164,8 @@
     {% if nb > 0 %}
     <tr>
         <td class="right" colspan="10">
+            {{ _T("Attendees:", "events") }} {{ bookings.getPeople() }}
+            &middot;
             {{ _T("Found bookings total %1$s", "events")|format(bookings.getSum()|amount) }}
         </td>
     </tr>
@@ -192,6 +210,11 @@
                         </span>
                     </td>
                     <td class="{{ rclass }} collapsing" data-col-label="{{ _T("Attendees", "events") }}">{{ booking.getNumberPeople() }}</td>
+                    <td class="{{ rclass }}" data-col-label="{{ _T("Activities", "events") }}">
+        {%- for item in booking.getActivities()|filter(item => item.checked) -%}
+                        {{ item.activity.getName() }}{% if not loop.last %}, {% endif %}
+        {%- endfor -%}
+                    </td>
     {% if not no_action %}
                     <td class="{{ rclass }} center actions_row collapsing">
             {% set actions = [] %}
@@ -230,7 +253,7 @@
     {% endif %}
                 </tr>
     {% else %}
-                <tr><td colspan="9" class="emptylist">{{ _T("No booking has been found", "events") }}</td></tr>
+                <tr><td colspan="10" class="emptylist">{{ _T("No booking has been found", "events") }}</td></tr>
     {% endfor %}
 {% endblock %}
 

@@ -76,9 +76,12 @@ class Filters extends GaletteTestCase
 
         $filters->event_filter = 'not a number';
         $this->assertNull($filters->event_filter);
+        $filters->member_group_filter = '99999999999';
+        $this->assertNull($filters->member_group_filter);
         $filters->paid_filter = 42;
         $this->assertSame(Bookings::FILTER_PAID, $filters->paid_filter);
         $this->expectLogEntry(Analog::WARNING, 'Invalid value for event_filter');
+        $this->expectLogEntry(Analog::WARNING, 'Invalid value for member_group_filter');
         $this->expectLogEntry(Analog::WARNING, 'Invalid value for paid_filter');
 
         $filters->reinit();
@@ -111,8 +114,13 @@ class Filters extends GaletteTestCase
         $filters->calendar_filter = 1;
         $this->assertTrue($filters->calendar_filter);
 
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('Unknown date format for start date filter');
-        $filters->start_date_filter = 'yesterday';
+        foreach (['yesterday', '0000', '0000-01', '0000-01-01'] as $value) {
+            try {
+                $filters->start_date_filter = $value;
+                $this->fail($value . ' must not be accepted');
+            } catch (\RuntimeException $e) {
+                $this->assertStringContainsString('Unknown date format for start date filter', $e->getMessage());
+            }
+        }
     }
 }

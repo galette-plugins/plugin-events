@@ -208,4 +208,81 @@ class Bookings extends GaletteTestCase
         sort($ids);
         return $ids;
     }
+
+    /**
+     * Bookings are filtered on the groups of their member, and on missing amounts; attendees are summed
+     */
+    public function testMemberGroupAndAmountFilters(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $parent = $this->createGroup('Parent');
+        $child = $this->container->make(\Galette\Entity\Group::class);
+        $child->setName('Child');
+        $child->setParentGroup((int)$parent->getId());
+        $this->assertTrue($child->store());
+        $this->assertTrue($child->setMembers([$member_one]));
+        $other = $this->createGroup('Other', [], [$member_one, $member_two]);
+
+        $event = $this->insertEvent('Public event');
+        $one = $this->insertBooking($event, $member_one->id, ['payment_amount' => 5, 'number_people' => 3]);
+        $two = $this->insertBooking($event, $member_two->id, ['payment_amount' => 0, 'number_people' => 2]);
+        $unset = $this->insertBooking(
+            $this->insertEvent('Other event'),
+            $member_two->id,
+            ['payment_amount' => new \Laminas\Db\Sql\Expression('NULL')]
+        );
+
+        $this->logSuperAdmin();
+        $list = function (array $values): array {
+            $filters = new \GaletteEvents\Filters\BookingsList($this->preferences);
+            foreach ($values as $name => $value) {
+                $filters->$name = $value;
+            }
+            $bookings = $this->container->make(\GaletteEvents\Repository\Bookings::class, ['filters' => $filters]);
+            $ids = array_map(fn(Booking $booking): ?int => $booking->getId(), $bookings->getList());
+            return [$this->sorted($ids), $bookings->getCount(), $bookings->getPeople()];
+        };
+
+        $this->assertSame([[$one, $two, $unset], 3, 6], $list([]));
+        //a subgroup belongs to its parent
+        $this->assertSame([[$one], 1, 3], $list(['member_group_filter' => $parent->getId()]));
+        $this->assertSame([[$one], 1, 3], $list(['member_group_filter' => $child->getId()]));
+        $this->assertSame([[$one, $two, $unset], 3, 6], $list(['member_group_filter' => $other->getId()]));
+        $this->assertSame(
+            [[$two, $unset], 2, 3],
+            $list(['paid_filter' => \GaletteEvents\Repository\Bookings::FILTER_NO_AMOUNT])
+        );
+        $this->assertSame(
+            [[], 0, 0],
+            $list([
+                'member_group_filter'   => $child->getId(),
+                'paid_filter'           => \GaletteEvents\Repository\Bookings::FILTER_NO_AMOUNT
+            ])
+        );
+    }
+
+    /**
+     * Group managers cannot use the filter to know who belongs to groups they cannot read
+     */
+    public function testMemberGroupFilterScope(): void
+    {
+        $manager = $this->getMemberOne();
+        $member = $this->getMemberTwo();
+        $managed = $this->createGroup('Managed', [$manager], [$member]);
+        $hidden = $this->createGroup('Hidden', [], [$member]);
+        $event = $this->insertEvent('Event', ['id_group' => $managed->getId()]);
+        $own = $this->insertBooking($event, $manager->id);
+        $other = $this->insertBooking($event, $member->id);
+
+        $this->logMember($this->dataAdherentOne());
+        $list = function (int $group): array {
+            $filters = new \GaletteEvents\Filters\BookingsList($this->preferences);
+            $filters->member_group_filter = $group;
+            $bookings = $this->container->make(\GaletteEvents\Repository\Bookings::class, ['filters' => $filters]);
+            return $this->sorted(array_map(fn(Booking $booking): ?int => $booking->getId(), $bookings->getList()));
+        };
+        $this->assertSame([$other], $list((int)$managed->getId()));
+        $this->assertSame([$own, $other], $list((int)$hidden->getId()));
+    }
 }
