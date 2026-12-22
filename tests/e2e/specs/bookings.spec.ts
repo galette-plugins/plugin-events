@@ -6,7 +6,7 @@
 
 import { test, expect } from '@e2e/fixtures/auth.fixture';
 import { confirmRemoval, listRow, rowId, selectValue, uniqueName } from '../helpers';
-import { FlashMessageHelper } from '@e2e/helpers';
+import { FlashMessageHelper, RowActionsHelper } from '@e2e/helpers';
 
 /**
  * Bookings management, on an event of their own so that counts of the
@@ -83,7 +83,12 @@ test.describe('Bookings', () => {
 
     await page.locator('#filter_paid').check({ force: true });
     await page.locator('button[name="filter"]').click();
-    await expect(page.locator('table.listing tbody tr a[href*="/booking/edit/"]').first()).toBeVisible();
+    //actions are in the menu of the row
+    const paid = RowActionsHelper.rowWith(page.locator('table.listing tbody tr'), 'a[href*="/booking/edit/"]');
+    await expect(paid).toBeVisible();
+    const menu = await RowActionsHelper.open(paid);
+    await expect(menu.locator('a[href*="/booking/edit/"]')).toBeVisible();
+    await page.keyboard.press('Escape');
 
     await page.locator('button[name="clear_filter"]').click();
   });

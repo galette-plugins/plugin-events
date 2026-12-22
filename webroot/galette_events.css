@@ -40,16 +40,8 @@
     }
 }
 
-/* bookings list: a light tint of red or green over the background of the page */
-.event-notpaid {
-    background-color: #FFDDDD!important;
-    background-color: color-mix(in srgb, #f00 13.3%, var(--galette-bg, #fff))!important;
-    vertical-align: top;
-}
-
+.event-notpaid,
 .event-paid {
-    background-color: #DDFFDD!important;
-    background-color: color-mix(in srgb, #0f0 13.3%, var(--galette-bg, #fff))!important;
     vertical-align: top;
 }
 

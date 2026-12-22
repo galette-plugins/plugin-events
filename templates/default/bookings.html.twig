@@ -175,7 +175,8 @@
 {% block body %}
     {% for ordre, booking in bookings_list %}
         {% set rclass = booking.getRowClass() %}
-                <tr>
+                {# colors of core lists states, they follow the theme #}
+                <tr class="{{ booking.isPaid() ? 'cotis-ok' : 'cotis-late' }}">
                     <td class="{{ rclass }} right collapsing" data-scope="id">
                         {{ booking.getId() }}
                     </td>
@@ -217,7 +218,8 @@
             {% if booking.canEdit(login) %}
                 {% set actions = (actions ?? [])|merge([
                     {
-                        'label': _T("Edit booking", "events"),
+                        'label': _T("Edit"),
+                        'title': _T("Edit booking", "events"),
                         'route': {
                         'name': 'events_booking_edit',
                             'args': {'id': bid}
@@ -244,7 +246,8 @@
             {% if can('events:booking-remove') %}
                 {% set actions = (actions ?? [])|merge([
                     {
-                        'label': _T("Remove from database", "events"),
+                        'label': _T("Delete"),
+                        'title': _T("Remove from database", "events"),
                         'route': {
                         'name': 'events_remove_booking',
                             'args': {'id': bid}
@@ -255,9 +258,12 @@
                 ]) %}
             {% endif %}
 
+            {% set row_actions %}
             {% for action in actions %}
-                {{ macros.drawListAction(action.label, action.route, action.icon, action.extra_class|default('')) }}
+                {{ macros.drawListAction(action.label, action.route, action.icon, action.extra_class|default(''), action.title|default('')) }}
             {% endfor %}
+            {% endset %}
+            {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format('#' ~ bid)} %}
                     </td>
     {% endif %}
                 </tr>

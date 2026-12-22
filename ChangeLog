@@ -23,6 +23,7 @@
 - Fix events, bookings and activities lists sort from columns headers
 - Fix missing link for members to edit their own bookings from the list
 - Calendar, bookings list and public events follow the colors of Galette themes, dark mode included; events keep their own color on the public calendar, with a readable text
+- Lists actions are in a menu on each row, like in Galette lists
 
 * 2026-11-10 - 2.3.1
 - Display groups full names in groups dropdowns

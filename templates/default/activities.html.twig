@@ -85,7 +85,8 @@
             <td class="center actions_row collapsing">
                 {% set actions = [
                     {
-                        'label': _T("%1$s: edit information", "events")|replace({"%1$s": activity.getName()}),
+                        'label': _T("Edit"),
+                        'title': _T("%1$s: edit information", "events")|replace({"%1$s": activity.getName()}),
                         'route': {
                         'name': 'events_activity_edit',
                             'args': {'id': aid}
@@ -93,7 +94,8 @@
                         'icon': 'edit'
                     },
                     {
-                        'label': _T("%1$s: add to an event", "events")|replace({"%1$s": activity.getName()}),
+                        'label': _T("Add to an event", "events"),
+                        'title': _T("%1$s: add to an event", "events")|replace({"%1$s": activity.getName()}),
                         'route': {
                         'name': 'events_activity_attach',
                             'args': {'id': aid}
@@ -101,7 +103,8 @@
                         'icon': 'calendar plus grey'
                     },
                     {
-                        'label': _T("%1$s: remove from database", "events")|replace({"%1$s": activity.getName()}),
+                        'label': _T("Delete"),
+                        'title': _T("%1$s: remove from database", "events")|replace({"%1$s": activity.getName()}),
                         'route': {
                         'name': 'events_remove_activity',
                             'args': {'id': aid}
@@ -112,9 +115,12 @@
 
                 ] %}
 
+                {% set row_actions %}
                 {% for action in actions %}
-                    {{ macros.drawListAction(action.label, action.route, action.icon, action.extra_class|default('')) }}
+                    {{ macros.drawListAction(action.label, action.route, action.icon, action.extra_class|default(''), action.title|default('')) }}
                 {% endfor %}
+                {% endset %}
+                {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(activity.getName())} %}
             </td>
         </tr>
     {% else %}

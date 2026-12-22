@@ -6,7 +6,7 @@
 
 import { test, expect } from '@e2e/fixtures/auth.fixture';
 import { confirmRemoval, listRow, rowId, uniqueName } from '../helpers';
-import { FlashMessageHelper } from '@e2e/helpers';
+import { FlashMessageHelper, RowActionsHelper } from '@e2e/helpers';
 
 /**
  * Events management, with the events galette:seed-fixtures created
@@ -153,7 +153,7 @@ test.describe('Events', () => {
     const row = listRow(page, 'Assemblée générale');
 
     const download = page.waitForEvent('download');
-    await row.locator('a[href*="/export/bookings"]').click();
+    await RowActionsHelper.click(row, 'a[href*="/export/bookings"]');
     expect((await download).suggestedFilename()).toMatch(/\.csv$/);
   });
 });

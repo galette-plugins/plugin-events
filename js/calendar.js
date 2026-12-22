@@ -41,6 +41,8 @@ $(function() {
     events: options.public ? options.events : options.dataurl,
     selectable: !options.public,
     eventClick: function(info) {
+      //tooltip of the event would fade out over the window
+      $(info.el).popup('destroy');
       if (options.public) {
         //public events window is the one of their list
         $(document).trigger('galette-events:show', [info.event.id]);

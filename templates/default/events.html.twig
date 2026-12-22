@@ -176,7 +176,8 @@
             {% if can('member:export') and can('events:bookings', event) %}
                 {% set actions = (actions ?? [])|merge([
                     {
-                        'label': _T("%1$s: export bookings as CSV", "events")|replace({"%1$s": event.getName()}),
+                        'label': _T("Bookings as CSV", "events"),
+                        'title': _T("%1$s: export bookings as CSV", "events")|replace({"%1$s": event.getName()}),
                         'route': {
                         'name': 'event_bookings_export',
                             'args': {'id': eid}
@@ -190,7 +191,8 @@
             {% if can('member:print') and can('events:bookings', event) %}
                 {% set actions = actions|merge([
                     {
-                        'label': _T("%1$s: print attendance sheet", "events")|replace({"%1$s": event.getName()}),
+                        'label': _T("Attendance sheet"),
+                        'title': _T("%1$s: print attendance sheet", "events")|replace({"%1$s": event.getName()}),
                         'route': {
                         'name': 'events_event_attendance',
                             'args': {'id': eid}
@@ -202,7 +204,8 @@
 
             {% set actions = (actions ?? [])|merge([
                 {
-                    'label': _T("%1$s: show bookings", "events")|replace({"%1$s": event.getName()}),
+                    'label': _T("Bookings", "events"),
+                    'title': _T("%1$s: show bookings", "events")|replace({"%1$s": event.getName()}),
                     'route': {
                     'name': 'events_bookings',
                         'args': {'event': eid}
@@ -210,7 +213,8 @@
                     'icon': 'eye grey'
                 },
                 {
-                    'label': _T("%1$s: download for calendar applications", "events")|replace({"%1$s": event.getName()}),
+                    'label': _T("Download", "events"),
+                    'title': _T("%1$s: download for calendar applications", "events")|replace({"%1$s": event.getName()}),
                     'route': {
                     'name': 'events_event_ics',
                         'args': {'id': eid}
@@ -222,7 +226,8 @@
             {% if can('events:edit', event) %}
                 {% set actions = actions|merge([
                     {
-                        'label': _T("%1$s: edit information", "events")|replace({"%1$s": event.getName()}),
+                        'label': _T("Edit"),
+                        'title': _T("%1$s: edit information", "events")|replace({"%1$s": event.getName()}),
                         'route': {
                         'name': 'events_event_edit',
                             'args': {'id': eid}
@@ -230,7 +235,8 @@
                         'icon': 'edit'
                     },
                     {
-                        'label': _T("%1$s: duplicate", "events")|replace({"%1$s": event.getName()}),
+                        'label': _T("Duplicate", "events"),
+                        'title': _T("%1$s: duplicate", "events")|replace({"%1$s": event.getName()}),
                         'route': {
                         'name': 'events_event_duplicate',
                             'args': {'id': eid}
@@ -243,7 +249,8 @@
             {% if can('events:remove') %}
                 {% set actions = actions|merge([
                     {
-                        'label': _T("%1$s: remove from database", "events")|replace({"%1$s": event.getName()}),
+                        'label': _T("Delete"),
+                        'title': _T("%1$s: remove from database", "events")|replace({"%1$s": event.getName()}),
                         'route': {
                         'name': 'events_remove_event',
                         'args': {'id': eid}
@@ -254,9 +261,12 @@
                 ]) %}
             {% endif %}
 
+            {% set row_actions %}
             {% for action in actions %}
-                {{ macros.drawListAction(action.label, action.route, action.icon, action.extra_class|default('')) }}
+                {{ macros.drawListAction(action.label, action.route, action.icon, action.extra_class|default(''), action.title|default('')) }}
             {% endfor %}
+            {% endset %}
+            {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(event.getName())} %}
         </td>
     </tr>
         {% endfor %}
