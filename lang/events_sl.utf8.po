@@ -9,9 +9,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-22 15:26+0100\n"
-"PO-Revision-Date: 2026-12-23 12:49+0000\n"
-"Last-Translator: Jože Felicijan "
-"<felicijan@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-24 04:12+0000\n"
+"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/events-"
 "plugin/sl/>\n"
 "Language: sl\n"
@@ -75,16 +75,16 @@ msgstr "Rezervacija posodobljena"
 
 #: ../lib/GaletteEvents/Booking.php:523
 msgid "Event is full, it cannot be booked anymore."
-msgstr ""
+msgstr "Dogodek je poln, nanj se ni več mogoče prijaviti."
 
 #: ../lib/GaletteEvents/Booking.php:529
 #, php-format
 msgid "There is only %1$s place left on this event."
 msgid_plural "There are only %1$s places left on this event."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "Za ta dogodek je na voljo le še %1$s mesto."
+msgstr[1] "Na tem dogodku sta le še %1$s prosta mesta."
+msgstr[2] "Za ta dogodek so na voljo le še %1$s mesta."
+msgstr[3] "Za ta dogodek je na voljo le še %1$s mest."
 
 #: ../lib/GaletteEvents/Booking.php:588
 msgid "Booking date is mandatory!"
@@ -114,7 +114,7 @@ msgstr "Znesek mora biti številka."
 
 #: ../lib/GaletteEvents/Booking.php:1088 ../lib/GaletteEvents/Notifier.php:92
 msgid "Booking cancelled"
-msgstr ""
+msgstr "Prijava preklicana"
 
 #. TRANS: %1$s is the activity identifier
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:85
@@ -152,11 +152,11 @@ msgstr "Pri shranjevanju dejavnosti je prišlo do napake."
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:274
 #, php-format
 msgid "Add %1$s to an event"
-msgstr ""
+msgstr "Dodaj %1$s na dogodek"
 
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:306
 msgid "Please choose an event from the list."
-msgstr ""
+msgstr "Izberite dogodek s seznama."
 
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:316
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:869
@@ -170,7 +170,7 @@ msgstr "Pri shranjevanju dogodka je prišlo do napake."
 
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:353
 msgid "This activity does not exist, or is not active."
-msgstr ""
+msgstr "Ta dejavnost ne obstaja ali pa ni aktivna."
 
 #. TRANS %1$s is activity name
 #: ../lib/GaletteEvents/Controllers/Crud/ActivitiesController.php:418
@@ -211,55 +211,57 @@ msgstr "Nobeno dejanje se ni ujemalo."
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:350
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:257
 msgid "My bookings"
-msgstr ""
+msgstr "Moje prijave"
 
 #. TRANS: %1$s is the event name
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:382
 #, php-format
 msgid "Cancel my booking on %1$s"
-msgstr ""
+msgstr "Prekliči mojo prijavo na %1$s"
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:387
 #: ../templates/default/bookings.html.twig:234
 #: ../templates/default/event_show.html.twig:76
 #: ../templates/default/my_bookings.html.twig:45
 msgid "Cancel my booking"
-msgstr ""
+msgstr "Prekliči mojo prijavo"
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:415
 msgid "Your booking has been cancelled."
-msgstr ""
+msgstr "Vaša prijava je bila preklicana."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:449
 msgid ""
 "This booking cannot be cancelled: it is not yours, it has been paid, or "
 "event is closed."
 msgstr ""
+"Te prijave ni mogoče preklicati: ni vaša, je že plačana ali pa je dogodek "
+"zaključen."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:558
 msgid "Selected bookings are already paid, or have no amount."
-msgstr ""
+msgstr "Izbrane prijave so že plačane ali pa zanje ni določenega zneska."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:568
 msgid "Mark bookings as paid"
-msgstr ""
+msgstr "Označi prijave kot plačane"
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:592
 msgid "Please select a payment type."
-msgstr ""
+msgstr "Izberite način plačila."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:614
 msgid "An error occurred, no booking has been marked as paid."
-msgstr ""
+msgstr "Prišlo je do napake; nobena prijava ni bila označena kot plačana."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:629
 #, php-format
 msgid "%1$s booking has been marked as paid."
 msgid_plural "%1$s bookings have been marked as paid."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%1$s prijava je bila označenih kot plačana."
+msgstr[1] "%1$s prijavi sta bili označeni kot plačani."
+msgstr[2] "%1$s prijave so bile označene kot plačane."
+msgstr[3] "%1$s prijav je bilo označenih kot plačane."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:641
 #, php-format
@@ -270,9 +272,17 @@ msgid_plural ""
 "%1$s bookings have been skipped: already paid, without amount, or changed in "
 "the meantime."
 msgstr[0] ""
+"%1$s prijava je bila izpuščena: je že plačana, nima določenega zneska ali pa "
+"je bila vmes spremenjena."
 msgstr[1] ""
+"%1$s prijavi je bili izpuščeni: sta že plačani, nimata določenega zneska ali "
+"pa je sta bile vmes spremenjene."
 msgstr[2] ""
+"%1$s prijave so bile izpuščene: soa že plačane, nimajo določenega zneska ali "
+"pa je so bile vmes spremenjene."
 msgstr[3] ""
+"%1$s prijav je bilo izpuščenih: so že plačane, nimajo določenega zneska ali "
+"pa so bile vmes spremenjene."
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:724
 msgid "Booking"
@@ -309,7 +319,7 @@ msgstr "Odstrani rezervacijo za %1$s na %2$s"
 
 #: ../lib/GaletteEvents/Controllers/Crud/BookingsController.php:973
 msgid "There are more attendees than the event allows."
-msgstr ""
+msgstr "Število udeležencev presega omejitev dogodka."
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:187
 msgid "Events management"
@@ -355,12 +365,12 @@ msgstr "Plačano %1$s"
 #: ../templates/default/event_show.html.twig:70
 #: ../templates/default/my_bookings.html.twig:42
 msgid "Edit my booking"
-msgstr ""
+msgstr "Uredi mojo prijavo"
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:641
 #: ../templates/default/event_show.html.twig:84
 msgid "Book"
-msgstr ""
+msgstr "Prijavi se"
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:757
 #: ../lib/GaletteEvents/Controllers/CsvController.php:95
@@ -384,7 +394,7 @@ msgstr "Nov dogodek"
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:787
 #, php-format
 msgid "New event, from %1$s"
-msgstr ""
+msgstr "Nov dogodek, od %1$s"
 
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:870
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:876
@@ -413,10 +423,10 @@ msgstr "Dogodek je bil spremenjen."
 msgid "%1$s member has been told by email about the new dates or place."
 msgid_plural ""
 "%1$s members have been told by email about the new dates or place."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%1$s članv je bil po e-pošti obveščen o novih datumih ali lokacijah."
+msgstr[1] "%1$s člana sta bila po e-pošti obveščena o novih datumih ali lokaciji."
+msgstr[2] "%1$s člani so bili po e-pošti obveščeni o novih datumih ali lokaciji."
+msgstr[3] "%1$s članov je bilo po e-pošti obveščenih o novih datumih ali lokaciji."
 
 #. TRANS: %1$s is the event name
 #: ../lib/GaletteEvents/Controllers/Crud/EventsController.php:1025
@@ -496,11 +506,11 @@ msgstr "Ni najdene rezervacije"
 #: ../lib/GaletteEvents/Controllers/PreferencesController.php:49
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:191
 msgid "Events preferences"
-msgstr ""
+msgstr "Nastavitve za dogodke"
 
 #: ../lib/GaletteEvents/Controllers/PreferencesController.php:78
 msgid "Preferences have been stored."
-msgstr ""
+msgstr "Nastavitve so bile shranjene."
 
 #: ../lib/GaletteEvents/Event.php:152
 msgid "Please choose the group that can see the event"
@@ -560,19 +570,19 @@ msgstr "Končni datum mora biti poznejši ali enak začetnemu datumu"
 
 #: ../lib/GaletteEvents/Event.php:344
 msgid "Maximum number of attendees must be a positive number"
-msgstr ""
+msgstr "Največje število udeležencev mora biti pozitivno število"
 
 #: ../lib/GaletteEvents/Event.php:353 ../templates/default/event.html.twig:126
 msgid "Booking deadline"
-msgstr ""
+msgstr "Rok za prijavo"
 
 #: ../lib/GaletteEvents/Event.php:356
 msgid "Booking deadline must be earlier or equal to begin date"
-msgstr ""
+msgstr "Rok za prijavo mora biti enak ali zgodnejši od datuma začetka"
 
 #: ../lib/GaletteEvents/Event.php:434
 msgid "Prices must be positive numbers"
-msgstr ""
+msgstr "Cene morajo biti pozitivna števila"
 
 #: ../lib/GaletteEvents/Event.php:571
 msgid "Fail to add new event."
@@ -619,7 +629,7 @@ msgstr "Udeleženci:"
 
 #: ../lib/GaletteEvents/Notifier.php:78
 msgid "[{ASSO_NAME}] Your booking for {EVENT_NAME}"
-msgstr ""
+msgstr "[{ASSO_NAME}] Vaša prijava na {EVENT_NAME}"
 
 #: ../lib/GaletteEvents/Notifier.php:79
 msgid ""
@@ -628,14 +638,18 @@ msgid ""
 "{BOOKING_DETAILS}{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}See you soon!"
 "{NEWLINE}(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni, {NAME_ADH},{NEWLINE}Vaša prijava na {EVENT_NAME} je potrjena."
+"{NEWLINE}{NEWLINE}{EVENT_PERIOD}{NEWLINE}{EVENT_LOCATION}{NEWLINE}"
+"{BOOKING_DETAILS}{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}Se vidimo "
+"kmalu!{NEWLINE}(to sporočilo je bilo poslano samodejno)"
 
 #: ../lib/GaletteEvents/Notifier.php:80
 msgid "Event booked"
-msgstr ""
+msgstr "Dogodek rezerviran"
 
 #: ../lib/GaletteEvents/Notifier.php:84
 msgid "[{ASSO_NAME}] Your booking for {EVENT_NAME} has been changed"
-msgstr ""
+msgstr "[{ASSO_NAME}] Vaša prijava na {EVENT_NAME} je bila spremenjena"
 
 #: ../lib/GaletteEvents/Notifier.php:85
 msgid ""
@@ -644,14 +658,19 @@ msgid ""
 "{BOOKING_DETAILS}{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}See you soon!"
 "{NEWLINE}(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni, {NAME_ADH},{NEWLINE}Vaša prijava na {EVENT_NAME} je bila "
+"spremenjena. Zdaj velja naslednje:{NEWLINE}{NEWLINE}{EVENT_PERIOD}{NEWLINE}"
+"{EVENT_LOCATION}{NEWLINE}{BOOKING_DETAILS}{NEWLINE}{NEWLINE}{EVENT_URL}"
+"{NEWLINE}{NEWLINE}Se vidimo kmalu!{NEWLINE}(to sporočilo je bilo poslano "
+"samodejno)"
 
 #: ../lib/GaletteEvents/Notifier.php:86
 msgid "Booking changed"
-msgstr ""
+msgstr "Prijava spremenjena"
 
 #: ../lib/GaletteEvents/Notifier.php:90
 msgid "[{ASSO_NAME}] Your booking for {EVENT_NAME} has been cancelled"
-msgstr ""
+msgstr "[{ASSO_NAME}] Vaša prijava na {EVENT_NAME} je bila preklicana"
 
 #: ../lib/GaletteEvents/Notifier.php:91
 msgid ""
@@ -659,10 +678,13 @@ msgid ""
 "been cancelled.{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}(this email "
 "was sent automatically)"
 msgstr ""
+"Pozdravljeni, {NAME_ADH},{NEWLINE}Vaša prijava na {EVENT_NAME} ("
+"{EVENT_PERIOD}) je bila preklicana.{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}"
+"{NEWLINE}(to sporočilo je bilo poslano samodejno)"
 
 #: ../lib/GaletteEvents/Notifier.php:96
 msgid "[{ASSO_NAME}] {EVENT_NAME}: dates or place have changed"
-msgstr ""
+msgstr "[{ASSO_NAME}] {EVENT_NAME}: sprememba datuma ali lokacije"
 
 #: ../lib/GaletteEvents/Notifier.php:97
 msgid ""
@@ -672,14 +694,20 @@ msgid ""
 "change or cancel it from the event page:{NEWLINE}{EVENT_URL}{NEWLINE}"
 "{NEWLINE}(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni, {NAME_ADH},{NEWLINE}Datum ali lokacija dogodka {EVENT_NAME}, "
+"na katerega ste se prijavili, sta se spremenila. Prosimo, upoštevajte nove "
+"podatke:{NEWLINE}{NEWLINE}{EVENT_PERIOD}{NEWLINE}{EVENT_LOCATION}{NEWLINE}"
+"{NEWLINE}Vaša prijava ostaja veljavna; Spremenite ali prekličete ga lahko na "
+"strani dogodka:{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}(to sporočilo je bilo "
+"poslano samodejno)"
 
 #: ../lib/GaletteEvents/Notifier.php:98
 msgid "Event dates or place changed"
-msgstr ""
+msgstr "Sprememba datuma ali lokacije dogodka"
 
 #: ../lib/GaletteEvents/Notifier.php:102
 msgid "[{ASSO_NAME}] {EVENT_NAME} has been cancelled"
-msgstr ""
+msgstr "[{ASSO_NAME}] Dogodek {EVENT_NAME} je bil preklican"
 
 #: ../lib/GaletteEvents/Notifier.php:103
 msgid ""
@@ -687,14 +715,17 @@ msgid ""
 "you booked, has been cancelled.{NEWLINE}{NEWLINE}(this email was sent "
 "automatically)"
 msgstr ""
+"Pozdravljeni, {NAME_ADH},{NEWLINE}Žal vas moramo obvestiti, da je bil "
+"dogodek {EVENT_NAME} ({EVENT_PERIOD}), na katerega ste se prijavili, "
+"preklican.{NEWLINE}{NEWLINE}(to sporočilo je bilo poslano samodejno)"
 
 #: ../lib/GaletteEvents/Notifier.php:104
 msgid "Event removed"
-msgstr ""
+msgstr "Dogodek odstranjen"
 
 #: ../lib/GaletteEvents/Notifier.php:108
 msgid "[{ASSO_NAME}] {EVENT_NAME} is coming soon"
-msgstr ""
+msgstr "[{ASSO_NAME}] Kmalu sledi dogodek {EVENT_NAME}"
 
 #: ../lib/GaletteEvents/Notifier.php:109
 msgid ""
@@ -703,38 +734,43 @@ msgid ""
 "{BOOKING_DETAILS}{NEWLINE}{NEWLINE}{EVENT_URL}{NEWLINE}{NEWLINE}See you soon!"
 "{NEWLINE}(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni, {NAME_ADH},{NEWLINE}Kmalu sledi dogodek {EVENT_NAME}, na "
+"katerega ste se prijavili:{NEWLINE}{NEWLINE}{EVENT_PERIOD}{NEWLINE}"
+"{EVENT_LOCATION}{NEWLINE}{BOOKING_DETAILS}{NEWLINE}{NEWLINE}{EVENT_URL}"
+"{NEWLINE}{NEWLINE}Se vidimo kmalu!{NEWLINE}(to sporočilo je bilo poslano "
+"samodejno)"
 
 #: ../lib/GaletteEvents/Notifier.php:110
 msgid "Event reminder"
-msgstr ""
+msgstr "Opomnik za dogodek"
 
 #: ../lib/GaletteEvents/Notifier.php:124
 msgid "Event name"
-msgstr ""
+msgstr "Ime dogodka"
 
 #: ../lib/GaletteEvents/Notifier.php:128
 msgid "Dates and times of the event"
-msgstr ""
+msgstr "Datumi in ure dogodka"
 
 #: ../lib/GaletteEvents/Notifier.php:132
 msgid "Place of the event"
-msgstr ""
+msgstr "Lokacija dogodka"
 
 #: ../lib/GaletteEvents/Notifier.php:136
 msgid "Event page address"
-msgstr ""
+msgstr "Povezava do strani dogodka"
 
 #: ../lib/GaletteEvents/Notifier.php:140
 msgid "Attendees, activities and amount of the booking"
-msgstr ""
+msgstr "Udeleženci, dejavnosti in znesek prijave"
 
 #: ../lib/GaletteEvents/Notifier.php:260
 msgid "Activities:"
-msgstr ""
+msgstr "Dejavnosti:"
 
 #: ../lib/GaletteEvents/Notifier.php:263
 msgid "Amount:"
-msgstr ""
+msgstr "Znesek:"
 
 #. TRANS: %1$s is the group name, %2$s the number of events
 #: ../lib/GaletteEvents/PluginEventProvider.php:58
@@ -760,27 +796,27 @@ msgstr[3] ""
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:85
 msgid "Create and edit events"
-msgstr ""
+msgstr "Ustvarjanje in urejanje dogodkov"
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:91
 msgid "Remove events"
-msgstr ""
+msgstr "Odstranjevanje dogodkov"
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:97
 msgid "Book for other members and edit their bookings"
-msgstr ""
+msgstr "Prijava drugih članov in urejanje njihovih prijav"
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:104
 msgid "Remove bookings"
-msgstr ""
+msgstr "Odstranjevanje prijav"
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:110
 msgid "Manage bookings payments"
-msgstr ""
+msgstr "Upravljanje plačil za prijave"
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:116
 msgid "Manage activities"
-msgstr ""
+msgstr "Upravljanje dejavnosti"
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:151
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:276
@@ -798,7 +834,7 @@ msgstr "Rezervacije"
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:258
 msgid "Events I have booked"
-msgstr ""
+msgstr "Dogodki, na katere sem prijavljen"
 
 #: ../lib/GaletteEvents/PluginGaletteEvents.php:297
 msgid "New event booking"
@@ -853,12 +889,12 @@ msgstr "%1$s: uredi podatke"
 
 #: ../templates/default/activities.html.twig:92
 msgid "Add to an event"
-msgstr ""
+msgstr "Dodajanje k dogodku"
 
 #: ../templates/default/activities.html.twig:92
 #, php-format
 msgid "%1$s: add to an event"
-msgstr ""
+msgstr "%1$s: dodajanje k dogodku"
 
 #: ../templates/default/activities.html.twig:101
 #: ../templates/default/events.html.twig:250
@@ -878,6 +914,8 @@ msgstr "Splošne informacije"
 #: ../templates/default/activity_attach.html.twig:12
 msgid "There is no current or upcoming event this activity could be added to."
 msgstr ""
+"Trenutno ni dogodkov (tekočih ali prihodnjih), h katerim bi lahko dodali to "
+"dejavnost."
 
 #: ../templates/default/activity_attach.html.twig:16
 #: ../templates/default/booking.html.twig:32
@@ -896,11 +934,11 @@ msgstr "Informacije o rezervaciji"
 
 #: ../templates/default/booking.html.twig:34
 msgid "full"
-msgstr ""
+msgstr "polno"
 
 #: ../templates/default/booking.html.twig:45
 msgid "Show activities"
-msgstr ""
+msgstr "Prikaži dejavnosti"
 
 #: ../templates/default/booking.html.twig:104
 msgid "Financial information"
@@ -908,7 +946,7 @@ msgstr "Finančne informacije"
 
 #: ../templates/default/booking_activities.html.twig:13
 msgid "free"
-msgstr ""
+msgstr "brezplačno"
 
 #: ../templates/default/booking_activities.html.twig:19
 msgid "No activity for selected event"
@@ -916,11 +954,11 @@ msgstr "Za izbrani dogodek ni aktivnosti"
 
 #: ../templates/default/booking_amount.html.twig:15
 msgid "Amount calculated from prices:"
-msgstr ""
+msgstr "Znesek, izračunan na podlagi cen:"
 
 #: ../templates/default/booking_amount.html.twig:15
 msgid "Amount to pay:"
-msgstr ""
+msgstr "Znesek za plačilo:"
 
 #: ../templates/default/booking_summary.html.twig:15
 #: ../templates/default/bookings.html.twig:136
@@ -962,7 +1000,7 @@ msgstr "Izvozi izbrane rezervacije kot CSV"
 #: ../templates/default/bookings.html.twig:334
 #: ../templates/default/bookings_payment.html.twig:59
 msgid "Mark as paid"
-msgstr ""
+msgstr "Označi kot plačano"
 
 #: ../templates/default/bookings.html.twig:29
 #, php-format
@@ -987,11 +1025,11 @@ msgstr "Vse vrste plačil"
 
 #: ../templates/default/bookings.html.twig:99
 msgid "Event group"
-msgstr ""
+msgstr "Skupina dogodkov"
 
 #: ../templates/default/bookings.html.twig:108
 msgid "Member group"
-msgstr ""
+msgstr "Skupina članov"
 
 #: ../templates/default/bookings.html.twig:120
 msgid "Paid bookings:"
@@ -999,7 +1037,7 @@ msgstr "Plačane rezervacije:"
 
 #: ../templates/default/bookings.html.twig:142
 msgid "Without amount"
-msgstr ""
+msgstr "Brez zneska"
 
 #: ../templates/default/bookings.html.twig:169
 #, php-format
@@ -1018,10 +1056,11 @@ msgstr "Odstrani iz baze podatkov"
 msgid ""
 "These bookings will be skipped: they are already paid, or have no amount."
 msgstr ""
+"Te prijave bodo izpuščene: so že plačane ali pa zanje ni določenega zneska."
 
 #: ../templates/default/bookings_payment.html.twig:44
 msgid "Total"
-msgstr ""
+msgstr "Skupaj"
 
 #: ../templates/default/calendar.html.twig:14
 #: ../templates/default/calendar.html.twig:19
@@ -1085,7 +1124,7 @@ msgstr "Spremenite naslov"
 
 #: ../templates/default/calendar.html.twig:89
 msgid "See event"
-msgstr ""
+msgstr "Ogled dogodka"
 
 #: ../templates/default/calendar.html.twig:106
 msgid "Daily list"
@@ -1148,25 +1187,29 @@ msgstr "Prikazano kot:"
 
 #: ../templates/default/event.html.twig:119
 msgid "Maximum number of attendees"
-msgstr ""
+msgstr "Največje število udeležencev"
 
 #: ../templates/default/event.html.twig:119
 msgid "Leave empty when there is no limit."
-msgstr ""
+msgstr "Pustite prazno, če omejitve ni."
 
 #: ../templates/default/event.html.twig:126
 msgid "Last day to book, up to the beginning of the event when empty."
 msgstr ""
+"Zadnji dan za prijavo; če pustite prazno, je prijava mogoča do začetka "
+"dogodka."
 
 #: ../templates/default/event.html.twig:133
 msgid "Price per person, without activities"
-msgstr ""
+msgstr "Cena na osebo, brez dejavnosti"
 
 #: ../templates/default/event.html.twig:138
 msgid ""
 "0 for a free event; leave empty not to display any price. Bookings already "
 "made keep their amount."
 msgstr ""
+"0 za brezplačen dogodek; pustite prazno, če ne želite prikazati cene. Že "
+"opravljene rezervacije ohranijo svojo ceno."
 
 #: ../templates/default/event.html.twig:147
 #: ../templates/default/event.html.twig:177
@@ -1259,7 +1302,7 @@ msgstr "Izberite dejavnost, ki jo želite odstraniti"
 #: ../templates/default/event.html.twig:313
 #: ../templates/default/event_details.html.twig:40
 msgid "Price per person"
-msgstr ""
+msgstr "Cena na osebo"
 
 #: ../templates/default/event.html.twig:324
 msgid "No activity available in the database."
@@ -1267,15 +1310,15 @@ msgstr "V bazi podatkov ni na voljo nobene aktivnosti."
 
 #: ../templates/default/event.html.twig:329
 msgid "Create an activity, and add it to event"
-msgstr ""
+msgstr "Ustvarite dejavnost in jo dodajte dogodku"
 
 #: ../templates/default/event.html.twig:333
 msgid "Please enter the name of the activity to create"
-msgstr ""
+msgstr "Vnesite ime dejavnosti, ki jo želite ustvariti"
 
 #: ../templates/default/event.html.twig:335
 msgid "Create"
-msgstr ""
+msgstr "Ustvari"
 
 #: ../templates/default/event_details.html.twig:19
 #: ../templates/default/events.html.twig:130
@@ -1292,16 +1335,16 @@ msgstr "Poglej na zemljevidu"
 #: ../templates/default/event_details.html.twig:41
 #: ../templates/default/event_details.html.twig:56
 msgid "Free"
-msgstr ""
+msgstr "Brezplačno"
 
 #: ../templates/default/event_details.html.twig:84
 #: ../templates/default/event_show.html.twig:58
 msgid "My booking"
-msgstr ""
+msgstr "Moja rezervacija"
 
 #: ../templates/default/event_popup.html.twig:30
 msgid "You have booked this event"
-msgstr ""
+msgstr "Ta dogodek ste rezervirali"
 
 #: ../templates/default/event_show.html.twig:25
 #: ../templates/default/event_show.html.twig:34
@@ -1312,20 +1355,20 @@ msgstr "Dodaj v moj koledar"
 #: ../templates/default/event_show.html.twig:43
 #: ../templates/default/events.html.twig:233
 msgid "Duplicate"
-msgstr ""
+msgstr "Podvoji"
 
 #: ../templates/default/event_show.html.twig:81
 msgid "You have not booked yet."
-msgstr ""
+msgstr "Še niste opravili rezervacije."
 
 #: ../templates/default/event_show.html.twig:87
 #: ../templates/default/event_state.html.twig:13
 msgid "Event is full"
-msgstr ""
+msgstr "Dogodek je poln"
 
 #: ../templates/default/event_show.html.twig:87
 msgid "You cannot book this event."
-msgstr ""
+msgstr "Za ta dogodek ne morete opraviti rezervacije."
 
 #: ../templates/default/event_show.html.twig:87
 #: ../templates/default/event_state.html.twig:10
@@ -1336,15 +1379,15 @@ msgstr "Dogodek je zaprt"
 
 #: ../templates/default/event_show.html.twig:107
 msgid "Paid bookings"
-msgstr ""
+msgstr "Plačane rezervacije"
 
 #: ../templates/default/event_show.html.twig:112
 msgid "Received amount"
-msgstr ""
+msgstr "Prejeti znesek"
 
 #: ../templates/default/event_show.html.twig:120
 msgid "Show bookings"
-msgstr ""
+msgstr "Prikaži rezervacije"
 
 #: ../templates/default/event_show.html.twig:139
 msgid "Event information"
@@ -1360,15 +1403,15 @@ msgstr "Dogodek je odprt"
 #, php-format
 msgid "%1$s place left out of %2$s"
 msgid_plural "%1$s places left out of %2$s"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "Na voljo je %1$s mesto od skupno %2$s"
+msgstr[1] "Na voljo sta %1$s mesti od skupno %2$s"
+msgstr[2] "Na voljo so %1$s mesta od skupno %2$s"
+msgstr[3] "Na voljo je %1$s mest od skupno %2$s"
 
 #: ../templates/default/event_state.html.twig:20
 #, php-format
 msgid "Bookings are possible until %1$s"
-msgstr ""
+msgstr "Rezervacije so mogoče do %1$s"
 
 #: ../templates/default/events.html.twig:19
 #, php-format
@@ -1381,23 +1424,23 @@ msgstr[3] "%1$s dogodkov"
 
 #: ../templates/default/events.html.twig:45
 msgid "Name or town"
-msgstr ""
+msgstr "Ime ali kraj"
 
 #: ../templates/default/events.html.twig:79
 msgid "Period:"
-msgstr ""
+msgstr "Obdobje:"
 
 #: ../templates/default/events.html.twig:79
 msgid "Upcoming"
-msgstr ""
+msgstr "Prihajajoči"
 
 #: ../templates/default/events.html.twig:79
 msgid "Past"
-msgstr ""
+msgstr "Pretekli"
 
 #: ../templates/default/events.html.twig:87
 msgid "Bookings:"
-msgstr ""
+msgstr "Rezervacije:"
 
 #: ../templates/default/events.html.twig:87
 #: ../templates/default/events.html.twig:130
@@ -1407,7 +1450,7 @@ msgstr "Odprto"
 
 #: ../templates/default/events.html.twig:87
 msgid "Closed"
-msgstr ""
+msgstr "Zaključeno"
 
 #: ../templates/default/events.html.twig:177
 #, php-format
@@ -1417,7 +1460,7 @@ msgstr "%1$s: izvozi rezervacije kot CSV"
 #: ../templates/default/events.html.twig:192
 #, php-format
 msgid "%1$s: print attendance sheet"
-msgstr ""
+msgstr "%1$s: natisni seznam udeležencev"
 
 #: ../templates/default/events.html.twig:205
 #, php-format
@@ -1436,7 +1479,7 @@ msgstr "%1$s: prenos za koledarske aplikacije"
 #: ../templates/default/events.html.twig:233
 #, php-format
 msgid "%1$s: duplicate"
-msgstr ""
+msgstr "%1$s: podvoji"
 
 #: ../templates/default/events.html.twig:275
 msgid "No event has been found"
@@ -1444,35 +1487,40 @@ msgstr "Ni najdenega dogodka"
 
 #: ../templates/default/my_bookings.html.twig:14
 msgid "You have not booked any event yet."
-msgstr ""
+msgstr "Še niste rezervirali nobenega dogodka."
 
 #: ../templates/default/preferences.html.twig:12
 msgid "Emails to members"
-msgstr ""
+msgstr "E-poštna sporočila članom"
 
 #: ../templates/default/preferences.html.twig:13
 msgid "Send emails to members about their bookings"
-msgstr ""
+msgstr "Pošljite e-poštna sporočila članom glede njihovih rezervacij"
 
 #: ../templates/default/preferences.html.twig:20
 msgid ""
 "Members are told when their booking is made, changed or cancelled, and when "
 "dates or place of the event change, or it is removed."
 msgstr ""
+"Člani so obveščeni, ko je njihova rezervacija ustvarjena, spremenjena ali "
+"preklicana, pa tudi v primeru spremembe datuma ali lokacije dogodka oziroma "
+"njegovega izbrisa."
 
 #: ../templates/default/preferences.html.twig:23
 msgid "Edit emails content"
-msgstr ""
+msgstr "Uredi vsebino e-poštnih sporočil"
 
 #: ../templates/default/preferences.html.twig:28
 msgid "Remind attendees, in days before the event"
-msgstr ""
+msgstr "Opomni udeležence – število dni pred dogodkom"
 
 #: ../templates/default/preferences.html.twig:28
 msgid ""
 "0 not to send reminders. They need the events:reminders command to run every "
 "day."
 msgstr ""
+"0 pomeni, da se opomniki ne pošljejo. Za delovanje je potrebno vsakodnevno "
+"izvajanje ukaza `events:reminders`."
 
 #: ../templates/default/public_events.html.twig:13
 msgid "Display"
