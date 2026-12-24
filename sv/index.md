@@ -61,7 +61,7 @@ Bara för en grupp. De andra ser det inte.
 
 ## På väg: gör evenemangen offentliga
 
-Version 3.0 förbereds för Galette 1.4.
+Version 3.0 is in preparation, for Galette 2.0.
 
 * **En offentlig sida** Välj vilka evenemang som ska annonseras så hittar
   besökare dem utan konto. Bokningar visas aldrig där.

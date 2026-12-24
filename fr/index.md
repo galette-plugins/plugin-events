@@ -63,7 +63,7 @@ Pour un seul groupe. Les autres ne la voient pas.
 
 ## Bientôt : vos évènements ouverts à tous
 
-La version 3.0 est en préparation, pour Galette 1.4.
+Version 3.0 is in preparation, for Galette 2.0.
 
 * **Une page publique** Choisissez les évènements à annoncer, les visiteurs les
   trouvent sans compte. Les réservations n'y sont jamais affichées.
