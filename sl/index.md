@@ -62,7 +62,7 @@ Samo za določeno skupino. Drugi ga ne vidijo.
 
 ## Prihaja: omogočite dostop do dogodkov vsem
 
-Version 3.0 is in preparation, for Galette 2.0.
+Različica 3.0 je v pripravi za sistem Galette 2.0.
 
 * **Javna stran** Izberite dogodke, ki jih želite objaviti; obiskovalci si jih
   lahko ogledajo brez uporabniškega računa. Podatki o rezervacijah na tej strani
