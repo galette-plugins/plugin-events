@@ -29,13 +29,11 @@ use Galette\Core\Plugins\PreferencesProviderInterface;
 use Galette\Core\Plugins\PublicPagesProviderInterface;
 use Galette\Core\Plugins\TextsProviderInterface;
 use Galette\Entity\Adherent;
-use Galette\Entity\Group;
 use Galette\Core\GalettePlugin;
 use Galette\IO\News\Entry;
 use Galette\IO\News\Post;
 use GaletteEvents\Filters\EventsList;
 use GaletteEvents\Repository\Events;
-use Laminas\Db\Metadata\Object\ConstraintObject;
 use Laminas\Db\Metadata\Source\Factory;
 use Slim\Routing\RouteParser;
 
@@ -380,17 +378,8 @@ class PluginGaletteEvents extends GalettePlugin implements
             if ($amount->getDataType() === 'real') {
                 return 1.0;
             }
-        } else {
-            /** @var ConstraintObject $constraint */
-            foreach ($metadata->getConstraints($table) as $constraint) {
-                if (
-                    $constraint->isForeignKey()
-                    && $constraint->getColumns() === [Group::PK]
-                    && $constraint->getName() !== $table . '_id_group_fkey'
-                ) {
-                    return 1.0;
-                }
-            }
+        } elseif (!self::hasNamedForeignKeys($this->zdb)) {
+            return 1.0;
         }
 
         $columns = $metadata->getColumnNames($table);
@@ -398,6 +387,25 @@ class PluginGaletteEvents extends GalettePlugin implements
             return 1.1;
         }
         return in_array('capacity', $columns, strict: true) ? null : 1.2;
+    }
+
+    /**
+     * Do MySQL foreign keys have the names given since 1.1?
+     *
+     * Laminas metadata are not used: MariaDB 12 names keys "1", "2"... in every
+     * table, and they mix up the ones of all tables.
+     *
+     * @param Db $zdb Database instance
+     */
+    public static function hasNamedForeignKeys(Db $zdb): bool
+    {
+        $table = PREFIX_DB . EVENTS_PREFIX . Booking::TABLE;
+        $keys = $zdb->queryRows(
+            'SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS'
+            . " WHERE TABLE_SCHEMA = DATABASE() AND CONSTRAINT_TYPE = 'FOREIGN KEY'"
+            . " AND TABLE_NAME = '$table' AND CONSTRAINT_NAME = '{$table}_id_event_fkey'"
+        );
+        return $keys->count() > 0;
     }
 
     /**
