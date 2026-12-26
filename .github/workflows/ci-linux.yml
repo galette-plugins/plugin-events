@@ -41,8 +41,10 @@ jobs:
     uses: galette/.github/.github/workflows/plugin-tests.yml@bot/fix/plugin-images-dockerhub-login
     with:
       tests-path: tests/GaletteEvents/
+      dockerhub-username: ${{ vars.DOCKERHUB_USERNAME }}
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   e2e-tests:
     # Copies opened for automated reviews only: CI already ran on the original pull request
@@ -56,3 +58,6 @@ jobs:
     with:
       galette-ref: develop
       check-url: /plugins/events/events/calendar
+      dockerhub-username: ${{ vars.DOCKERHUB_USERNAME }}
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
