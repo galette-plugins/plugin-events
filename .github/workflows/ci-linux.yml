@@ -38,7 +38,7 @@ jobs:
       && github.event.pull_request.head.repo.full_name == github.repository)
     permissions:
       contents: read
-    uses: galette/.github/.github/workflows/plugin-tests.yml@main
+    uses: galette/.github/.github/workflows/plugin-tests.yml@bot/fix/plugin-images-dockerhub-login
     with:
       tests-path: tests/GaletteEvents/
     secrets:
@@ -52,7 +52,7 @@ jobs:
     name: E2E Playwright
     permissions:
       contents: read
-    uses: galette/.github/.github/workflows/plugin-e2e.yml@main
+    uses: galette/.github/.github/workflows/plugin-e2e.yml@bot/fix/plugin-images-dockerhub-login
     with:
       galette-ref: develop
       check-url: /plugins/events/events/calendar
