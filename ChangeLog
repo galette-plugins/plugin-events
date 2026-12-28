@@ -26,6 +26,7 @@
 - Lists actions are in a menu on each row, like in Galette lists
 - Fix database update on MariaDB 12, when plugin was installed before 2.3.0
 - Drawing on the dashboard, instead of an emoji
+- Events and own bookings can be read from Galette REST API, under /api/v1/plugins/events
 
 * 2026-11-10 - 2.3.1
 - Display groups full names in groups dropdowns

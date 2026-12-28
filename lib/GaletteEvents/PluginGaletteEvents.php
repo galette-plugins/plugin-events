@@ -18,6 +18,7 @@ use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
+use Galette\Core\Plugins\ApiProviderInterface;
 use Galette\Core\Plugins\ConsoleCommandsProviderInterface;
 use Galette\Core\Plugins\DashboardProviderInterface;
 use Galette\Core\Plugins\InstallableInterface;
@@ -53,8 +54,12 @@ class PluginGaletteEvents extends GalettePlugin implements
     PermissionsProviderInterface,
     PreferencesProviderInterface,
     TextsProviderInterface,
-    ConsoleCommandsProviderInterface
+    ConsoleCommandsProviderInterface,
+    ApiProviderInterface
 {
+    /** Version of REST API answers, raised when they change in a way applications cannot cope with */
+    public const int API_VERSION = 1;
+
     #[Inject]
     protected Db $zdb;
 
@@ -66,6 +71,14 @@ class PluginGaletteEvents extends GalettePlugin implements
 
     #[Inject]
     protected AccessControl $accessControl;
+
+    /**
+     * Get the version of the plugin endpoints
+     */
+    public function getApiVersion(): int
+    {
+        return self::API_VERSION;
+    }
 
     /**
      * Get the permissions the plugin declares

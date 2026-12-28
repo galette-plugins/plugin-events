@@ -1,0 +1,330 @@
+#
+# This file is part of Galette Events plugin (https://galette.eu).
+# SPDX-FileCopyrightText: Copyright © 2018-2027 The Galette Team
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+tags:
+  - name: events
+    description: Events, and bookings of the token owner (Events plugin)
+
+paths:
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List events
+      description: |
+        Events the token owner can see, as in the calendar: events without group, those of the
+        groups the owner belongs to or manages, and those the owner has booked, whatever their
+        state. Staff members get them all.
+
+        Each listed event has a page, including closed and full ones: `open` and `places_left`
+        tell whether it can still be booked.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/per_page'
+        - name: period
+          in: query
+          description: |
+            `upcoming` for events that are not over, closest first; `past` for those that are,
+            and `all`, both latest first.
+          schema:
+            type: string
+            enum: [upcoming, past, all]
+            default: upcoming
+      responses:
+        '200':
+          description: A page of events
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Event'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /events/{id}:
+    get:
+      operationId: getEvent
+      tags: [events]
+      summary: Get an event
+      description: The event, with the activities it offers. An event the token owner cannot see is not found.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Event
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Event'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [events]
+      summary: List bookings of the token owner
+      description: |
+        Bookings the token owner has, last events first. Bookings of other members are never
+        sent, even to those who manage them on the web interface.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/per_page'
+      responses:
+        '200':
+          description: A page of bookings
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Booking'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+components:
+  schemas:
+    Event:
+      type: object
+      required:
+        - id
+        - name
+        - all_day
+        - begin
+        - end
+        - summary
+        - description
+        - address
+        - group
+        - open
+        - public
+        - capacity
+        - places_left
+        - booking_deadline_date
+        - price
+        - currency
+        - booking
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        all_day:
+          type: boolean
+          description: The event has no begin time
+        begin:
+          type: string
+          description: |
+            A date when the event lasts all day; a date and a time otherwise, with the offset
+            of the server.
+          example: '2027-03-20T18:30:00+01:00'
+        end:
+          type: [string, 'null']
+          description: |
+            A date when the event lasts all day. Otherwise a date and a time when its end time
+            is known, the date of its last day when it lasts several days, and null for an
+            event that ends the day it begins, at an unknown time.
+          example: '2027-03-20T22:00:00+01:00'
+        summary:
+          type: [string, 'null']
+          description: A few words that present the event
+        description:
+          type: [string, 'null']
+          description: Plain text, lines are separated by line breaks
+        address:
+          type: object
+          description: Where the event takes place, as the OpenID Connect `address` claim
+          required: [formatted, street_address, locality, postal_code, country]
+          additionalProperties: false
+          properties:
+            formatted:
+              type: [string, 'null']
+              description: |
+                Address as written on a mailing label, lines separated by a line feed; null
+                when all its parts are empty.
+            street_address:
+              type: [string, 'null']
+            locality:
+              type: [string, 'null']
+              description: City
+            postal_code:
+              type: [string, 'null']
+            country:
+              type: [string, 'null']
+        group:
+          description: Group the event is restricted to, if any
+          oneOf:
+            - type: object
+              required: [id, name]
+              additionalProperties: false
+              properties:
+                id:
+                  type: integer
+                name:
+                  type: [string, 'null']
+                  description: With the names of its parents
+                  example: Sections / Chess
+            - type: 'null'
+        open:
+          type: boolean
+          description: Bookings are taken, whatever the places left
+        public:
+          type: boolean
+          description: The event is published on public pages
+        capacity:
+          type: [integer, 'null']
+          description: Greatest number of attendees, if any
+        places_left:
+          type: [integer, 'null']
+          description: Null when the number of attendees is not limited
+        booking_deadline_date:
+          type: [string, 'null']
+          description: Last day to book, if any
+          example: '2027-03-15'
+        price:
+          type: [number, 'null']
+          description: Per person, without activities; null when it is not set, 0 when the event is free
+        currency:
+          type: [string, 'null']
+          description: ISO 4217 code of the currency of the instance, null when it is not set
+          example: EUR
+        booking:
+          description: What the token owner has booked, if anything
+          oneOf:
+            - type: object
+              required: [id, booking_date, people_count, paid, amount]
+              additionalProperties: false
+              properties:
+                id:
+                  type: integer
+                booking_date:
+                  type: string
+                  example: '2027-02-01'
+                people_count:
+                  type: integer
+                paid:
+                  type: boolean
+                amount:
+                  type: [number, 'null']
+            - type: 'null'
+        activities:
+          type: array
+          description: Activities the event offers; only sent with a single event
+          items:
+            type: object
+            required: [id, name, required, price]
+            additionalProperties: false
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+              required:
+                type: boolean
+                description: Every attendee takes part in it
+              price:
+                type: [number, 'null']
+                description: Per person, added to the price of the event
+
+    Booking:
+      type: object
+      required: [id, event, booking_date, people_count, paid, amount, currency, payment_type, activities]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        event:
+          type: object
+          description: Booked event; see the event for its dates
+          required: [id, name, all_day, begin, end]
+          additionalProperties: false
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            all_day:
+              type: boolean
+            begin:
+              type: string
+              example: '2027-03-20T18:30:00+01:00'
+            end:
+              type: [string, 'null']
+              example: '2027-03-20T22:00:00+01:00'
+        booking_date:
+          type: string
+          description: Date of the booking
+          example: '2027-02-01'
+        people_count:
+          type: integer
+        paid:
+          type: boolean
+        amount:
+          type: [number, 'null']
+        currency:
+          type: [string, 'null']
+          description: ISO 4217 code of the currency of the instance, null when it is not set
+          example: EUR
+        payment_type:
+          description: How the booking has been paid; null until it is
+          oneOf:
+            - $ref: '#/components/schemas/Label'
+            - type: 'null'
+        activities:
+          type: array
+          description: Chosen activities
+          items:
+            type: object
+            required: [id, name]
+            additionalProperties: false
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
