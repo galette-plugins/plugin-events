@@ -138,13 +138,15 @@ class Bookings extends AbstractRepository
     }
 
     /**
-     * Get all the bookings of a member, last events first
+     * Get the bookings of a member, last events first
      *
-     * @param int $member Member ID
+     * @param int  $member Member ID
+     * @param ?int $limit  Number of bookings, all of them when null
+     * @param int  $offset Number of bookings to skip
      *
      * @return array<Booking>
      */
-    public function getMemberBookings(int $member): array
+    public function getMemberBookings(int $member, ?int $limit = null, int $offset = 0): array
     {
         $select = $this->zdb->select(EVENTS_PREFIX . Booking::TABLE, 'b');
         $select->join(
@@ -154,6 +156,9 @@ class Bookings extends AbstractRepository
         );
         $select->where(['b.' . Adherent::PK => $member]);
         $select->order(['e.begin_date DESC', 'b.' . Booking::PK . ' DESC']);
+        if ($limit !== null) {
+            $select->limit($limit)->offset($offset);
+        }
 
         $bookings = [];
         foreach ($this->zdb->execute($select) as $row) {
@@ -161,6 +166,51 @@ class Bookings extends AbstractRepository
         }
         $this->loadEvents($bookings);
         return $bookings;
+    }
+
+    /**
+     * Count the bookings of a member
+     *
+     * @param int $member Member ID
+     */
+    public function countMemberBookings(int $member): int
+    {
+        $select = $this->zdb->select(EVENTS_PREFIX . Booking::TABLE);
+        $select->columns(['count' => new Expression('COUNT(' . Booking::PK . ')')]);
+        $select->where([Adherent::PK => $member]);
+        return (int)$this->zdb->execute($select)->current()['count'];
+    }
+
+    /**
+     * Get what a member booked on events, without loading bookings nor their activities
+     *
+     * @param int        $member Member ID
+     * @param array<int> $events Events identifiers
+     *
+     * @return array<int, array{id: int, date: string, number_people: int, paid: bool, amount: ?float}> By event
+     */
+    public function getMemberSelections(int $member, array $events): array
+    {
+        if ($events === []) {
+            return [];
+        }
+
+        $select = $this->zdb->select(EVENTS_PREFIX . Booking::TABLE);
+        $select->where([Adherent::PK => $member, Event::PK => $events]);
+        $select->order([Booking::PK]);
+
+        $selections = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            //as getMemberBooking(): the first one, would a member have several on an event
+            $selections[(int)$row[Event::PK]] ??= [
+                'id' => (int)$row[Booking::PK],
+                'date' => (string)$row['booking_date'],
+                'number_people' => (int)($row['number_people'] ?? 1),
+                'paid' => (bool)$row['is_paid'],
+                'amount' => $row['payment_amount'] === null ? null : (float)$row['payment_amount']
+            ];
+        }
+        return $selections;
     }
 
     /**

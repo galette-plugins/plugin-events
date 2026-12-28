@@ -323,6 +323,48 @@ class Events extends AbstractRepository
     }
 
     /**
+     * Get a page of the events a member can see, whatever their state
+     *
+     * Events are the ones of the calendar: public ones, the ones of the
+     * viewer groups and the ones they have booked. Upcoming events come
+     * closest first, others latest first. Filters apply, but their order.
+     *
+     * @return list<Event>
+     */
+    public function getVisible(): array
+    {
+        $select = $this->zdb->select(EVENTS_PREFIX . Event::TABLE, 'e');
+        $select->join(
+            name: ['b' => PREFIX_DB . EVENTS_PREFIX . Booking::TABLE],
+            on: 'e.' . Event::PK . '=b.' . Event::PK,
+            columns: [],
+            type: $select::JOIN_LEFT
+        );
+        $viewer = Viewer::fromLogin($this->login, $this->zdb);
+        if (!$viewer->seesAll()) {
+            $select->where(new PredicateSet(
+                [$this->getVisiblePredicate($viewer), $this->getBookedPredicate($viewer)],
+                PredicateSet::OP_OR
+            ));
+        }
+        $this->filterDates($select);
+        $this->filterSelect($select);
+        $select->group(['e.' . Event::PK]);
+
+        $direction = $this->filters->period_filter === self::FILTER_UPCOMING ? 'ASC' : 'DESC';
+        $select->order(['e.begin_date ' . $direction, 'e.' . Event::PK . ' ' . $direction]);
+
+        $this->proceedCount($select);
+        $this->filters->setLimits($select);
+
+        $events = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $events[] = $this->factory->make(Event::class, ['args' => $row]);
+        }
+        return $events;
+    }
+
+    /**
      * Get events published on public pages
      *
      * @param string $since Events ended before this date, as Y-m-d, are left out
@@ -402,9 +444,9 @@ class Events extends AbstractRepository
      *
      * @param array<int> $ids Events identifiers
      *
-     * @return array<int, array{total: int, paid: int}>
+     * @return array<int, array{total: int, paid: int}> Events without attendee are left out
      */
-    private function countAttendees(array $ids): array
+    public function countAttendees(array $ids): array
     {
         if (count($ids) === 0) {
             return [];
