@@ -257,7 +257,7 @@ class PluginGaletteEvents extends GalettePlugin implements
                 'route' => [
                     'name' => 'events_my_bookings'
                 ],
-                'icon' => 'calendar'
+                'image' => 'images/dashboard.svg'
             ]
         ];
     }
@@ -276,7 +276,7 @@ class PluginGaletteEvents extends GalettePlugin implements
                 'route' => [
                     'name' => 'events_calendar'
                 ],
-                'icon' => 'calendar_spiral'
+                'image' => 'images/dashboard.svg'
             ]
         ];
     }
