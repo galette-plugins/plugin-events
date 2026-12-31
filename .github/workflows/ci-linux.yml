@@ -61,3 +61,17 @@ jobs:
       dockerhub-username: ${{ vars.DOCKERHUB_USERNAME }}
     secrets:
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  icons:
+    # Copies opened for automated reviews only: CI already ran on the original pull request
+    if: >-
+      !(startsWith(github.head_ref, 'review/')
+      && github.event.pull_request.head.repo.full_name == github.repository)
+    name: Check drawings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same version as in .galette-icons.json
+      - name: Compare drawings with galette/icons
+        uses: galette/icons@1.2.0
