@@ -2,7 +2,7 @@
 
 /**
  * This file is part of Galette Events plugin (https://galette.eu).
- * SPDX-FileCopyrightText: Copyright © 2018-2026 The Galette Team
+ * SPDX-FileCopyrightText: Copyright © 2018-2027 The Galette Team
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
