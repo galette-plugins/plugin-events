@@ -1,3 +1,6 @@
+* Unreleased - 2.3.2
+- Fix events, bookings and activities lists sort from columns headers
+
 * 2026-11-10 - 2.3.1
 - Display groups full names in groups dropdowns
 - Hide actions column header from members on bookings list
