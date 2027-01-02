@@ -69,8 +69,8 @@ class Event implements AccessSubjectInterface
     /** Length of the excerpt of the comment, shown when there is no summary */
     private const int EXCERPT_LENGTH = 160;
 
-    /** @var array<int, array<string, mixed>> */
-    private array $activities = [];
+    /** @var ?array<int, array<string, mixed>> Linked activities, null until they are needed */
+    private ?array $activities = null;
 
     /**
      * Default constructor
@@ -102,6 +102,7 @@ class Event implements AccessSubjectInterface
             $now = date('Y-m-d');
             $this->begin_date = $now;
             $this->end_date = $now;
+            $this->activities = [];
         }
     }
 
@@ -133,7 +134,8 @@ class Event implements AccessSubjectInterface
         $this->capacity = $r['capacity'] === null ? null : (int)$r['capacity'];
         $this->booking_deadline = $r['booking_deadline'];
         $this->price = $r['price'] === null ? null : (float)$r['price'];
-        $this->loadActivities();
+        //loaded when they are needed: lists do not show them
+        $this->activities = null;
     }
 
     /**
@@ -373,6 +375,7 @@ class Event implements AccessSubjectInterface
             $detached = (int)$values['detach_activity'];
         }
 
+        $current = $this->getActivities();
         $activities = [];
         foreach ($values['activities_ids'] ?? [] as $row => $activity_id) {
             $activity_id = (int)$activity_id;
@@ -387,9 +390,9 @@ class Event implements AccessSubjectInterface
                 continue;
             }
             //already linked activities stay, even if they have been deactivated since
-            $activity = $this->activities[$activity_id]['activity'] ?? $this->getActiveActivity($activity_id);
+            $activity = $current[$activity_id]['activity'] ?? $this->getActiveActivity($activity_id);
             if ($activity !== null) {
-                $price = $this->activities[$activity_id]['price'] ?? null;
+                $price = $current[$activity_id]['price'] ?? null;
                 $activities[$activity_id] = [
                     'activity'  => $activity,
                     'status'    => $status,
@@ -633,16 +636,16 @@ class Event implements AccessSubjectInterface
      */
     public function duplicate(): self
     {
+        //deactivated activities cannot be attached to a new event
+        $this->activities = array_filter(
+            $this->getActivities(),
+            fn(array $entry): bool => $entry['activity']->isActive()
+        );
         $this->id = null;
         $this->creation_date = null;
         $this->stored_begin_date = null;
         //event is duplicated to take place on other dates
         $this->booking_deadline = null;
-        //deactivated activities cannot be attached to a new event
-        $this->activities = array_filter(
-            $this->activities,
-            fn(array $entry): bool => $entry['activity']->isActive()
-        );
         return $this;
     }
 
@@ -654,11 +657,13 @@ class Event implements AccessSubjectInterface
      */
     public function attachActivity(Activity $activity, int $status = Activity::YES): self
     {
-        $this->activities[(int)$activity->getId()] = [
+        $activities = $this->getActivities();
+        $activities[(int)$activity->getId()] = [
             'activity'  => $activity,
             'status'    => $status,
             'price'     => null
         ];
+        $this->activities = $activities;
         return $this;
     }
 
@@ -694,8 +699,9 @@ class Event implements AccessSubjectInterface
             ];
         }
 
+        $activities = $this->getActivities();
         $counts = ['added' => 0, 'updated' => 0, 'removed' => 0];
-        foreach ($this->activities as $aid => $data) {
+        foreach ($activities as $aid => $data) {
             $link = ['status' => (int)$data['status'], 'price' => $data['price']];
             $values = ['price' => $link['price'] ?? new Expression('NULL')] + $link;
             if (!isset($stored[$aid])) {
@@ -718,7 +724,7 @@ class Event implements AccessSubjectInterface
         }
 
         foreach (array_keys($stored) as $aid) {
-            if (!isset($this->activities[$aid])) {
+            if (!isset($activities[$aid])) {
                 $delete = $this->zdb->delete($table);
                 $delete->where([
                     self::PK        => $this->id,
@@ -919,7 +925,7 @@ class Event implements AccessSubjectInterface
      */
     public function isActivityRequired(int $activity): bool
     {
-        return $this->activities[$activity]['status'] == Activity::REQUIRED;
+        return $this->getActivities()[$activity]['status'] == Activity::REQUIRED;
     }
 
     /**
@@ -929,7 +935,7 @@ class Event implements AccessSubjectInterface
      */
     public function hasActivity(int $activity): bool
     {
-        return $this->activities[$activity]['status'] != Activity::NO;
+        return $this->getActivities()[$activity]['status'] != Activity::NO;
     }
 
     /**
@@ -980,9 +986,10 @@ class Event implements AccessSubjectInterface
         $select->where->equalTo('is_active', 1);
         $results = $this->zdb->execute($select);
 
+        $linked = $this->getActivities();
         $activities = [];
         foreach ($results as $result) {
-            if (!isset($this->activities[$result[Activity::PK]])) {
+            if (!isset($linked[$result[Activity::PK]])) {
                 $activities[] = $result;
             }
         }
@@ -996,6 +1003,9 @@ class Event implements AccessSubjectInterface
     public function loadActivities(): void
     {
         $this->activities = [];
+        if ($this->id === null) {
+            return;
+        }
         $select = $this->zdb->select(EVENTS_PREFIX . 'activitiesevents', 'ace');
         //activities are loaded along with their links
         $select->join(
@@ -1022,7 +1032,10 @@ class Event implements AccessSubjectInterface
      */
     public function getActivities(): array
     {
-        return $this->activities;
+        if ($this->activities === null) {
+            $this->loadActivities();
+        }
+        return $this->activities ?? [];
     }
 
     /**

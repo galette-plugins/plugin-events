@@ -867,8 +867,10 @@ class Booking implements AccessSubjectInterface
 
     /**
      * Get payment method name
+     *
+     * @param bool $translated Translated name (default) or original one
      */
-    public function getPaymentMethodName(): string
+    public function getPaymentMethodName(bool $translated = true): string
     {
         //payment method may be missing: 0 is the column default, and types can be removed
         $select = $this->zdb->select(PaymentType::TABLE);
@@ -877,7 +879,7 @@ class Booking implements AccessSubjectInterface
             return '';
         }
         $pt = new PaymentType($this->zdb, $this->payment_method);
-        return $pt->getName();
+        return $pt->getName(translated: $translated);
     }
 
     /**
