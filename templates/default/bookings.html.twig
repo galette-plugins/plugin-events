@@ -9,9 +9,9 @@
 
 {% set nb = nb_bookings %}
 
-{% if not login.isAdmin() and not login.isStaff() and not login.isGroupManager() %}
-    {% set no_action = true %}
-{% endif %}
+{# members have actions on their own bookings #}
+{% set own_bookings = bookings_list|filter(booking => booking.canEdit(login)) %}
+{% set no_action = not login.isAdmin() and not login.isStaff() and not login.isGroupManager() and own_bookings|length == 0 %}
 
 {% set form = {
     'route': {
@@ -190,10 +190,10 @@
                         </span>
                     </td>
                     <td class="{{ rclass }} collapsing" data-col-label="{{ _T("Attendees", "events") }}">{{ booking.getNumberPeople() }}</td>
-    {% if login.isAdmin() or login.isStaff() or login.isGroupManager() %}
+    {% if not no_action %}
                     <td class="{{ rclass }} center actions_row collapsing">
             {% set actions = [] %}
-            {% if login.isAdmin() or login.isStaff() or (login.isGroupManager() and booking.getEvent().getGroup() in login.managed_groups) %}
+            {% if booking.canEdit(login) %}
                 {% set actions = (actions ?? [])|merge([
                     {
                         'label': _T("Edit booking", "events"),
