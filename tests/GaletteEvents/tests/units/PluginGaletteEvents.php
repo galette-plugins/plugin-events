@@ -10,8 +10,12 @@ declare(strict_types=1);
 
 namespace GaletteEvents\tests\units;
 
+use Galette\Entity\Group;
 use Galette\Tests\GaletteTestCase;
+use GaletteEvents\Booking;
+use GaletteEvents\Event;
 use GaletteEvents\tests\EventsFixtures;
+use Laminas\Db\Adapter\Adapter;
 
 /**
  * Plugin class tests
@@ -153,5 +157,66 @@ class PluginGaletteEvents extends GaletteTestCase
     public function testGetLegacyDbVersion(): void
     {
         $this->assertNull($this->getPlugin()->getLegacyDbVersion());
+    }
+
+    /**
+     * Test MySQL tables older than 1.1 are recognized, whatever the server names their foreign keys
+     */
+    public function testGetLegacyDbVersionUnnamedKeys(): void
+    {
+        if ($this->zdb->isPostgres()) {
+            $this->markTestSkipped('Foreign keys names matter on MySQL only.');
+        }
+
+        //MariaDB 12 uses the same names in all tables, change several of them
+        $keys = [
+            [Event::TABLE, Group::PK, PREFIX_DB . Group::TABLE, 'RESTRICT'],
+            [Booking::TABLE, Event::PK, PREFIX_DB . EVENTS_PREFIX . Event::TABLE, 'CASCADE'],
+        ];
+        //altering tables would commit the transaction of the test
+        $this->zdb->rollback();
+        try {
+            foreach ($keys as [$table, $column, $reference, $on_delete]) {
+                $this->replaceForeignKey($table, $column, $reference, $on_delete, named: false);
+            }
+            $this->assertSame(1.0, $this->getPlugin()->getLegacyDbVersion());
+        } finally {
+            foreach ($keys as [$table, $column, $reference, $on_delete]) {
+                $this->replaceForeignKey($table, $column, $reference, $on_delete, named: true);
+            }
+            $this->zdb->beginTransaction();
+        }
+        $this->assertNull($this->getPlugin()->getLegacyDbVersion());
+    }
+
+    /**
+     * Replace a MySQL foreign key
+     *
+     * @param string $table     Table name, without prefixes
+     * @param string $column    Column name
+     * @param string $reference Referenced table name, with prefixes
+     * @param string $on_delete Action on delete
+     * @param bool   $named     Give the key its name, or let the server choose
+     */
+    private function replaceForeignKey(
+        string $table,
+        string $column,
+        string $reference,
+        string $on_delete,
+        bool $named
+    ): void {
+        $table = PREFIX_DB . EVENTS_PREFIX . $table;
+        $current = $this->zdb->db->query(
+            'SELECT CONSTRAINT_NAME AS name FROM information_schema.KEY_COLUMN_USAGE'
+            . " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '$table'"
+            . " AND COLUMN_NAME = '$column' AND REFERENCED_TABLE_NAME IS NOT NULL",
+            Adapter::QUERY_MODE_EXECUTE
+        )->current()['name'];
+        $this->zdb->db->query("ALTER TABLE $table DROP FOREIGN KEY `$current`", Adapter::QUERY_MODE_EXECUTE);
+        $this->zdb->db->query(
+            "ALTER TABLE $table ADD " . ($named ? "CONSTRAINT {$table}_{$column}_fkey " : '')
+            . "FOREIGN KEY ($column) REFERENCES $reference ($column) ON DELETE $on_delete ON UPDATE CASCADE",
+            Adapter::QUERY_MODE_EXECUTE
+        );
     }
 }

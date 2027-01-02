@@ -21,13 +21,12 @@ use Galette\Core\Plugins\MemberActionProviderInterface;
 use Galette\Core\Plugins\MenuProviderInterface;
 use Galette\Core\Plugins\NewsProviderInterface;
 use Galette\Entity\Adherent;
-use Galette\Entity\Group;
 use Galette\Core\GalettePlugin;
 use Galette\IO\News\Entry;
 use Galette\IO\News\Post;
 use GaletteEvents\Filters\EventsList;
 use GaletteEvents\Repository\Events;
-use Laminas\Db\Metadata\Object\ConstraintObject;
+use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\Metadata\Source\Factory;
 
 /**
@@ -236,19 +235,21 @@ class PluginGaletteEvents extends GalettePlugin implements InstallableInterface,
      */
     public function getLegacyDbVersion(): ?float
     {
-        $metadata = Factory::createSourceFromAdapter($this->zdb->db);
         if ($this->zdb->isPostgres()) {
+            $metadata = Factory::createSourceFromAdapter($this->zdb->db);
             $amount = $metadata->getColumn('payment_amount', PREFIX_DB . EVENTS_PREFIX . Booking::TABLE);
             return $amount->getDataType() === 'real' ? 1.0 : null;
         }
 
         $table = PREFIX_DB . EVENTS_PREFIX . Event::TABLE;
-        /** @var ConstraintObject $constraint */
-        foreach ($metadata->getConstraints($table) as $constraint) {
-            if ($constraint->isForeignKey() && $constraint->getColumns() === [Group::PK]) {
-                return $constraint->getName() === $table . '_id_group_fkey' ? null : 1.0;
-            }
-        }
-        return null;
+        //Laminas metadata are not used: MariaDB 12 names keys "1", "2"... in every
+        //table, and they mix up the ones of all tables.
+        $keys = $this->zdb->db->query(
+            'SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS'
+            . " WHERE TABLE_SCHEMA = DATABASE() AND CONSTRAINT_TYPE = 'FOREIGN KEY'"
+            . " AND TABLE_NAME = '$table' AND CONSTRAINT_NAME = '{$table}_id_group_fkey'",
+            Adapter::QUERY_MODE_EXECUTE
+        );
+        return $keys->count() > 0 ? null : 1.0;
     }
 }
